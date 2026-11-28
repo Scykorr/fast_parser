@@ -3003,3 +3003,245 @@ sources:
       title: Север-Пресс
       check: ok
     notes: Информационное агентство «Север-Пресс», публичное превью проверено.
+
+  - id: media_sovetskaya_adygeya
+    name: Советская Адыгея
+    type: газета
+    role: media
+    site: https://sovetskaya-adygeya.ru
+    region: Республика Адыгея
+    region_code: "01"
+    federal_district: Южный
+    status: ok
+    rss:
+      - url: https://sovetskaya-adygeya.ru/feed/
+        title: Советская Адыгея
+        items: 20
+        check: ok
+        http_code: 200
+    notes: Республиканская газета. RSS открыт с этой машины 28.11.2026, в ленте 20 записей.
+
+  - id: media_vestidv
+    name: Вести. Дальний Восток
+    type: тв
+    role: media
+    site: https://vestidv.ru
+    region: Хабаровский край
+    region_code: "27"
+    federal_district: Дальневосточный
+    status: ok
+    rss:
+      - url: https://vestidv.ru/feed/
+        title: Вести. Дальний Восток
+        check: ok
+        http_code: 200
+    notes: ГТРК «Дальневосточная», RSS открыт с этой машины 28.11.2026.
+
+  - id: media_vesti_zauralie
+    name: Вести. Зауралье
+    type: тв
+    role: media
+    site: https://t.me/vesti_zauralie
+    region: Курганская область
+    region_code: "45"
+    federal_district: Уральский
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@vesti_zauralie"
+      title: Вести. Зауралье
+      check: ok
+      messages_on_preview: 20
+    notes: Региональная редакция, публичное превью t.me/s проверено 28.11.2026. RSS ГТРК с этой машины не открылся.
+
+  - id: media_53news
+    name: 53 новости
+    type: интернет
+    role: media
+    site: https://53news.ru
+    region: Новгородская область
+    region_code: "53"
+    federal_district: Северо-Западный
+    status: ok
+    rss:
+      - url: https://53news.ru/feed/
+        title: 53 новости
+        items: 15
+        check: ok
+        http_code: 200
+    notes: Региональное интернет-издание. RSS открыт с этой машины 28.11.2026, в ленте 15 записей.
+
+  - id: media_penzainform
+    name: ПензаИнформ
+    type: информагентство
+    role: media
+    site: https://www.penzainform.ru
+    region: Пензенская область
+    region_code: "58"
+    federal_district: Приволжский
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@penzainform"
+      title: ПензаИнформ
+      check: ok
+      messages_on_preview: 20
+    notes: Агентство «ПензаИнформ», превью проверено 28.11.2026. Сайт penza-press.ru с этой машины отвечает 403 — нужен российский IP.
+
+  - id: media_astv
+    name: АСТВ
+    type: тв
+    role: media
+    site: https://astv.ru
+    region: Сахалинская область
+    region_code: "65"
+    federal_district: Дальневосточный
+    status: ok
+    rss:
+      - url: https://astv.ru/rss/
+        title: АСТВ
+        items: 50
+        check: ok
+        http_code: 200
+    telegram:
+      username: "@astv_ru"
+      title: АСТВ
+      check: ok
+      messages_on_preview: 16
+    notes: Сахалинский телеканал. RSS и превью t.me/s открыты с этой машины 28.11.2026.
+
+  - id: media_e1
+    name: E1
+    type: интернет
+    role: media
+    site: https://www.e1.ru
+    region: Свердловская область
+    region_code: "66"
+    federal_district: Уральский
+    status: ok
+    rss:
+      - url: https://www.e1.ru/rss-feeds/rss.xml
+        title: E1.RU
+        items: 95
+        check: ok
+        http_code: 200
+    notes: Екатеринбургское интернет-издание. RSS открыт с этой машины 28.11.2026, в ленте 95 записей.
+
+  - id: media_vtambove
+    name: ВТамбове
+    type: интернет
+    role: media
+    site: https://vtambove.ru
+    region: Тамбовская область
+    region_code: "68"
+    federal_district: Центральный
+    status: ok
+    rss:
+      - url: https://vtambove.ru/rss/
+        title: ВТамбове.ру
+        items: 30
+        check: ok
+        http_code: 200
+    notes: Тамбовское интернет-издание. RSS открыт с этой машины 28.11.2026, в ленте 30 записей.
+
+  - id: media_eaomedia
+    name: EAOmedia
+    type: интернет
+    role: media
+    site: https://eaomedia.ru
+    region: Еврейская автономная область
+    region_code: "79"
+    federal_district: Дальневосточный
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@eaomedia"
+      title: EAOmedia
+      check: ok
+      messages_on_preview: 7
+    notes: Региональное издание. Превью t.me/s проверено 28.11.2026. Адрес /rss на сайте отдаёт HTML, не ленту.
+
+  - id: media_prochukotku
+    name: Про Чукотку
+    type: интернет
+    role: media
+    site: https://prochukotku.ru
+    region: Чукотский автономный округ
+    region_code: "87"
+    federal_district: Дальневосточный
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@prochukotku"
+      title: Про Чукотку
+      check: ok
+      messages_on_preview: 20
+    notes: Региональное издание. Превью проверено 28.11.2026. RSS на сайте с этой машины отвечает 404.
+
+  - id: media_zp24
+    name: Запорожье 24
+    type: интернет
+    role: media
+    site: https://t.me/zaporozhye24news
+    region: Запорожская область
+    region_code: "90"
+    federal_district: Южный
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@zaporozhye24news"
+      title: Запорожье 24
+      check: ok
+      messages_on_preview: 16
+    notes: Публичный канал о событиях области, превью проверено 28.11.2026. Сайт zp-news.ru с этой машины не открылся — нужен российский IP.
+
+  - id: media_rian_crimea
+    name: РИА Крым
+    type: информагентство
+    role: media
+    site: https://crimea.ria.ru
+    region: Республика Крым
+    region_code: "91"
+    federal_district: Южный
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@rian_crimea"
+      title: РИА Крым
+      check: ok
+      messages_on_preview: 21
+    notes: РИА Новости Крым. Превью проверено 28.11.2026. Сайт crimea.ria.ru с этой машины не соединился — нужен российский IP. RSS rk.gov.ru по-прежнему пустой.
+
+  - id: media_lic_lpr
+    name: Луганский информационный центр
+    type: информагентство
+    role: media
+    site: https://lug-info.com
+    region: Луганская Народная Республика
+    region_code: "94"
+    federal_district: Южный
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@lic_lpr"
+      title: ЛИЦ
+      check: ok
+      messages_on_preview: 15
+    notes: ЛИЦ, превью проверено 28.11.2026. Сайт lug-info.com с этой машины не соединился — нужен российский IP.
+
+  - id: media_herson_vesti
+    name: Херсон Вести
+    type: интернет
+    role: media
+    site: https://t.me/herson_vesti
+    region: Херсонская область
+    region_code: "95"
+    federal_district: Южный
+    status: telegram_only
+    rss: []
+    telegram:
+      username: "@herson_vesti"
+      title: Херсон Вести
+      check: ok
+      messages_on_preview: 15
+    notes: Публичный канал о событиях области, превью проверено 28.11.2026.

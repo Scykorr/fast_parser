@@ -138,6 +138,21 @@ def missing_subject_codes(catalog: Catalog) -> list[str]:
     return sorted(FEDERAL_SUBJECT_CODES - region_codes(catalog))
 
 
+def regions_without_media(catalog: Catalog) -> list[str]:
+    """Subject codes that have no source with the media role.
+
+    A federal outlet does not cover a region: only a source with that
+    region code and role media counts. The list is empty when all 89
+    subjects have at least one.
+    """
+    present = {
+        source.region_code
+        for source in catalog.sources
+        if source.region_code and source.resolved_role() == "media"
+    }
+    return sorted(FEDERAL_SUBJECT_CODES - present)
+
+
 def feed_is_collected(
     feed: RssFeed,
     *,
