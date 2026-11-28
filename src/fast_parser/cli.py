@@ -49,6 +49,44 @@ def main(argv: list[str] | None = None) -> int:
             count = export_jsonl(settings, args.out)
             print(f"Записано статей: {count} → {args.out}")
             return 0
+        if args.command == "export-rag":
+            from fast_parser.rag import export_rag
+            from fast_parser.search_filters import parse_filters
+
+            session = open_session(settings)
+            try:
+                filters = parse_filters(_search_raw(args), limit=10**9)
+                if getattr(args, "fake_view", None):
+                    filters.fake_view = args.fake_view
+                report = export_rag(
+                    session,
+                    out=args.out,
+                    filters=filters,
+                    incremental=args.incremental,
+                    chunk_size=args.chunk_size,
+                    chunk_overlap=args.chunk_overlap,
+                    embeddings=args.embeddings,
+                    embed_model=args.embed_model,
+                    state_path=args.state,
+                )
+            finally:
+                session.close()
+            print(report.summary())
+            return 0
+        if args.command == "ask":
+            from fast_parser.rag import ask as ask_chunks
+
+            result = ask_chunks(
+                chunks_path=args.chunks,
+                question=args.question,
+                top_k=args.top_k,
+                ollama=args.ollama,
+                ollama_url=args.ollama_url,
+                ollama_model=args.ollama_model,
+                embed_model=args.embed_model,
+            )
+            print(result.summary())
+            return 0
         if args.command == "web":
             return run_web(settings, host=args.host, port=args.port)
         if args.command == "process":
@@ -399,6 +437,35 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("stats", help="Сводка по локальной базе")
     export = sub.add_parser("export", help="Выгрузить статьи в JSONL (текст и метаданные для будущего RAG)")
     export.add_argument("--out", type=Path, required=True, help="Файл .jsonl")
+    export_rag = sub.add_parser(
+        "export-rag",
+        help="Нарезать полные тексты на чанки для локального RAG (JSONL или Parquet)",
+    )
+    export_rag.add_argument("--out", type=Path, required=True, help="Файл .jsonl или .parquet")
+    export_rag.add_argument("--incremental", action="store_true", help="Дописать только новые статьи")
+    export_rag.add_argument("--state", type=Path, default=None, help="Файл списка уже выгруженных id")
+    export_rag.add_argument("--chunk-size", type=int, default=800)
+    export_rag.add_argument("--chunk-overlap", type=int, default=120)
+    export_rag.add_argument(
+        "--embeddings",
+        action="store_true",
+        help="Добавить векторы rubert-tiny2 (нужен extra ml, только локально)",
+    )
+    export_rag.add_argument("--embed-model", default="cointegrated/rubert-tiny2")
+    _add_search_filters(export_rag, limit_default=10**9)
+    export_rag.add_argument(
+        "--fake-view",
+        choices=["hide", "only"],
+        help="Как в ленте: скрыть или только «возможно фейк»",
+    )
+    ask = sub.add_parser("ask", help="Вопрос к выгруженным чанкам (локальный поиск; Ollama по флагу)")
+    ask.add_argument("question", help="Текст вопроса")
+    ask.add_argument("--chunks", type=Path, required=True, help="Файл из export-rag")
+    ask.add_argument("--top-k", type=int, default=5)
+    ask.add_argument("--ollama", action="store_true", help="Спросить локальную Ollama (по умолчанию выкл.)")
+    ask.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    ask.add_argument("--ollama-model", default="qwen3:8b")
+    ask.add_argument("--embed-model", default="cointegrated/rubert-tiny2")
     web = sub.add_parser("web", help="Локальный веб-интерфейс и JSON API")
     web.add_argument("--host", default=None, help="Адрес, по умолчанию 127.0.0.1")
     web.add_argument("--port", type=int, default=None, help="Порт, по умолчанию 8080")
@@ -409,51 +476,7 @@ def _parser() -> argparse.ArgumentParser:
     evaluate.add_argument("--set", type=Path, default=Path("eval/labels.jsonl"), help="Файл jsonl с полями category и sentiment")
     evaluate.add_argument("--risk", type=Path, default=None, help="jsonl с полем risk: possible или ok")
     search = sub.add_parser("search", help="Поиск теми же фильтрами, что и API. Параметр можно повторять, --*-not исключает")
-    search.add_argument("q", nargs="?", default=None, help="Запрос: фразы, OR, -исключить")
-    search.add_argument("--title", help="Слова только в заголовке")
-    search.add_argument("--body", help="Слова только в тексте")
-    search.add_argument("--period", choices=["today", "24h", "7d", "30d", "month", "365d"])
-    search.add_argument("--date-on", choices=["published", "collected"], default="published")
-    search.add_argument("--date-from")
-    search.add_argument("--date-to")
-    search.add_argument("--source", action="append")
-    search.add_argument("--source-not", action="append")
-    search.add_argument("--source-type", action="append")
-    search.add_argument("--source-type-not", action="append")
-    search.add_argument("--source-status", action="append")
-    search.add_argument("--official", choices=["yes", "no"])
-    search.add_argument("--region", action="append")
-    search.add_argument("--region-code", action="append")
-    search.add_argument("--region-code-not", action="append")
-    search.add_argument("--district", action="append")
-    search.add_argument("--district-not", action="append")
-    search.add_argument("--category", action="append")
-    search.add_argument("--category-not", action="append")
-    search.add_argument("--sentiment", action="append")
-    search.add_argument("--sentiment-not", action="append")
-    search.add_argument("--channel", action="append", choices=["rss", "telegram", "vk", "x"])
-    search.add_argument("--language", action="append")
-    search.add_argument("--status", action="append", help="pending или processed")
-    search.add_argument("--tag", action="append")
-    search.add_argument("--tag-not", action="append")
-    search.add_argument("--author", action="append")
-    search.add_argument("--domain", action="append")
-    search.add_argument("--url")
-    search.add_argument("--weekday", action="append", type=int, help="1=понедельник … 7=воскресенье")
-    search.add_argument("--hour", action="append", type=int)
-    search.add_argument("--sentiment-min", type=float)
-    search.add_argument("--sentiment-max", type=float)
-    search.add_argument("--category-confidence-min", type=float)
-    search.add_argument("--category-confidence-max", type=float)
-    search.add_argument("--fake-min", type=float)
-    search.add_argument("--fake-max", type=float)
-    search.add_argument("--fake-label", action="append")
-    search.add_argument("--fulltext", choices=["yes", "no"])
-    search.add_argument("--text-len-min", type=int)
-    search.add_argument("--text-len-max", type=int)
-    search.add_argument("--min-sources", type=int, help="Сколько источников должны повторить тот же текст")
-    search.add_argument("--fuzzy", action="store_true")
-    search.add_argument("--limit", type=int, default=20)
+    _add_search_filters(search, limit_default=20)
     archive = sub.add_parser("archive", help="Старые месяцы в Parquet (zstd), на PostgreSQL можно удалить раздел")
     archive.add_argument("--before", required=True, help="YYYY-MM-DD, не включая эту дату")
     archive.add_argument("--out", type=Path, default=Path("data/archive"))
@@ -465,6 +488,54 @@ def _parser() -> argparse.ArgumentParser:
     bench.add_argument("--postgres", default="postgresql+psycopg://fast:fast@127.0.0.1:5432/fast_parser_bench")
     bench.add_argument("--out", type=Path, default=Path("data/bench"))
     return parser
+
+
+def _add_search_filters(parser: argparse.ArgumentParser, *, limit_default: int) -> None:
+    parser.add_argument("q", nargs="?", default=None, help="Запрос: фразы, OR, -исключить")
+    parser.add_argument("--title", help="Слова только в заголовке")
+    parser.add_argument("--body", help="Слова только в тексте")
+    parser.add_argument("--period", choices=["today", "24h", "7d", "30d", "month", "365d"])
+    parser.add_argument("--date-on", choices=["published", "collected"], default="published")
+    parser.add_argument("--date-from")
+    parser.add_argument("--date-to")
+    parser.add_argument("--source", action="append")
+    parser.add_argument("--source-not", action="append")
+    parser.add_argument("--source-type", action="append")
+    parser.add_argument("--source-type-not", action="append")
+    parser.add_argument("--source-status", action="append")
+    parser.add_argument("--official", choices=["yes", "no"])
+    parser.add_argument("--region", action="append")
+    parser.add_argument("--region-code", action="append")
+    parser.add_argument("--region-code-not", action="append")
+    parser.add_argument("--district", action="append")
+    parser.add_argument("--district-not", action="append")
+    parser.add_argument("--category", action="append")
+    parser.add_argument("--category-not", action="append")
+    parser.add_argument("--sentiment", action="append")
+    parser.add_argument("--sentiment-not", action="append")
+    parser.add_argument("--channel", action="append", choices=["rss", "telegram", "vk", "x"])
+    parser.add_argument("--language", action="append")
+    parser.add_argument("--status", action="append", help="pending или processed")
+    parser.add_argument("--tag", action="append")
+    parser.add_argument("--tag-not", action="append")
+    parser.add_argument("--author", action="append")
+    parser.add_argument("--domain", action="append")
+    parser.add_argument("--url")
+    parser.add_argument("--weekday", action="append", type=int, help="1=понедельник … 7=воскресенье")
+    parser.add_argument("--hour", action="append", type=int)
+    parser.add_argument("--sentiment-min", type=float)
+    parser.add_argument("--sentiment-max", type=float)
+    parser.add_argument("--category-confidence-min", type=float)
+    parser.add_argument("--category-confidence-max", type=float)
+    parser.add_argument("--fake-min", type=float)
+    parser.add_argument("--fake-max", type=float)
+    parser.add_argument("--fake-label", action="append")
+    parser.add_argument("--fulltext", choices=["yes", "no"])
+    parser.add_argument("--text-len-min", type=int)
+    parser.add_argument("--text-len-max", type=int)
+    parser.add_argument("--min-sources", type=int, help="Сколько источников должны повторить тот же текст")
+    parser.add_argument("--fuzzy", action="store_true")
+    parser.add_argument("--limit", type=int, default=limit_default)
 
 
 def _ml_installed() -> bool:
