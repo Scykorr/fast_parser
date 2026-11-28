@@ -108,6 +108,10 @@ def migrate_sqlite(sqlite_url: str, destination: Session) -> MigrationStats:
                 sentiment_score=article.sentiment_score,
                 fake_score=article.fake_score,
                 content_origin=article.content_origin,
+                fulltext_status=article.fulltext_status,
+                fulltext_attempts=article.fulltext_attempts or 0,
+                fulltext_error=article.fulltext_error,
+                fulltext_next_at=article.fulltext_next_at,
                 pipeline_status=article.pipeline_status,
                 extra=article.extra,
             )

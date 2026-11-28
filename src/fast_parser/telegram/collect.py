@@ -97,8 +97,8 @@ def _one(settings, session, source, stats, *, use_mtproto: bool, session_file: P
         result = upsert_article(session, source_id=source.id, feed_id=None, item=item, language="ru")
         if result.action == "new":
             stats.new += 1
-            if pipeline is not None and result.article is not None:
-                pipeline.apply(result.article)
+            if result.article is not None:
+                result.article.fulltext_status = "ok"
         else:
             stats.duplicate += 1
     if cursor is None:

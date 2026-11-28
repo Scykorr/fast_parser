@@ -283,12 +283,28 @@ sources:
 
     world = _World()
     world.handler = handler
+
+    async def run():
+        from fast_parser.rss.fulltext import drain_fulltext
+
+        transport = httpx.MockTransport(world.handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            stats = await collect_enabled(settings, session, client=client, extractor=_PageExtractor())
+            assert page_hits == {"short": 0, "long": 0}
+            rows = {row.guid: row for row in session.query(Article)}
+            assert rows["s"].fulltext_status == "pending"
+            assert rows["s"].text == "Только анонс."
+            assert rows["l"].fulltext_status == "ok"
+            await drain_fulltext(settings, session, client=client, extractor=_PageExtractor())
+            return stats
+
     try:
-        stats = _collect(settings, session, world, extractor=_PageExtractor())
+        stats = asyncio.run(run())
         assert stats.items_new == 2
         assert page_hits == {"short": 1, "long": 0}
         rows = {row.guid: row for row in session.query(Article)}
         assert rows["s"].content_origin == "extracted"
+        assert rows["s"].fulltext_status == "ok"
         assert rows["s"].text.startswith("Полный текст страницы.")
         assert rows["l"].content_origin == "rss"
         assert "Подробный текст" in rows["l"].text

@@ -13,6 +13,7 @@ authors = [{ name = "Scykorr" }]
 dependencies = [
     "feedparser>=6.0.11",
     "httpx>=0.27",
+    "h2>=4.1",
     "pydantic>=2.6",
     "fastapi>=0.115",
     "jinja2>=3.1",

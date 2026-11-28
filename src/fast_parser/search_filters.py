@@ -462,6 +462,7 @@ def facet_counts(session: Session, filters: ArticleFilters) -> dict[str, list[di
         rows.sort(key=lambda item: (-item["count"], item["label"]))
         found[name] = rows
     found["sentiment"] = _sentiment_labels(found.get("sentiment") or [], filters)
+    found["fulltext"] = _fulltext_facet(session, filters)
     found["channel"] = _channel_facet(session, filters)
     found["weekday"] = _clock_facet(session, filters, "weekday")
     found["tag"] = _tag_facet(session, filters)
@@ -493,6 +494,39 @@ def _sentiment_labels(rows: list[dict], filters: ArticleFilters) -> list[dict]:
     for row in by_value.values():
         labeled.append(row)
     return labeled
+
+
+def _fulltext_facet(session: Session, filters: ArticleFilters) -> list[dict]:
+    from dataclasses import replace
+
+    cleared = replace(filters, has_fulltext=None)
+    length = func.coalesce(Article.text_length, func.length(Article.text))
+
+    def count(predicate) -> int:
+        stmt = select(func.count()).select_from(Article).join(Source, Article.source_id == Source.id)
+        stmt = apply_article_filters(session, stmt, cleared)
+        return int(session.scalar(stmt.where(predicate)) or 0)
+
+    ready = count(length >= 500)
+    missing = count(length < 500)
+    return [
+        {
+            "value": "true",
+            "label": "есть",
+            "count": ready,
+            "included": filters.has_fulltext is True,
+            "excluded": False,
+            "always": True,
+        },
+        {
+            "value": "false",
+            "label": "нет",
+            "count": missing,
+            "included": filters.has_fulltext is False,
+            "excluded": False,
+            "always": True,
+        },
+    ]
 
 
 def _channel_facet(session: Session, filters: ArticleFilters) -> list[dict]:

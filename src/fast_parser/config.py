@@ -22,13 +22,21 @@ class HttpSettings(BaseModel):
     )
     accept: str = "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8"
     accept_language: str = "ru-RU,ru;q=0.9,en;q=0.5"
-    timeout_seconds: float = 25.0
-    fulltext_timeout_seconds: float = 25.0
-    max_concurrency: int = 4
+    timeout_seconds: float = 20.0
+    fulltext_timeout_seconds: float = 12.0
+    connect_timeout_seconds: float = 10.0
+    read_timeout_seconds: float = 20.0
+    fulltext_read_timeout_seconds: float = 15.0
+    pool_timeout_seconds: float = 5.0
+    max_concurrency: int = 8
+    fulltext_concurrency: int = 6
     per_host_concurrency: int = 2
-    retries: int = 2
-    backoff_seconds: float = 1.0
+    max_connections: int = 16
+    retries: int = 1
+    fulltext_retries: int = 1
+    backoff_seconds: float = 0.5
     backoff_multiplier: float = 2.0
+    http2: bool = True
     trust_env: bool = True
 
 
@@ -37,6 +45,13 @@ class CollectorSettings(BaseModel):
 
     fetch_fulltext: bool = True
     fulltext_min_chars: int = 500
+    fulltext_batch: int = 40
+    fulltext_max_attempts: int = 6
+    fulltext_retry_seconds: float = 120.0
+    fulltext_retry_cap_seconds: float = 6 * 60 * 60
+    breaker_failures: int = 3
+    breaker_pause_seconds: float = 300.0
+    breaker_pause_cap_seconds: float = 60 * 60
     max_feed_bytes: int = 5_000_000
     max_article_bytes: int = 2_000_000
     skip_feed_urls: list[str] = Field(default_factory=list)

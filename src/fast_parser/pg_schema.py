@@ -38,6 +38,10 @@ _ARTICLE_COLUMNS = """
     fake_score DOUBLE PRECISION,
     fake_label VARCHAR(64),
     content_origin VARCHAR(32) NOT NULL DEFAULT 'rss',
+    fulltext_status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    fulltext_attempts INTEGER NOT NULL DEFAULT 0,
+    fulltext_error TEXT,
+    fulltext_next_at TIMESTAMP,
     pipeline_status VARCHAR(32) NOT NULL DEFAULT 'pending',
     domain VARCHAR(255),
     text_length INTEGER,
@@ -59,6 +63,7 @@ def ensure_postgres(engine: Engine) -> None:
             _search_trigger(conn)
         ensure_month_range(conn, date(2020, 1, 1), date(2028, 1, 1))
         _ensure_article_columns(conn)
+        _ensure_breakers(conn)
         _indexes(conn)
         _compress(conn)
 
@@ -195,10 +200,43 @@ def _ensure_article_columns(conn) -> None:
         "domain": "VARCHAR(255)",
         "text_length": "INTEGER",
         "tags": "JSON",
+        "fulltext_status": "VARCHAR(16) NOT NULL DEFAULT 'pending'",
+        "fulltext_attempts": "INTEGER NOT NULL DEFAULT 0",
+        "fulltext_error": "TEXT",
+        "fulltext_next_at": "TIMESTAMP",
     }
     for name, ddl in wanted.items():
         if name not in present:
             conn.execute(text(f"ALTER TABLE articles ADD COLUMN {name} {ddl}"))
+
+
+def _ensure_breakers(conn) -> None:
+    conn.execute(
+        text(
+            """
+            CREATE TABLE IF NOT EXISTS domain_breakers (
+                domain VARCHAR(255) PRIMARY KEY,
+                failures INTEGER NOT NULL DEFAULT 0,
+                open_until TIMESTAMP,
+                last_error TEXT,
+                updated_at TIMESTAMP NOT NULL
+            )
+            """
+        )
+    )
+    conn.execute(
+        text(
+            """
+            UPDATE articles
+            SET fulltext_status = 'ok'
+            WHERE fulltext_status = 'pending'
+              AND (
+                content_origin IN ('extracted', 'telegram')
+                OR length(text) >= 500
+              )
+            """
+        )
+    )
 
 
 def _indexes(conn) -> None:
@@ -213,6 +251,7 @@ def _indexes(conn) -> None:
         "CREATE INDEX IF NOT EXISTS ix_articles_language ON articles (language)",
         "CREATE INDEX IF NOT EXISTS ix_articles_domain ON articles (domain)",
         "CREATE INDEX IF NOT EXISTS ix_articles_pipeline ON articles (pipeline_status)",
+        "CREATE INDEX IF NOT EXISTS ix_articles_fulltext_status ON articles (fulltext_status)",
         "CREATE INDEX IF NOT EXISTS ix_articles_fetched_at ON articles (fetched_at)",
         "CREATE INDEX IF NOT EXISTS ix_articles_content_hash ON articles (source_id, content_hash)",
         "CREATE INDEX IF NOT EXISTS ix_articles_canonical_url ON articles (canonical_url)",

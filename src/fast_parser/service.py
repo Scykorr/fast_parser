@@ -10,10 +10,9 @@ from sqlalchemy.orm import Session
 from fast_parser.catalog import load_merged_catalog
 from fast_parser.config import AppSettings
 from fast_parser.db import init_db
-from fast_parser.pipeline.runner import Pipeline
-from fast_parser.pipeline.stubs import build_processors
+from fast_parser.rss.client import open_client
 from fast_parser.rss.collector import FeedCursor, FetchOutcome, fetch_feed, host_locks
-from fast_parser.rss.extract import TextExtractor, TrafilaturaExtractor
+from fast_parser.rss.extract import TextExtractor
 from fast_parser.storage import (
     add_fetch_log,
     enabled_feeds,
@@ -45,6 +44,12 @@ class RunStats:
     telegram_skipped: int = 0
     telegram_duplicate: int = 0
     telegram_errors: int = 0
+    fulltext_ran: bool = False
+    fulltext_ok: int = 0
+    fulltext_failed: int = 0
+    fulltext_skipped: int = 0
+    fulltext_remaining: int = 0
+    breaker_domains: int = 0
 
 
 def open_session(settings: AppSettings) -> Session:
@@ -69,7 +74,23 @@ def run_once(settings: AppSettings) -> RunStats:
         from fast_parser.sentiment_hint import warn_if_sentiment_uncomputed
 
         warn_if_sentiment_uncomputed(session)
-        stats = asyncio.run(collect_enabled(settings, session))
+
+        async def _pass() -> RunStats:
+            async with open_client(settings) as client:
+                stats = await collect_enabled(settings, session, client=client)
+                if settings.collector.fetch_fulltext:
+                    from fast_parser.rss.fulltext import drain_fulltext
+
+                    report = await drain_fulltext(settings, session, client=client)
+                    stats.fulltext_ran = True
+                    stats.fulltext_ok = report.ok
+                    stats.fulltext_failed = report.failed
+                    stats.fulltext_skipped = report.skipped
+                    stats.fulltext_remaining = report.remaining
+                    stats.breaker_domains = report.breaker_domains
+                return stats
+
+        stats = asyncio.run(_pass())
         if settings.telegram.enabled:
             from fast_parser.telegram.collect import collect_telegram
 
@@ -106,15 +127,10 @@ async def collect_enabled(
 ) -> RunStats:
     cursors = _cursors(session)
     log.info("collecting %s feeds", len(cursors))
-    pipeline = None
-    if settings.pipeline.enabled:
-        try:
-            processors = build_processors(settings.pipeline.processors)
-        except KeyError as exc:
-            message = exc.args[0] if exc.args else str(exc)
-            raise ValueError(message) from exc
-        pipeline = Pipeline(processors)
-    text_extractor = extractor or TrafilaturaExtractor()
+    # Classification runs after the feeds and the fulltext queue, so a model load
+    # cannot stall the HTTP phase. `extractor` is accepted for callers that used
+    # to enrich pages inside the feed fetch.
+    del extractor
     semaphore = asyncio.Semaphore(max(settings.http.max_concurrency, 1))
     locks = host_locks(settings.http.per_host_concurrency)
 
@@ -124,18 +140,17 @@ async def collect_enabled(
                 http,
                 cursor,
                 settings,
-                extractor=text_extractor,
                 semaphore=semaphore,
                 host_locks=locks,
             )
-            return _persist(session, outcome, pipeline)
+            return _persist(session, outcome, settings.collector.fulltext_min_chars)
 
         tallies = await asyncio.gather(*(one(cursor) for cursor in cursors))
         return _combine(tallies)
 
     if client is not None:
         return await _run(client)
-    async with httpx.AsyncClient(trust_env=settings.http.trust_env) as http:
+    async with open_client(settings) as http:
         return await _run(http)
 
 
@@ -165,7 +180,7 @@ class _FeedTally:
     error: tuple[str, str] | None = None
 
 
-def _persist(session: Session, outcome: FetchOutcome, pipeline: Pipeline | None) -> _FeedTally:
+def _persist(session: Session, outcome: FetchOutcome, fulltext_min_chars: int) -> _FeedTally:
     new = duplicate = updated = 0
     newest = None
     newest_guid = None
@@ -182,6 +197,7 @@ def _persist(session: Session, outcome: FetchOutcome, pipeline: Pipeline | None)
                 feed_id=outcome.feed_id,
                 item=item,
                 language=item.language,
+                fulltext_min_chars=fulltext_min_chars,
             )
             if result.action == "new":
                 new += 1
@@ -189,8 +205,6 @@ def _persist(session: Session, outcome: FetchOutcome, pipeline: Pipeline | None)
                 updated += 1
             else:
                 duplicate += 1
-            if pipeline is not None and result.action in {"new", "updated"} and result.article is not None:
-                pipeline.apply(result.article)
     keep_validators = outcome.status in {"error", "not_modified"}
     touch_feed_state(
         session,

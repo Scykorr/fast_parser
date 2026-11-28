@@ -86,6 +86,8 @@ class NamedCount(BaseModel):
 
 class StatsReport(BaseModel):
     articles: int
+    fulltext_ready: int = 0
+    fulltext_share: float = 0
     sources: int
     feeds_enabled: int
     per_day: list[NamedCount]

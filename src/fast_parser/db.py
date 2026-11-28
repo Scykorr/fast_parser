@@ -55,6 +55,10 @@ _ARTICLE_COLUMN_UPGRADES = (
     ("domain", "VARCHAR(255)"),
     ("text_length", "INTEGER"),
     ("tags", "JSON"),
+    ("fulltext_status", "VARCHAR(16) DEFAULT 'pending'"),
+    ("fulltext_attempts", "INTEGER DEFAULT 0"),
+    ("fulltext_error", "TEXT"),
+    ("fulltext_next_at", "TIMESTAMP"),
 )
 
 
@@ -86,6 +90,20 @@ def _upgrade_schema(engine: Engine) -> None:
                 if name not in article_cols:
                     conn.execute(text(f"ALTER TABLE articles ADD COLUMN {name} {ddl}"))
                     added_article = True
+            if "fulltext_status" not in article_cols or added_article:
+                conn.execute(
+                    text(
+                        """
+                        UPDATE articles
+                        SET fulltext_status = 'ok'
+                        WHERE (fulltext_status IS NULL OR fulltext_status = 'pending')
+                          AND (
+                            content_origin IN ('extracted', 'telegram')
+                            OR length(text) >= 500
+                          )
+                        """
+                    )
+                )
             if added_article:
                 conn.execute(
                     text(
@@ -117,6 +135,7 @@ def _upgrade_schema(engine: Engine) -> None:
                     )
                 )
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sources_region_code ON sources (region_code)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_fulltext_status ON articles (fulltext_status)"))
         conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_sources_federal_district "

@@ -1,0 +1,229 @@
+{
+  "version": "0.5.2",
+  "label": "inline fulltext, before the queue",
+  "feeds": 51,
+  "wall_seconds": 2169.15,
+  "rss_busy_seconds": 65.25,
+  "fulltext_busy_seconds": 2131.06,
+  "rss_request_seconds": 184.14,
+  "fulltext_request_seconds": 4424.36,
+  "feeds_ok": 51,
+  "feeds_not_modified": 0,
+  "feeds_empty": 0,
+  "feeds_error": 0,
+  "items_fetched": 4533,
+  "items_new": 4340,
+  "articles": 4340,
+  "articles_per_second": 2.001,
+  "fulltext_articles": 4130,
+  "extracted_articles": 3676,
+  "fulltext_share": 0.9516,
+  "breaker_domains": 0,
+  "slow_fulltext_domains": [
+    {
+      "domain": "vestiirk.ru",
+      "feed_s": 5.18,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1283.67,
+      "ft_n": 1000,
+      "ft_err": 1,
+      "ft_ok": 999
+    },
+    {
+      "domain": "komigor.ru",
+      "feed_s": 0.92,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1025.97,
+      "ft_n": 30,
+      "ft_err": 3,
+      "ft_ok": 27
+    },
+    {
+      "domain": "gtrkchita.ru",
+      "feed_s": 4.54,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 614.04,
+      "ft_n": 992,
+      "ft_err": 0,
+      "ft_ok": 992
+    },
+    {
+      "domain": "mintrud.gov.ru",
+      "feed_s": 10.99,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 265.73,
+      "ft_n": 50,
+      "ft_err": 1,
+      "ft_ok": 49
+    },
+    {
+      "domain": "ria.ru",
+      "feed_s": 1.36,
+      "feed_n": 2,
+      "feed_err": 0,
+      "ft_s": 136.45,
+      "ft_n": 139,
+      "ft_err": 0,
+      "ft_ok": 139
+    },
+    {
+      "domain": "government.ru",
+      "feed_s": 1.39,
+      "feed_n": 4,
+      "feed_err": 0,
+      "ft_s": 133.28,
+      "ft_n": 80,
+      "ft_err": 0,
+      "ft_ok": 80
+    },
+    {
+      "domain": "vesti-omsk.ru",
+      "feed_s": 2.31,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 129.58,
+      "ft_n": 159,
+      "ft_err": 1,
+      "ft_ok": 158
+    },
+    {
+      "domain": "vestikbr.ru",
+      "feed_s": 2.54,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 109.87,
+      "ft_n": 100,
+      "ft_err": 0,
+      "ft_ok": 100
+    }
+  ],
+  "failing_fulltext_domains": [
+    {
+      "domain": "komigor.ru",
+      "feed_s": 0.92,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1025.97,
+      "ft_n": 30,
+      "ft_err": 3,
+      "ft_ok": 27
+    },
+    {
+      "domain": "vesti-omsk.ru",
+      "feed_s": 2.31,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 129.58,
+      "ft_n": 159,
+      "ft_err": 1,
+      "ft_ok": 158
+    },
+    {
+      "domain": "mintrud.gov.ru",
+      "feed_s": 10.99,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 265.73,
+      "ft_n": 50,
+      "ft_err": 1,
+      "ft_ok": 49
+    },
+    {
+      "domain": "vestiirk.ru",
+      "feed_s": 5.18,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1283.67,
+      "ft_n": 1000,
+      "ft_err": 1,
+      "ft_ok": 999
+    }
+  ],
+  "slow_feed_domains": [
+    {
+      "domain": "pomorie.ru",
+      "feed_s": 30.06,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_err": 0,
+      "ft_ok": 0
+    },
+    {
+      "domain": "tatar-inform.ru",
+      "feed_s": 29.09,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_err": 0,
+      "ft_ok": 0
+    },
+    {
+      "domain": "gtrkrb.ru",
+      "feed_s": 27.98,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 3.49,
+      "ft_n": 2,
+      "ft_err": 0,
+      "ft_ok": 2
+    },
+    {
+      "domain": "mintrud.gov.ru",
+      "feed_s": 10.99,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 265.73,
+      "ft_n": 50,
+      "ft_err": 1,
+      "ft_ok": 49
+    },
+    {
+      "domain": "tv-karelia.ru",
+      "feed_s": 7.78,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 30.75,
+      "ft_n": 20,
+      "ft_err": 0,
+      "ft_ok": 20
+    },
+    {
+      "domain": "cheltv.ru",
+      "feed_s": 7.31,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_err": 0,
+      "ft_ok": 0
+    },
+    {
+      "domain": "vestiirk.ru",
+      "feed_s": 5.18,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1283.67,
+      "ft_n": 1000,
+      "ft_err": 1,
+      "ft_ok": 999
+    },
+    {
+      "domain": "gtrkchita.ru",
+      "feed_s": 4.54,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 614.04,
+      "ft_n": 992,
+      "ft_err": 0,
+      "ft_ok": 992
+    }
+  ],
+  "failing_feed_domains": []
+}
