@@ -49,7 +49,8 @@ def parse_feed(payload: bytes | str, *, naive_timezone: str) -> list[ParsedItem]
             continue
         summary_html = entry.get("summary") or entry.get("description") or ""
         content_html = _longest_content(entry.get("content") or [])
-        body_html = content_html or summary_html
+        yandex_html = entry.get("yandex_full-text") or entry.get("yandex_full_text") or ""
+        body_html = _richest_html(yandex_html, content_html, summary_html)
         authors = _authors(entry)
         published = _published(entry, naive_timezone)
         guid = _clean(entry.get("id") or entry.get("guid"))
@@ -84,6 +85,23 @@ def _entry_url(entry) -> str:
         if href and rel in {"", "alternate"}:
             return href
     return ""
+
+
+def _richest_html(*chunks: str) -> str:
+    """Keep the chunk that becomes the longest plain text.
+
+    content:encoded and yandex:full-text beat a short announcement.
+    """
+    best = ""
+    best_len = -1
+    for chunk in chunks:
+        if not chunk:
+            continue
+        plain = html_to_text(chunk)
+        if len(plain) > best_len:
+            best = chunk
+            best_len = len(plain)
+    return best
 
 
 def _longest_content(blocks: list) -> str:

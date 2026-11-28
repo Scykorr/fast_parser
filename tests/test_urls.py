@@ -26,6 +26,8 @@ def test_html_to_text_drops_markup():
     assert "Первый абзац." in text
     assert "Второй & третий." in text
     assert "<" not in text
+    escaped = html_to_text("&lt;p&gt;Абзац про бюджет.&lt;/p&gt;")
+    assert escaped == "Абзац про бюджет."
 
 
 def test_short_text_hash_depends_on_url_long_text_does_not():

@@ -23,7 +23,7 @@ http:
   timeout_seconds: 20
   fulltext_timeout_seconds: 12
   max_concurrency: 8
-  fulltext_concurrency: 6
+  fulltext_concurrency: 10
   per_host_concurrency: 2
   max_connections: 16
   retries: 1
@@ -47,7 +47,13 @@ collector:
   # в этом запуске и в следующем. content:encoded длиннее порога уже считается полным текстом.
   fetch_fulltext: true
   fulltext_min_chars: 500
-  fulltext_batch: 40
+  fulltext_batch: 80
+  # Крупным лентам можно больше двух запросов сразу. Остальным остаётся per_host_concurrency.
+  host_concurrency:
+    tass.ru: 4
+    ria.ru: 4
+    rg.ru: 4
+    e1.ru: 4
   fulltext_max_attempts: 6
   fulltext_retry_seconds: 120
   fulltext_retry_cap_seconds: 21600

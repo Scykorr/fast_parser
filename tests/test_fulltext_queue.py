@@ -80,7 +80,7 @@ def test_dead_domain_is_paused_and_links_stay_queued(tmp_path):
         assert report.skipped == 2
         assert report.breaker_domains == 1
         rows = session.query(Article).order_by(Article.id).all()
-        assert [row.fulltext_attempts for row in rows] == [1, 1, 0, 0]
+        assert sorted(row.fulltext_attempts for row in rows) == [0, 0, 1, 1]
         assert all(row.fulltext_status == "pending" for row in rows)
         assert "alpha.example" in report.opened
     finally:
@@ -158,5 +158,44 @@ def test_extracted_text_clears_stale_category(tmp_path):
         assert article.sentiment is None
         assert article.pipeline_status == "pending"
         assert article.text.startswith("Полный текст страницы.")
+    finally:
+        session.close()
+
+
+def test_yandex_full_text_is_stored_without_opening_the_page(tmp_path):
+    settings = settings_for(tmp_path, CATALOG, fetch_fulltext=True)
+    session = open_session(settings)
+    body = "В Иркутске поставили новые контейнерные площадки для мусора. " * 12
+    rss = f"""<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0" xmlns:yandex="http://news.yandex.ru">
+      <channel><item>
+        <guid>1</guid>
+        <link>https://alpha.example/a/1</link>
+        <title>Площадки</title>
+        <description>Коротко.</description>
+        <yandex:full-text>&lt;p&gt;{body}&lt;/p&gt;</yandex:full-text>
+      </item></channel>
+    </rss>""".encode()
+    hits = {"page": 0}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/rss.xml":
+            return httpx.Response(200, content=rss)
+        hits["page"] += 1
+        return httpx.Response(200, text="page")
+
+    async def run():
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            await collect_enabled(settings, session, client=client)
+            await drain_fulltext(settings, session, client=client)
+
+    try:
+        asyncio.run(run())
+        article = session.query(Article).one()
+        assert hits["page"] == 0
+        assert article.fulltext_status == "ok"
+        assert article.content_origin == "rss"
+        assert "контейнерные площадки" in article.text
     finally:
         session.close()

@@ -29,7 +29,7 @@ class HttpSettings(BaseModel):
     fulltext_read_timeout_seconds: float = 15.0
     pool_timeout_seconds: float = 5.0
     max_concurrency: int = 8
-    fulltext_concurrency: int = 6
+    fulltext_concurrency: int = 10
     per_host_concurrency: int = 2
     max_connections: int = 16
     retries: int = 1
@@ -45,7 +45,9 @@ class CollectorSettings(BaseModel):
 
     fetch_fulltext: bool = True
     fulltext_min_chars: int = 500
-    fulltext_batch: int = 40
+    fulltext_batch: int = 80
+    # Empty means the global per-host limit. Large outlets can take more.
+    host_concurrency: dict[str, int] = Field(default_factory=dict)
     fulltext_max_attempts: int = 6
     fulltext_retry_seconds: float = 120.0
     fulltext_retry_cap_seconds: float = 6 * 60 * 60

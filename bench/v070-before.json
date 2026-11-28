@@ -1,0 +1,19 @@
+{
+  "version": "0.6.1",
+  "feeds_ok": 57,
+  "feeds_error": 0,
+  "feeds_total": 57,
+  "articles": 4624,
+  "wall_seconds": 2206.75,
+  "rss_wall_seconds": 24.18,
+  "articles_per_second": 2.095,
+  "fulltext_share": 0.9529,
+  "fulltext_articles": 4406,
+  "fulltext_ok": 3848,
+  "fulltext_failed": 198,
+  "fulltext_remaining": 218,
+  "breaker_domains": 1,
+  "breaker_opened": [
+    "komigor.ru"
+  ]
+}

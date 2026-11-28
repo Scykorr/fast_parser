@@ -20,7 +20,7 @@ from fast_parser.config import AppSettings
 from fast_parser.models import Article, DomainBreaker
 from fast_parser.rss.client import open_client, request_timeout
 from fast_parser.rss.collector import host_locks
-from fast_parser.rss.extract import TextExtractor, TrafilaturaExtractor
+from fast_parser.rss.extract import PageExtractor, TextExtractor
 from fast_parser.rss.fetch import RETRY_STATUSES, fetch_with_retries, format_error
 from fast_parser.textutil import content_hash, normalize_ws
 from fast_parser.timeutil import utcnow
@@ -124,9 +124,9 @@ async def drain_fulltext(
     now = utcnow()
     breaker = _Breaker(settings)
     breaker.load(session, now)
-    extractor = extractor or TrafilaturaExtractor()
+    extractor = extractor or PageExtractor()
     semaphore = asyncio.Semaphore(max(settings.http.fulltext_concurrency, 1))
-    locks = host_locks(settings.http.per_host_concurrency)
+    locks = host_locks(settings.http.per_host_concurrency, settings.collector.host_concurrency)
     owns_client = client is None
     http = client or open_client(settings)
     try:
@@ -188,7 +188,7 @@ def _due(now: datetime, limit: int):
         select(Article)
         .where(Article.fulltext_status.in_(("pending", "failed")))
         .where(or_(Article.fulltext_next_at.is_(None), Article.fulltext_next_at <= now))
-        .order_by(Article.id)
+        .order_by(Article.published_at.is_(None), Article.published_at.desc(), Article.id.desc())
         .limit(max(limit, 1))
     )
 

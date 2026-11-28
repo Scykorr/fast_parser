@@ -25,6 +25,25 @@ def test_rss_fulltext_authors_and_utc_date():
     assert item.language == "ru"
 
 
+def test_yandex_full_text_beats_a_short_announcement():
+    payload = """<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0" xmlns:yandex="http://news.yandex.ru">
+      <channel>
+        <item>
+          <title>Контейнеры</title>
+          <link>https://vestiirk.example/news/1</link>
+          <description>Короткий анонс.</description>
+          <yandex:full-text>&lt;p&gt;В Иркутске поставили новые контейнерные площадки для мусора и отремонтировали старые.&lt;/p&gt;</yandex:full-text>
+        </item>
+      </channel>
+    </rss>
+    """
+    item = parse_feed(payload, naive_timezone=TZ)[0]
+    assert "Короткий анонс" not in item.text
+    assert "контейнерные площадки" in item.text
+    assert "<" not in item.text
+
+
 def test_announcement_and_missing_date():
     items = parse_feed((FIXTURES / "rss_announcement.xml").read_text(encoding="utf-8"), naive_timezone=TZ)
     assert [item.url for item in items] == [

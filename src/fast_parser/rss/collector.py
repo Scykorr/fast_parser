@@ -176,5 +176,17 @@ def _request_headers(settings: AppSettings, cursor: FeedCursor) -> dict[str, str
     return headers
 
 
-def host_locks(per_host: int) -> dict[str, asyncio.Semaphore]:
-    return defaultdict(lambda: asyncio.Semaphore(max(per_host, 1)))
+def host_locks(per_host: int, overrides: dict[str, int] | None = None) -> dict[str, asyncio.Semaphore]:
+    limits = {
+        host.removeprefix("www."): max(int(value), 1)
+        for host, value in (overrides or {}).items()
+    }
+
+    class _Locks(dict):
+        def __missing__(self, host: str) -> asyncio.Semaphore:
+            size = limits.get(str(host).removeprefix("www."), max(per_host, 1))
+            lock = asyncio.Semaphore(size)
+            self[host] = lock
+            return lock
+
+    return _Locks()
