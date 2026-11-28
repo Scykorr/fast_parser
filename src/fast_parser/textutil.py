@@ -43,13 +43,14 @@ def normalize_ws(value: str) -> str:
 def html_to_text(value: str | None) -> str:
     if not value:
         return ""
-    raw = value.strip()
+    # yandex:full-text often arrives with tags escaped as &lt;p&gt;.
+    raw = unescape(value.strip())
     if "<" not in raw and "&" not in raw:
         return normalize_ws(raw)
     parser = _HTMLText()
     parser.feed(raw)
     parser.close()
-    return normalize_ws(unescape("".join(parser.parts)))
+    return normalize_ws("".join(parser.parts))
 
 
 def content_hash(title: str, text: str, canonical: str) -> str:
