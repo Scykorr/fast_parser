@@ -273,3 +273,24 @@ tr.missing { background: var(--missing); }
 .sentiment-positive { background: #d9ead3; }
 .sentiment-neutral { background: #e7e2d8; }
 .sentiment-negative { background: #f4d4d4; }
+
+.feed li.risk-possible {
+  background: #fff6e8;
+  border: 1px solid #6b4a16;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+}
+
+.badge.risk-possible {
+  background: #fff6e8;
+  color: #1c1915;
+  border: 1px solid #6b4a16;
+}
+
+.risk-note {
+  background: #fff6e8;
+  border: 1px solid #6b4a16;
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  color: #1c1915;
+}

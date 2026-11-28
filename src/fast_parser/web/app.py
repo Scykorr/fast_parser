@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
@@ -129,6 +129,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         category_confidence_max: str | None = None,
         fake_score_min: str | None = None,
         fake_score_max: str | None = None,
+        fake_view: str | None = None,
         has_fulltext: str | None = None,
         text_len_min: str | None = None,
         text_len_max: str | None = None,
@@ -217,6 +218,11 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         from fast_parser.sentiment_hint import sentiment_uncomputed
 
         context["sentiment_missing"] = sentiment_uncomputed(session)
+        from fast_parser.models import Article
+
+        context["fake_possible"] = int(
+            session.scalar(select(func.count()).select_from(Article).where(Article.fake_label == "possible")) or 0
+        )
         context["problems"] = _query_problems(request)
         template = "browser.html" if request.headers.get("HX-Request") else "feed.html"
         return _page(request, template, context, session)
@@ -226,10 +232,23 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         found = article_with_source(session, article_id)
         if found is None:
             raise HTTPException(status_code=404, detail="Статья не найдена")
+        article = found[0]
+        related_ids = ((article.extra or {}).get("risk") or {}).get("related_ids") or []
+        related = []
+        if related_ids:
+            from fast_parser.models import Article
+
+            related = list(session.scalars(select(Article).where(Article.id.in_(related_ids))))
         return _page(
             request,
             "article.html",
-            {"request": request, "article": found[0], "source": found[1], "version": __version__},
+            {
+                "request": request,
+                "article": article,
+                "source": found[1],
+                "related": related,
+                "version": __version__,
+            },
             session,
         )
 

@@ -66,6 +66,28 @@
         </div>
         {% endfor %}
       </fieldset>
+      <fieldset class="facet">
+        <legend>Возможно фейк</legend>
+        <div class="facet-row">
+          <label>
+            <input type="radio" name="fake_view" value="" {% if not filters.fake_view %}checked{% endif %}>
+            <span>показать</span>
+          </label>
+        </div>
+        <div class="facet-row">
+          <label>
+            <input type="radio" name="fake_view" value="hide" {% if filters.fake_view == 'hide' %}checked{% endif %}>
+            <span>скрыть</span>
+          </label>
+        </div>
+        <div class="facet-row">
+          <label>
+            <input type="radio" name="fake_view" value="only" {% if filters.fake_view == 'only' %}checked{% endif %}>
+            <span>только</span>
+            <span class="count">{{ fake_possible }}</span>
+          </label>
+        </div>
+      </fieldset>
       {% with key='sentiment', title='Тональность', rows=facets.sentiment %}{% include "facet.html" %}{% endwith %}
       {% with key='category', title='Рубрика', rows=facets.category %}{% include "facet.html" %}{% endwith %}
     </div>
