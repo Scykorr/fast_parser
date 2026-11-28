@@ -178,8 +178,16 @@ def region_coverage(session: Session) -> list[dict]:
     return items
 
 
+def fulltext_totals(session: Session) -> tuple[int, int]:
+    total = int(session.scalar(select(func.count()).select_from(Article)) or 0)
+    length = func.coalesce(Article.text_length, func.length(Article.text))
+    ready = int(session.scalar(select(func.count()).select_from(Article).where(length >= 500)) or 0)
+    return ready, total
+
+
 def dashboard(session: Session) -> dict:
     articles = session.scalar(select(func.count()).select_from(Article)) or 0
+    fulltext_ready, _fulltext_total = fulltext_totals(session)
     sources = session.scalar(select(func.count()).select_from(Source)) or 0
     feeds_enabled = session.scalar(select(func.count()).select_from(Feed).where(Feed.enabled.is_(True))) or 0
     dialect = session.get_bind().dialect.name
@@ -268,6 +276,8 @@ def dashboard(session: Session) -> dict:
     ]
     report = {
         "articles": int(articles),
+        "fulltext_ready": fulltext_ready,
+        "fulltext_share": (fulltext_ready / articles) if articles else 0,
         "sources": int(sources),
         "feeds_enabled": int(feeds_enabled),
         "per_day": per_day,

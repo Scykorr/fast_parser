@@ -22,6 +22,9 @@ def test_stats_run_and_export_on_empty_catalog(tmp_path, capsys):
     assert "Источники: 0" in stats_out
     assert "Статьи: 0" in stats_out
 
+    assert main(["--config", config, "fulltext"]) == 0
+    assert "Полный текст" in capsys.readouterr().out
+
     assert main(["--config", config, "run"]) == 0
     run_out = capsys.readouterr().out
     assert "Прогон завершён" in run_out

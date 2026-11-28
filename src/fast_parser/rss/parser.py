@@ -87,6 +87,7 @@ def _entry_url(entry) -> str:
 
 
 def _longest_content(blocks: list) -> str:
+    """Prefer content:encoded (feedparser puts it in content) over the short summary."""
     best = ""
     for block in blocks:
         if not isinstance(block, dict):

@@ -1,0 +1,268 @@
+{
+  "version": "0.6.0",
+  "label": "feed then fulltext queue",
+  "feeds": 51,
+  "wall_seconds": 2216.92,
+  "rss_wall_seconds": 41.51,
+  "rss_busy_seconds": 41.08,
+  "fulltext_busy_seconds": 2169.32,
+  "rss_request_seconds": 200.55,
+  "fulltext_request_seconds": 4347.47,
+  "feeds_ok": 49,
+  "feeds_not_modified": 0,
+  "feeds_empty": 0,
+  "feeds_error": 2,
+  "items_fetched": 4315,
+  "items_new": 4144,
+  "articles": 4144,
+  "articles_per_second": 1.869,
+  "fulltext_articles": 3933,
+  "extracted_articles": 3690,
+  "fulltext_share": 0.9491,
+  "fulltext_ok": 3690,
+  "fulltext_failed": 194,
+  "fulltext_skipped": 60,
+  "fulltext_remaining": 211,
+  "breaker_domains": 1,
+  "breaker_opened": [
+    "komigor.ru"
+  ],
+  "slow_fulltext_domains": [
+    {
+      "domain": "vestiirk.ru",
+      "feed_s": 4.9,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1712.14,
+      "ft_n": 1004,
+      "ft_ok": 999,
+      "ft_err": 5
+    },
+    {
+      "domain": "gtrkchita.ru",
+      "feed_s": 4.07,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 832.52,
+      "ft_n": 992,
+      "ft_ok": 992,
+      "ft_err": 0
+    },
+    {
+      "domain": "vesti-omsk.ru",
+      "feed_s": 2.24,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 244.84,
+      "ft_n": 162,
+      "ft_ok": 160,
+      "ft_err": 2
+    },
+    {
+      "domain": "mintrud.gov.ru",
+      "feed_s": 20.5,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 207.08,
+      "ft_n": 49,
+      "ft_ok": 49,
+      "ft_err": 0
+    },
+    {
+      "domain": "komigor.ru",
+      "feed_s": 1.22,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 198.06,
+      "ft_n": 6,
+      "ft_ok": 0,
+      "ft_err": 6
+    },
+    {
+      "domain": "government.ru",
+      "feed_s": 1.06,
+      "feed_n": 4,
+      "feed_err": 0,
+      "ft_s": 146.45,
+      "ft_n": 80,
+      "ft_ok": 80,
+      "ft_err": 0
+    },
+    {
+      "domain": "cbr.ru",
+      "feed_s": 1.3,
+      "feed_n": 3,
+      "feed_err": 0,
+      "ft_s": 97.81,
+      "ft_n": 163,
+      "ft_ok": 163,
+      "ft_err": 0
+    },
+    {
+      "domain": "vestikbr.ru",
+      "feed_s": 2.15,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 95.33,
+      "ft_n": 100,
+      "ft_ok": 100,
+      "ft_err": 0
+    }
+  ],
+  "failing_fulltext_domains": [
+    {
+      "domain": "komigor.ru",
+      "feed_s": 1.22,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 198.06,
+      "ft_n": 6,
+      "ft_ok": 0,
+      "ft_err": 6
+    },
+    {
+      "domain": "vestiirk.ru",
+      "feed_s": 4.9,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1712.14,
+      "ft_n": 1004,
+      "ft_ok": 999,
+      "ft_err": 5
+    },
+    {
+      "domain": "vesti-omsk.ru",
+      "feed_s": 2.24,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 244.84,
+      "ft_n": 162,
+      "ft_ok": 160,
+      "ft_err": 2
+    },
+    {
+      "domain": "volgograd-trv.ru",
+      "feed_s": 1.31,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 23.43,
+      "ft_n": 2,
+      "ft_ok": 1,
+      "ft_err": 1
+    },
+    {
+      "domain": "vesti42.ru",
+      "feed_s": 1.63,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 55.56,
+      "ft_n": 11,
+      "ft_ok": 10,
+      "ft_err": 1
+    }
+  ],
+  "slow_feed_domains": [
+    {
+      "domain": "alaniatv.ru",
+      "feed_s": 31.91,
+      "feed_n": 1,
+      "feed_err": 1,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_ok": 0,
+      "ft_err": 0
+    },
+    {
+      "domain": "cheltv.ru",
+      "feed_s": 22.5,
+      "feed_n": 1,
+      "feed_err": 1,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_ok": 0,
+      "ft_err": 0
+    },
+    {
+      "domain": "mintrud.gov.ru",
+      "feed_s": 20.5,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 207.08,
+      "ft_n": 49,
+      "ft_ok": 49,
+      "ft_err": 0
+    },
+    {
+      "domain": "pomorie.ru",
+      "feed_s": 17.71,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 9.48,
+      "ft_n": 20,
+      "ft_ok": 20,
+      "ft_err": 0
+    },
+    {
+      "domain": "lotosgtrk.ru",
+      "feed_s": 15.5,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 25.97,
+      "ft_n": 2,
+      "ft_ok": 2,
+      "ft_err": 0
+    },
+    {
+      "domain": "tvsamara.ru",
+      "feed_s": 14.76,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 57.0,
+      "ft_n": 80,
+      "ft_ok": 80,
+      "ft_err": 0
+    },
+    {
+      "domain": "vestiirk.ru",
+      "feed_s": 4.9,
+      "feed_n": 1,
+      "feed_err": 0,
+      "ft_s": 1712.14,
+      "ft_n": 1004,
+      "ft_ok": 999,
+      "ft_err": 5
+    },
+    {
+      "domain": "russian.rt.com",
+      "feed_s": 4.48,
+      "feed_n": 2,
+      "feed_err": 0,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_ok": 0,
+      "ft_err": 0
+    }
+  ],
+  "failing_feed_domains": [
+    {
+      "domain": "alaniatv.ru",
+      "feed_s": 31.91,
+      "feed_n": 1,
+      "feed_err": 1,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_ok": 0,
+      "ft_err": 0
+    },
+    {
+      "domain": "cheltv.ru",
+      "feed_s": 22.5,
+      "feed_n": 1,
+      "feed_err": 1,
+      "ft_s": 0.0,
+      "ft_n": 0,
+      "ft_ok": 0,
+      "ft_err": 0
+    }
+  ]
+}

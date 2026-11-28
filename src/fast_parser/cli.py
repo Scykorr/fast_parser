@@ -22,6 +22,18 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "run":
             print(format_run(run_once(settings)))
             return 0
+        if args.command == "fulltext":
+            from fast_parser.rss.fulltext import run_fulltext
+
+            report = run_fulltext(settings)
+            print(
+                "Полный текст\n"
+                f"  ок {report.ok}, ошибки {report.failed}, пропущено {report.skipped}, "
+                f"в очереди {report.remaining}, доменов на паузе {report.breaker_domains}"
+            )
+            for domain in report.opened:
+                print(f"  пауза: {domain}")
+            return 0
         if args.command == "telegram":
             return _telegram(settings, args)
         if args.command == "loop":
@@ -206,6 +218,12 @@ def format_run(stats: RunStats) -> str:
             f"дублей {stats.items_duplicate}, обновлено {stats.items_updated}"
         ),
     ]
+    if stats.fulltext_ran:
+        lines.append(
+            f"  полный текст: ок {stats.fulltext_ok}, ошибки {stats.fulltext_failed}, "
+            f"пропущено {stats.fulltext_skipped}, в очереди {stats.fulltext_remaining}, "
+            f"доменов на паузе {stats.breaker_domains}"
+        )
     if stats.telegram_mode:
         lines.append(
             f"  telegram ({stats.telegram_mode}): каналов {stats.telegram_channels}, "
@@ -357,7 +375,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=Path, help="Путь к settings.yaml")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("run", help="Один прогон: забрать всё, что сейчас есть в лентах, и отсеять дубли")
+    sub.add_parser("run", help="Один прогон: ленты, затем очередь полного текста")
+    sub.add_parser("fulltext", help="Догрузить полный текст статей, которые остались в очереди")
     telegram = sub.add_parser("telegram", help="Чтение каналов каталога: вход и сбор")
     telegram_sub = telegram.add_subparsers(dest="telegram_command", required=True)
     telegram_sub.add_parser("login", help="Один раз войти в аккаунт и сохранить сессию")

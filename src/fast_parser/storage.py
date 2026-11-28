@@ -226,22 +226,34 @@ def load_state(session: Session, feed_id: int) -> FeedState | None:
     return session.get(FeedState, feed_id)
 
 
+def _body_status(origin: str, text: str, min_chars: int) -> str:
+    if origin == "telegram" or len(text or "") >= min_chars:
+        return "ok"
+    return "pending"
+
+
 def upsert_article(
     session: Session,
     *,
     source_id: str,
-    feed_id: int,
+    feed_id: int | None,
     item: ParsedItem,
     language: str | None,
+    fulltext_min_chars: int = 500,
 ) -> UpsertResult:
     canonical = canonical_url(item.url)
-    digest = content_hash(item.title, item.text, canonical)
     now = utcnow()
     existing = session.scalar(select(Article).where(Article.canonical_url == canonical))
     if existing is None and item.guid:
         existing = session.scalar(
             select(Article).where(Article.feed_id == feed_id, Article.guid == item.guid)
         )
+    text = item.text or ""
+    origin = item.origin or "rss"
+    if existing is not None and existing.fulltext_status == "ok" and len(existing.text or "") > len(text):
+        text = existing.text or ""
+        origin = existing.content_origin
+    digest = content_hash(item.title, text, canonical)
     if existing is None:
         same_body = session.scalar(
             select(Article).where(
@@ -260,13 +272,15 @@ def upsert_article(
             content_hash=digest,
             title=item.title,
             summary=item.summary or None,
-            text=item.text,
+            text=text,
             authors=list(item.authors),
             language=language or "ru",
             published_at=item.published_at,
             fetched_at=now,
             updated_at=now,
-            content_origin=item.origin,
+            content_origin=origin,
+            fulltext_status=_body_status(origin, text, fulltext_min_chars),
+            fulltext_attempts=0,
             pipeline_status="pending",
             extra=_article_extra(item),
         )
@@ -294,6 +308,7 @@ def upsert_article(
     if hash_clash is not None:
         return UpsertResult("duplicate", hash_clash)
 
+    text_changed = (existing.text or "") != text
     existing.url = item.url
     existing.canonical_url = canonical
     existing.feed_id = feed_id
@@ -301,19 +316,25 @@ def upsert_article(
     existing.content_hash = digest
     existing.title = item.title
     existing.summary = item.summary or None
-    existing.text = item.text
+    existing.text = text
     existing.authors = list(item.authors)
     if item.published_at is not None:
         existing.published_at = item.published_at
     existing.updated_at = now
-    existing.content_origin = item.origin
-    existing.pipeline_status = "pending"
-    existing.category = None
-    existing.sentiment = None
-    existing.sentiment_score = None
-    existing.fake_score = None
+    existing.content_origin = origin
+    existing.fulltext_status = _body_status(origin, text, fulltext_min_chars)
+    if existing.fulltext_status == "ok":
+        existing.fulltext_error = None
+        existing.fulltext_next_at = None
     existing.extra = _article_extra(item)
-    existing.category_id = None
+    if text_changed:
+        existing.pipeline_status = "pending"
+        existing.category = None
+        existing.category_confidence = None
+        existing.category_id = None
+        existing.sentiment = None
+        existing.sentiment_score = None
+        existing.fake_score = None
     _stamp_search_fields(existing, item.categories)
     attach_lookup_ids(session, existing)
     session.flush()

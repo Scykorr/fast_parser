@@ -209,6 +209,11 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             "pager": _pager(request, filters, total),
             "version": __version__,
         }
+        from fast_parser.web.queries import fulltext_totals
+
+        ready, total_articles = fulltext_totals(session)
+        context["fulltext_ready"] = ready
+        context["fulltext_total"] = total_articles
         from fast_parser.sentiment_hint import sentiment_uncomputed
 
         context["sentiment_missing"] = sentiment_uncomputed(session)

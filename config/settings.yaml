@@ -15,13 +15,22 @@ http:
   user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
   accept: "application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, text/html;q=0.8, */*;q=0.7"
   accept_language: "ru-RU,ru;q=0.9,en;q=0.5"
-  timeout_seconds: 25
-  fulltext_timeout_seconds: 25
-  max_concurrency: 4
+  # Короткое соединение и чтение, чтобы зависший сайт не держал прогон.
+  connect_timeout_seconds: 10
+  read_timeout_seconds: 20
+  fulltext_read_timeout_seconds: 15
+  pool_timeout_seconds: 5
+  timeout_seconds: 20
+  fulltext_timeout_seconds: 12
+  max_concurrency: 8
+  fulltext_concurrency: 6
   per_host_concurrency: 2
-  retries: 2
-  backoff_seconds: 1.0
+  max_connections: 16
+  retries: 1
+  fulltext_retries: 1
+  backoff_seconds: 0.5
   backoff_multiplier: 2.0
+  http2: true
   trust_env: true
 
 telegram:
@@ -34,9 +43,18 @@ telegram:
   session_file: data/telegram.session
 
 collector:
-  # Если в ленте только короткий анонс, догружаем страницу и вытаскиваем текст.
+  # Лента пишется сразу. Короткий анонс догружается отдельной очередью,
+  # в этом запуске и в следующем. content:encoded длиннее порога уже считается полным текстом.
   fetch_fulltext: true
   fulltext_min_chars: 500
+  fulltext_batch: 40
+  fulltext_max_attempts: 6
+  fulltext_retry_seconds: 120
+  fulltext_retry_cap_seconds: 21600
+  # Сайт, который несколько раз не ответил, откладывается и не держит прогон.
+  breaker_failures: 3
+  breaker_pause_seconds: 300
+  breaker_pause_cap_seconds: 3600
   max_feed_bytes: 5000000
   max_article_bytes: 2000000
   # Живые, но не новостные ленты. Курсы ЦБ остаются в каталоге, в статьи не пишутся.

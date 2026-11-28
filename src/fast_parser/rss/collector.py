@@ -10,10 +10,9 @@ from urllib.parse import urlsplit
 import httpx
 
 from fast_parser.config import AppSettings
-from fast_parser.rss.extract import TextExtractor
+from fast_parser.rss.client import request_timeout
 from fast_parser.rss.fetch import fetch_with_retries, format_error
 from fast_parser.rss.parser import ParsedItem, parse_feed
-from fast_parser.textutil import normalize_ws
 from fast_parser.timeutil import utcnow
 
 log = logging.getLogger(__name__)
@@ -48,15 +47,18 @@ async def fetch_feed(
     cursor: FeedCursor,
     settings: AppSettings,
     *,
-    extractor: TextExtractor,
     semaphore: asyncio.Semaphore,
     host_locks: dict[str, asyncio.Semaphore],
 ) -> FetchOutcome:
+    """Download one feed. Page text is filled later by the fulltext queue.
+
+    A 304 is not parsed again: the previous items stay as they are.
+    """
     started = utcnow()
     host = urlsplit(cursor.url).hostname or ""
     host_lock = host_locks[host]
     headers = _request_headers(settings, cursor)
-    timeout = httpx.Timeout(settings.http.timeout_seconds)
+    timeout = request_timeout(settings)
     try:
         async with semaphore:
             async with host_lock:
@@ -145,16 +147,6 @@ async def fetch_feed(
             finished_at=utcnow(),
         )
 
-    if settings.collector.fetch_fulltext and items:
-        await _enrich_short_items(
-            client,
-            items,
-            settings,
-            extractor=extractor,
-            semaphore=semaphore,
-            host_locks=host_locks,
-        )
-
     status = "success" if items else "empty"
     log.info("feed %s %s items=%s", cursor.url, status, len(items))
     return FetchOutcome(
@@ -182,68 +174,6 @@ def _request_headers(settings: AppSettings, cursor: FeedCursor) -> dict[str, str
     if cursor.last_modified:
         headers["If-Modified-Since"] = cursor.last_modified
     return headers
-
-
-async def _enrich_short_items(
-    client: httpx.AsyncClient,
-    items: list[ParsedItem],
-    settings: AppSettings,
-    *,
-    extractor: TextExtractor,
-    semaphore: asyncio.Semaphore,
-    host_locks: dict[str, asyncio.Semaphore],
-) -> None:
-    pending = [item for item in items if _needs_fulltext(item, settings)]
-
-    async def one(item: ParsedItem) -> None:
-        host = urlsplit(item.url).hostname or ""
-        timeout = httpx.Timeout(settings.http.fulltext_timeout_seconds)
-        try:
-            async with semaphore:
-                async with host_locks[host]:
-                    response = await fetch_with_retries(
-                        client,
-                        item.url,
-                        headers={
-                            "User-Agent": settings.http.user_agent,
-                            "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
-                            "Accept-Language": settings.http.accept_language,
-                        },
-                        timeout=timeout,
-                        retries=settings.http.retries,
-                        backoff_seconds=settings.http.backoff_seconds,
-                        backoff_multiplier=settings.http.backoff_multiplier,
-                    )
-        except Exception as exc:
-            log.warning("fulltext %s failed: %s", item.url, format_error(exc))
-            return
-        if response.status_code >= 400:
-            log.warning("fulltext %s failed: HTTP %s", item.url, response.status_code)
-            return
-        if len(response.content) > settings.collector.max_article_bytes:
-            log.warning("fulltext %s skipped: response too large", item.url)
-            return
-        try:
-            html = response.text
-            extracted = extractor.extract(html, str(response.url))
-        except Exception as exc:
-            log.warning("fulltext %s extract failed: %s", item.url, format_error(exc))
-            return
-        if not extracted:
-            return
-        cleaned = normalize_ws(extracted)
-        if len(cleaned) > len(item.text):
-            item.text = cleaned
-            item.origin = "extracted"
-
-    if pending:
-        await asyncio.gather(*(one(item) for item in pending))
-
-
-def _needs_fulltext(item: ParsedItem, settings: AppSettings) -> bool:
-    if len(item.text) >= settings.collector.fulltext_min_chars:
-        return False
-    return item.url.startswith(("http://", "https://"))
 
 
 def host_locks(per_host: int) -> dict[str, asyncio.Semaphore]:

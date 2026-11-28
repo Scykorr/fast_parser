@@ -205,6 +205,9 @@ def test_header_and_russian_sentiment_facet(tmp_path):
     assert "run.bat" in page.text
     assert "Сбор идёт только по кнопке" not in page.text
     assert "Последний проход: 22.11.2026 18:30 МСК" in page.text
+    assert "Полный текст" in page.text
+    assert 'name="has_fulltext" value="true"' in page.text
+    assert ">есть<" in page.text
     assert "Положительные" in page.text
     assert "Нейтральные" in page.text
     assert "Отрицательные" in page.text

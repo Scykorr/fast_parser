@@ -209,6 +209,10 @@ class Article(Base):
     fake_score: Mapped[float | None] = mapped_column(Float)
     fake_label: Mapped[str | None] = mapped_column(String(64), index=True)
     content_origin: Mapped[str] = mapped_column(String(32), default="rss", index=True)
+    fulltext_status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
+    fulltext_attempts: Mapped[int] = mapped_column(Integer, default=0)
+    fulltext_error: Mapped[str | None] = mapped_column(Text)
+    fulltext_next_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     pipeline_status: Mapped[str] = mapped_column(String(32), default="pending", index=True)
     domain: Mapped[str | None] = mapped_column(String(255), index=True)
     text_length: Mapped[int | None] = mapped_column(Integer)
@@ -245,3 +249,15 @@ class Article(Base):
             "sentiment": self.sentiment,
             "fake_score": self.fake_score,
         }
+
+
+class DomainBreaker(Base):
+    """A domain that stopped answering is paused so it does not hold the run."""
+
+    __tablename__ = "domain_breakers"
+
+    domain: Mapped[str] = mapped_column(String(255), primary_key=True)
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    open_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_error: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
