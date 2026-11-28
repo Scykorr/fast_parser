@@ -172,7 +172,7 @@ def test_sources_regions_stats_and_pages(tmp_path):
     article_id = client.get("/api/articles", params={"q": "метро"}).json()["items"][0]["id"]
     page = client.get(f"/articles/{article_id}")
     assert page.status_code == 200
-    assert "fake_score" in page.text
+    assert "Оригинал" in page.text
     assert client.get("/sources").status_code == 200
     assert "HTTP 503" in client.get("/sources").text
     regions_page = client.get("/regions")

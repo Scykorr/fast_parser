@@ -64,6 +64,14 @@ def main(argv: list[str] | None = None) -> int:
                 from fast_parser.sentiment_hint import SENTIMENT_HINT
 
                 print(f"  {SENTIMENT_HINT}")
+            from fast_parser.credibility import refresh_risk
+
+            session = open_session(settings)
+            try:
+                changed = refresh_risk(session)
+            finally:
+                session.close()
+            print(f"  риск пересчитан, изменено {changed}")
             return 0
         if args.command == "search":
             from fast_parser.search_filters import parse_filters
@@ -135,6 +143,10 @@ def main(argv: list[str] | None = None) -> int:
                     held_out_sentiment,
                 )
             )
+            if args.risk:
+                from fast_parser.credibility import evaluate_risk_file
+
+                print(evaluate_risk_file(args.risk))
             return 0
     except FileNotFoundError as exc:
         print(str(exc), file=sys.stderr)
@@ -395,6 +407,7 @@ def _parser() -> argparse.ArgumentParser:
     process.add_argument("--all", action="store_true", help="Пересчитать даже уже размеченные статьи")
     evaluate = sub.add_parser("eval", help="Посчитать accuracy и macro-F1 на ручной выборке")
     evaluate.add_argument("--set", type=Path, default=Path("eval/labels.jsonl"), help="Файл jsonl с полями category и sentiment")
+    evaluate.add_argument("--risk", type=Path, default=None, help="jsonl с полем risk: possible или ok")
     search = sub.add_parser("search", help="Поиск теми же фильтрами, что и API. Параметр можно повторять, --*-not исключает")
     search.add_argument("q", nargs="?", default=None, help="Запрос: фразы, OR, -исключить")
     search.add_argument("--title", help="Слова только в заголовке")

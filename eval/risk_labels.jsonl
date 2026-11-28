@@ -1,0 +1,8 @@
+{"title": "СРОЧНО шок", "text": "Вы не поверите, что произошло!!!", "sources": 1, "official": false, "role": "authority", "origin": "telegram", "risk": "possible"}
+{"title": "Сенсация", "text": "Это фейк, который разошёлся по чатам.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
+{"title": "Бомба в эфире", "text": "Скандал вокруг решения.", "sources": 1, "official": false, "role": "media", "origin": "telegram", "risk": "possible"}
+{"title": "ЦБ сохранил ставку", "text": "Совет директоров оставил ключевую ставку без изменений.", "sources": 4, "official": true, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "Губернатор открыл школу", "text": "Новый корпус принял первых учеников.", "sources": 3, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
+{"title": "Погода на неделю", "text": "В области ожидается снег и ветер.", "sources": 2, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "Опровержение слуха", "text": "Сообщение не соответствует действительности, это фейк.", "sources": 2, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
+{"title": "Мост сдали в срок", "text": "Движение открыто после проверки.", "sources": 5, "official": true, "role": "media", "origin": "rss", "risk": "ok"}
