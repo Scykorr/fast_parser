@@ -145,6 +145,19 @@ class TelegramSettings(BaseModel):
     session_file: str = "data/telegram.session"
 
 
+class VkSettings(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    enabled: bool = False
+    # Public HTML by default. Official wall.get only when use_api=true and a token is set.
+    use_api: bool = False
+    pause_seconds: float = 2.0
+    first_run_limit: int = 25
+    catchup_limit: int = 50
+    # Optional service key file (VK_SERVICE_TOKEN / .env). Never commit. Unused unless use_api.
+    token_file: str = "data/vk_service_token.txt"
+
+
 class LoopSettings(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -181,10 +194,12 @@ class AppSettings(BaseModel):
 
     sources_file: str = "sources.yaml"
     regional_sources_file: str | None = None
+    vk_sources_file: str | None = None
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     http: HttpSettings = Field(default_factory=HttpSettings)
     collector: CollectorSettings = Field(default_factory=CollectorSettings)
     telegram: TelegramSettings = Field(default_factory=TelegramSettings)
+    vk: VkSettings = Field(default_factory=VkSettings)
     dates: DateSettings = Field(default_factory=DateSettings)
     pipeline: PipelineSettings = Field(default_factory=PipelineSettings)
     loop: LoopSettings = Field(default_factory=LoopSettings)
@@ -193,6 +208,7 @@ class AppSettings(BaseModel):
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
     sources_path: Path = Path("config/sources.yaml")
     regional_sources_path: Path | None = None
+    vk_sources_path: Path | None = None
     categories_path: Path = Path("config/categories.yaml")
     config_path: Path = Path("config/settings.yaml")
 
@@ -246,6 +262,18 @@ def load_settings(path: Path | None = None) -> AppSettings:
         settings.regional_sources_path = regional
     else:
         settings.regional_sources_path = None
+
+    vk_override = os.environ.get("FAST_PARSER_VK_SOURCES")
+    if vk_override:
+        settings.vk_sources_path = Path(vk_override)
+    elif settings.vk_sources_file:
+        vk_path = Path(settings.vk_sources_file)
+        if not vk_path.is_absolute():
+            base = config_path.parent if config_path.exists() else Path.cwd()
+            vk_path = base / vk_path
+        settings.vk_sources_path = vk_path
+    else:
+        settings.vk_sources_path = None
 
     if url := os.environ.get("DATABASE_URL"):
         settings.database.url = url

@@ -48,6 +48,18 @@ class TelegramChannel(BaseModel):
     note: str | None = None
 
 
+class VkCommunity(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    screen_name: str | None = None
+    group_id: int | None = None
+    title: str | None = None
+    check: str | None = None
+    latest: str | None = None
+    posts_on_preview: int | None = None
+    note: str | None = None
+
+
 class RssFeed(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -75,11 +87,12 @@ class SourceSpec(BaseModel):
     federal_district: str | None = None
     rss: list[RssFeed] = Field(default_factory=list)
     telegram: TelegramChannel | None = None
+    vk: VkCommunity | None = None
     notes: str | None = None
     role: str | None = None
 
     def resolved_role(self) -> str:
-        if self.role in {"media", "authority"}:
+        if self.role in {"media", "authority", "public"}:
             return self.role
         return "authority" if self.type == "орган_власти" else "media"
 

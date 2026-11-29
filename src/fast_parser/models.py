@@ -79,6 +79,18 @@ class TelegramCursor(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
+class VkCursor(Base):
+    """Last VK wall post id seen for one catalog community."""
+
+    __tablename__ = "vk_cursors"
+
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"), primary_key=True)
+    screen_name: Mapped[str] = mapped_column(String(128), default="")
+    owner_id: Mapped[int | None] = mapped_column(Integer)
+    last_post_id: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
 class ScheduleState(Base):
     """Singleton row: user schedule, since-date and last/next run status."""
 
@@ -125,6 +137,11 @@ class Source(Base):
     telegram_title: Mapped[str | None] = mapped_column(String(255))
     telegram_check: Mapped[str | None] = mapped_column(String(32))
     telegram_meta: Mapped[dict | None] = mapped_column(JSON)
+    vk_screen_name: Mapped[str | None] = mapped_column(String(128))
+    vk_group_id: Mapped[int | None] = mapped_column(Integer)
+    vk_title: Mapped[str | None] = mapped_column(String(255))
+    vk_check: Mapped[str | None] = mapped_column(String(32))
+    vk_meta: Mapped[dict | None] = mapped_column(JSON)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
     feeds: Mapped[list["Feed"]] = relationship(back_populates="source")

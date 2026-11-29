@@ -1,0 +1,339 @@
+generated_at: 2026-11-29 08:27 UTC
+verification_agent: public widget_community.php (no API key); m.vk.com SPA from box has no posts
+sources:
+- id: rbc_vk
+  name: РБК
+  type: федеральное_агентство
+  role: media
+  site: https://www.rbc.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: rbc
+    group_id: 25232578
+    title: РБК
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+- id: roscosmos_vk
+  name: Роскосмос
+  type: орган_власти
+  role: authority
+  site: https://www.roscosmos.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: roscosmos
+    group_id: 30315369
+    title: Роскосмос
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+- id: gov_spb_vk
+  name: Правительство Санкт-Петербурга
+  type: орган_власти
+  role: authority
+  site: https://www.gov.spb.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: spb
+    group_id: 25882042
+    title: Правительство Санкт-Петербурга
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: город Санкт-Петербург
+  region_code: '78'
+  federal_district: Северо-Западный
+- id: gov_nso_vk
+  name: Новосибирская область
+  type: орган_власти
+  role: authority
+  site: https://www.nso.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: nso
+    group_id: 33979594
+    title: Новосибирская область
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Новосибирская область
+  region_code: '54'
+  federal_district: Сибирский
+- id: gov_sverdlovsk_ud_vk
+  name: Управление делами Свердловской области
+  type: орган_власти
+  role: authority
+  site: https://midural.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: upravdel66
+    group_id: 220651368
+    title: Управление делами Свердловской области
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Свердловская область
+  region_code: '66'
+  federal_district: Уральский
+- id: gov_komi_vk
+  name: Республика Коми
+  type: орган_власти
+  role: authority
+  site: https://www.rkomi.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: pressrkomi
+    group_id: 48293308
+    title: Республика Коми
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Республика Коми
+  region_code: '11'
+  federal_district: Северо-Западный
+- id: gov_kuban_vk
+  name: Краснодарский край
+  type: орган_власти
+  role: authority
+  site: https://admkrai.krasnodar.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: kuban_gov
+    group_id: 192173260
+    title: Краснодарский край
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Краснодарский край
+  region_code: '23'
+  federal_district: Южный
+- id: gov_krasnoyarsk_vk
+  name: Правительство Красноярского края
+  type: орган_власти
+  role: authority
+  site: https://www.krasnoyarskkray.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: krasnoyarskkr
+    group_id: 196936695
+    title: Правительство Красноярского края
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Красноярский край
+  region_code: '24'
+  federal_district: Сибирский
+- id: gov_kaliningrad_vk
+  name: Правительство Калининградской области
+  type: орган_власти
+  role: authority
+  site: https://gov39.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: gov39
+    group_id: 131174014
+    title: Правительство Калининградской области
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Калининградская область
+  region_code: '39'
+  federal_district: Северо-Западный
+- id: gov_voronezh_vk
+  name: Правительство Воронежской области
+  type: орган_власти
+  role: authority
+  site: https://www.govvrn.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: govvrn36
+    group_id: 182585808
+    title: Правительство Воронежской области
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Воронежская область
+  region_code: '36'
+  federal_district: Центральный
+- id: gov_irkutsk_vk
+  name: Правительство Иркутской области
+  type: орган_власти
+  role: authority
+  site: https://www.irkobl.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: irkutskgov
+    group_id: 194591749
+    title: Правительство Иркутской области
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Иркутская область
+  region_code: '38'
+  federal_district: Сибирский
+- id: gov_tver_vk
+  name: Правительство Тверской области
+  type: орган_власти
+  role: authority
+  site: https://tverobl.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: tverreg
+    group_id: 135894105
+    title: Правительство Тверской области
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Тверская область
+  region_code: '69'
+  federal_district: Центральный
+- id: gov_ulyanovsk_vk
+  name: Ульяновская область
+  type: орган_власти
+  role: authority
+  site: https://ulgov.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: ul
+    group_id: 41682535
+    title: Ульяновская область
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Ульяновская область
+  region_code: '73'
+  federal_district: Приволжский
+- id: kom_lenobl_stroy_vk
+  name: Комитет по строительству Ленинградской области
+  type: орган_власти
+  role: authority
+  site: https://lenobl.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: komstroy47
+    group_id: 192810936
+    title: Комитет по строительству Ленинградской области
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Ленинградская область
+  region_code: '47'
+  federal_district: Северо-Западный
+- id: kom_lenobl_comms_vk
+  name: Комитет общественных коммуникаций Ленобласти
+  type: орган_власти
+  role: authority
+  site: https://lenobl.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: club201116051
+    group_id: 201116051
+    title: Комитет общественных коммуникаций Ленобласти
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Ленинградская область
+  region_code: '47'
+  federal_district: Северо-Западный
+- id: min_pskov_priroda_vk
+  name: Министерство природных ресурсов и экологии ПО
+  type: орган_власти
+  role: authority
+  site: https://pskov.ru
+  status: vk_ok
+  rss: []
+  vk:
+    screen_name: priroda.pskov
+    group_id: 166428505
+    title: Министерство природных ресурсов и экологии ПО
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+  region: Псковская область
+  region_code: '60'
+  federal_district: Северо-Западный
+- id: gov_chelyabinsk_vk
+  name: Челябинская область
+  type: орган_власти
+  role: authority
+  site: https://pravmin74.ru
+  status: vk_ok
+  region: Челябинская область
+  region_code: '74'
+  federal_district: Уральский
+  rss: []
+  vk:
+    screen_name: gov74
+    group_id: 49923613
+    title: Челябинская область
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+- id: gov_nnov_vk
+  name: Нижегородская область
+  type: орган_власти
+  role: authority
+  site: https://www.nobl.ru
+  status: vk_ok
+  region: Нижегородская область
+  region_code: '52'
+  federal_district: Приволжский
+  rss: []
+  vk:
+    screen_name: governmentnnov
+    group_id: 186660393
+    title: Нижегородская область
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'
+- id: gov_omsk_vk
+  name: Омская область
+  type: орган_власти
+  role: authority
+  site: https://www.omskportal.ru
+  status: vk_ok
+  region: Омская область
+  region_code: '55'
+  federal_district: Сибирский
+  rss: []
+  vk:
+    screen_name: region55
+    group_id: 119696782
+    title: Омская область
+    check: ok
+    posts_on_preview: 10
+    note: Проверено публичным виджетом сообщества (без API).
+  notes: 'Источник VK: открытое сообщество, сбор через публичный HTML.'

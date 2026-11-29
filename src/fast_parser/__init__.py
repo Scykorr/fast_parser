@@ -1,3 +1,3 @@
 """Catch-up collector for Russian state-media RSS feeds."""
 
-__version__ = "0.9.3"
+__version__ = "0.10.0"

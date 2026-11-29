@@ -43,6 +43,11 @@ _SOURCE_COLUMN_UPGRADES = (
     ("federal_district", "VARCHAR(64)"),
     ("nid", "INTEGER"),
     ("role", "VARCHAR(16)"),
+    ("vk_screen_name", "VARCHAR(128)"),
+    ("vk_group_id", "INTEGER"),
+    ("vk_title", "VARCHAR(255)"),
+    ("vk_check", "VARCHAR(32)"),
+    ("vk_meta", "JSON"),
 )
 _ARTICLE_COLUMN_UPGRADES = (
     ("source_nid", "INTEGER"),
@@ -98,7 +103,7 @@ def _upgrade_schema(engine: Engine) -> None:
                         SET fulltext_status = 'ok'
                         WHERE (fulltext_status IS NULL OR fulltext_status = 'pending')
                           AND (
-                            content_origin IN ('extracted', 'telegram')
+                            content_origin IN ('extracted', 'telegram', 'vk')
                             OR length(text) >= 500
                           )
                         """

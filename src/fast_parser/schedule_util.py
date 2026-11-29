@@ -197,9 +197,13 @@ def _has_collectable_sources(session: Session, settings) -> bool:
 
     if enabled_feeds(session):
         return True
-    if not getattr(getattr(settings, "telegram", None), "enabled", False):
+    telegram_on = getattr(getattr(settings, "telegram", None), "enabled", False)
+    vk_on = getattr(getattr(settings, "vk", None), "enabled", False)
+    if not telegram_on and not vk_on:
         return False
     for source in session.scalars(select(Source)):
-        if source.telegram_username and (source.telegram_check or "") == "ok":
+        if telegram_on and source.telegram_username and (source.telegram_check or "") == "ok":
+            return True
+        if vk_on and (source.vk_screen_name or source.vk_group_id) and (source.vk_check or "") == "ok":
             return True
     return False

@@ -54,10 +54,14 @@ def test_regional_catalog_covers_every_federal_subject():
 def test_merged_catalog_keeps_federal_sources_without_a_region(tmp_path, monkeypatch):
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{(tmp_path / 'regions.sqlite').as_posix()}")
     settings = load_settings(ROOT / "config" / "settings.yaml")
-    merged = load_merged_catalog([settings.sources_path, settings.regional_sources_path])
-    assert len(merged.sources) == 209
+    paths = [settings.sources_path, settings.regional_sources_path]
+    if settings.vk_sources_path is not None:
+        paths.append(settings.vk_sources_path)
+    merged = load_merged_catalog(paths)
+    assert len(merged.sources) == 209 + len(load_catalog(ROOT / "config" / "sources_vk.yaml").sources)
     by_id = {source.id: source for source in merged.sources}
     assert by_id["tass"].region_code is None
+    assert by_id["tass"].vk is not None and by_id["tass"].vk.group_id == 26284064
     assert by_id["gov_adygea"].region_code == "01"
     assert by_id["gov_adygea"].region == "Республика Адыгея"
     assert by_id["gov_adygea"].federal_district == "Южный"
