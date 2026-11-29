@@ -22,9 +22,11 @@ from fast_parser.web.queries import (
     article_with_source,
     dashboard,
     region_coverage,
+    risk_level_counts,
     search_articles,
     snippets,
     source_statuses,
+    suspicious_articles,
 )
 from fast_parser.web.schemas import (
     ArticleDetail,
@@ -129,7 +131,11 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         category_confidence_max: str | None = None,
         fake_score_min: str | None = None,
         fake_score_max: str | None = None,
-        fake_view: str | None = None,
+        fake_view: str | None = Query(
+            default=None,
+            description="hide | only (possible) | review | suspicious (оба уровня)",
+        ),
+        sort: str | None = Query(default=None, description="published (по умолчанию) или risk"),
         has_fulltext: str | None = None,
         text_len_min: str | None = None,
         text_len_max: str | None = None,
@@ -220,12 +226,50 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         context["sentiment_missing"] = sentiment_uncomputed(session)
         from fast_parser.models import Article
 
-        context["fake_possible"] = int(
-            session.scalar(select(func.count()).select_from(Article).where(Article.fake_label == "possible")) or 0
-        )
+        levels = risk_level_counts(session)
+        context["fake_possible"] = levels["possible"]
+        context["fake_review"] = levels["review"]
         context["problems"] = _query_problems(request)
         template = "browser.html" if request.headers.get("HX-Request") else "feed.html"
         return _page(request, template, context, session)
+
+    @app.get("/suspicious", response_class=HTMLResponse)
+    def suspicious_page(request: Request, session: Session = Depends(db_session)):
+        rows = suspicious_articles(session, limit=100)
+        levels = risk_level_counts(session)
+        return _page(
+            request,
+            "suspicious.html",
+            {
+                "request": request,
+                "articles": rows,
+                "levels": levels,
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.get("/api/suspicious")
+    def api_suspicious(limit: int = Query(default=50, ge=1, le=200), session: Session = Depends(db_session)):
+        rows = suspicious_articles(session, limit=limit)
+        levels = risk_level_counts(session)
+        items = []
+        for article, source in rows:
+            risk = ((article.extra or {}).get("risk") or {})
+            items.append(
+                {
+                    "id": article.id,
+                    "title": article.title,
+                    "source": source.name,
+                    "region": source.region,
+                    "published_at": article.published_at.isoformat() if article.published_at else None,
+                    "fake_score": article.fake_score,
+                    "fake_label": article.fake_label,
+                    "reasons": risk.get("reasons") or [],
+                    "url": article.canonical_url,
+                }
+            )
+        return {"levels": levels, "items": items}
 
     @app.get("/articles/{article_id}", response_class=HTMLResponse)
     def article_page(article_id: int, request: Request, session: Session = Depends(db_session)):

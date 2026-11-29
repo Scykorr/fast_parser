@@ -92,19 +92,26 @@ class SentimentModelSettings(BaseModel):
 
 
 class RiskSettings(BaseModel):
-    """Local «возможно фейк» weights. Nothing is deleted — only a soft mark."""
+    """Local risk marks. Nothing is deleted — soft «возможно фейк» / «требует проверки»."""
 
     model_config = ConfigDict(extra="ignore")
 
     threshold: float = 0.45
+    threshold_review: float = 0.22
     clickbait_hard: float = 0.5
     clickbait_title: float = 0.45
     clickbait_body: float = 0.2
     denial: float = 0.5
-    exclaims: float = 0.15
-    single_untrusted: float = 0.1
-    telegram_non_media: float = 0.2
-    multi_source: float = -0.2
+    rumor: float = 0.3
+    contradict: float = 0.28
+    anonymous_cluster: float = 0.35
+    emotion: float = 0.12
+    caps: float = 0.18
+    exclaims: float = 0.12
+    single_untrusted: float = 0.08
+    telegram_non_media: float = 0.1
+    multi_source: float = -0.15
+    multi_source_trusted: float = -0.2
     official: float = -0.15
     authority: float = -0.15
     use_llm: bool = False

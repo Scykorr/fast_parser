@@ -67,26 +67,47 @@
         {% endfor %}
       </fieldset>
       <fieldset class="facet">
-        <legend>Возможно фейк</legend>
+        <legend>Риск / сортировка</legend>
+        <label>Сортировка
+          <select name="sort">
+            <option value="" {% if not filters.sort or filters.sort == 'published' %}selected{% endif %}>по дате</option>
+            <option value="risk" {% if filters.sort == 'risk' %}selected{% endif %}>по риску фейка</option>
+          </select>
+        </label>
         <div class="facet-row">
           <label>
             <input type="radio" name="fake_view" value="" {% if not filters.fake_view %}checked{% endif %}>
-            <span>показать</span>
+            <span>показать все</span>
           </label>
         </div>
         <div class="facet-row">
           <label>
             <input type="radio" name="fake_view" value="hide" {% if filters.fake_view == 'hide' %}checked{% endif %}>
-            <span>скрыть</span>
+            <span>скрыть помеченные</span>
+          </label>
+        </div>
+        <div class="facet-row">
+          <label>
+            <input type="radio" name="fake_view" value="suspicious" {% if filters.fake_view == 'suspicious' %}checked{% endif %}>
+            <span>подозрительные</span>
+            <span class="count">{{ (fake_possible or 0) + (fake_review or 0) }}</span>
           </label>
         </div>
         <div class="facet-row">
           <label>
             <input type="radio" name="fake_view" value="only" {% if filters.fake_view == 'only' %}checked{% endif %}>
-            <span>только</span>
+            <span>возможно фейк</span>
             <span class="count">{{ fake_possible }}</span>
           </label>
         </div>
+        <div class="facet-row">
+          <label>
+            <input type="radio" name="fake_view" value="review" {% if filters.fake_view == 'review' %}checked{% endif %}>
+            <span>требует проверки</span>
+            <span class="count">{{ fake_review }}</span>
+          </label>
+        </div>
+        <p class="hint"><a href="/suspicious">Открыть вкладку «Подозрительные»</a></p>
       </fieldset>
       {% with key='sentiment', title='Тональность', rows=facets.sentiment %}{% include "facet.html" %}{% endwith %}
       {% with key='category', title='Рубрика', rows=facets.category %}{% include "facet.html" %}{% endwith %}

@@ -3,7 +3,7 @@
   {% if articles %}
   <ul class="feed">
     {% for article, source in articles %}
-    <li class="{% if article.fake_label == 'possible' %}risk-possible{% endif %}">
+    <li class="{% if article.fake_label == 'possible' %}risk-possible{% elif article.fake_label == 'review' %}risk-review{% endif %}">
       <a href="/articles/{{ article.id }}">{{ article.title or "Без заголовка" }}</a>
       <p class="meta">
         {{ source.name }}
@@ -11,7 +11,8 @@
         {% if article.published_at %} · {{ article.published_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
         {% if article.category %}<span class="badge">{{ article.category }}</span>{% endif %}
         {% if article.sentiment %}<span class="badge sentiment-{{ article.sentiment }}">{{ article.sentiment }}</span>{% endif %}
-        {% if article.fake_label == 'possible' %}<span class="badge risk-possible">возможно фейк</span>{% endif %}
+        {% if article.fake_label == 'possible' %}<span class="badge risk-possible">возможно фейк{% if article.fake_score is not none %} {{ "%.2f"|format(article.fake_score) }}{% endif %}</span>{% endif %}
+        {% if article.fake_label == 'review' %}<span class="badge risk-review">требует проверки{% if article.fake_score is not none %} {{ "%.2f"|format(article.fake_score) }}{% endif %}</span>{% endif %}
       </p>
       {% if snippets is defined and snippets.get(article.id) %}<p>{{ snippets[article.id] }}</p>
       {% elif article.summary %}<p>{{ article.summary }}</p>{% endif %}

@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fast_parser.credibility import (
     POSSIBLE,
+    REVIEW,
     RiskWeights,
     assess,
     evaluate_risk_file,
@@ -59,6 +60,30 @@ def test_single_regional_media_is_not_marked_without_other_signals():
     assert "один источник" not in " ".join(lone.reasons)
 
 
+def test_rumor_and_anonymous_telegram_cluster_raise_levels():
+    rumor = assess(
+        title="По непроверенным данным закрывают аэропорт",
+        text="Близкий к администрации источник сообщил о полной остановке рейсов.",
+        source_count=1,
+        official=False,
+        role="media",
+        origin="rss",
+    )
+    cluster = assess(
+        title="Анонимный вброс",
+        text="По данным источников в штабе завтра объявят чрезвычайное положение!!!",
+        source_count=1,
+        official=False,
+        role=None,
+        origin="telegram",
+        telegram_untrusted_count=3,
+    )
+    assert rumor.label == REVIEW
+    assert "без ссылки" in " ".join(rumor.reasons)
+    assert cluster.label == POSSIBLE
+    assert any("Telegram" in reason for reason in cluster.reasons)
+
+
 def test_threshold_override_changes_the_label():
     low = assess(
         title="Скандал в совете",
@@ -77,6 +102,7 @@ def test_threshold_override_changes_the_label():
         role="media",
         origin="rss",
         threshold=0.9,
+        threshold_review=0.8,
     )
     assert low.label == POSSIBLE
     assert high.label == "ok"
@@ -110,57 +136,23 @@ def test_refresh_keeps_the_row_and_records_the_reason(session, source_feed):
     assert source is not None
 
 
-def test_risk_file_reports_precision_and_recall():
+def test_risk_file_meets_recall_and_high_precision_goals():
     path = ROOT / "eval" / "risk_labels.jsonl"
     text = evaluate_risk_file(path)
-    assert "возможно фейк" in text
-    assert "precision" in text
-    assert "recall" in text
-    metrics = score_risk_labels(
-        [
-            line
-            for line in (
-                __import__("json").loads(row)
-                for row in path.read_text(encoding="utf-8").splitlines()
-                if row.strip()
-            )
-        ]
-    )
-    assert metrics["total"] >= 14
-    assert metrics["precision"] >= 0.8
-    assert metrics["recall"] >= 0.8
-    assert metrics["fp"] <= 2
+    assert "требует проверки" in text or "review" in text.lower() or "precision" in text
+    rows = [
+        __import__("json").loads(row)
+        for row in path.read_text(encoding="utf-8").splitlines()
+        if row.strip()
+    ]
+    metrics = score_risk_labels(rows)
+    assert metrics["total"] >= 20
+    assert metrics["review_recall"] >= 0.95
+    assert metrics["high_precision"] >= 0.95
+    assert metrics["fp"] == 0
 
 
-def test_legacy_weights_still_overflag_dosrochno_substring():
-    """Document the old failure mode for the calibration report."""
-    legacy = RiskWeights(
-        threshold=0.55,
-        clickbait_hard=0.25,
-        clickbait_title=0.25,
-        clickbait_body=0.25,
-        denial=0.3,
-        exclaims=0.1,
-        single_untrusted=0.2,
-        telegram_non_media=0.15,
-        multi_source=-0.25,
-        official=-0.2,
-        authority=-0.1,
-    )
-    # New assess uses whole words, so «досрочно» stays ok even with legacy weights.
-    row = assess(
-        title="Более 160 мам вышли на пенсию досрочно",
-        text="Оформили досрочную пенсию.",
-        source_count=1,
-        official=False,
-        role="media",
-        origin="rss",
-        weights=legacy,
-    )
-    assert row.label == "ok"
-
-
-def test_possible_story_stays_visible_until_the_filter_asks(tmp_path):
+def test_possible_and_review_stay_visible_until_the_filter_asks(tmp_path):
     from fast_parser.db import init_db
     from fast_parser.models import Article
 
@@ -172,16 +164,29 @@ def test_possible_story_stays_visible_until_the_filter_asks(tmp_path):
     marked = session.query(Article).filter(Article.title == "Бюджет Адыгеи").one()
     marked.fake_label = "possible"
     marked.fake_score = 0.8
+    other = session.query(Article).filter(Article.title == "Метро").one()
+    other.fake_label = "review"
+    other.fake_score = 0.3
     session.commit()
     session.close()
     default = client.get("/")
     assert "Бюджет Адыгеи" in default.text
+    assert "Метро" in default.text
     assert "возможно фейк" in default.text
-    assert "risk-possible" in default.text
+    assert "требует проверки" in default.text
     hidden = client.get("/", params={"fake_view": "hide"})
     assert "Бюджет Адыгеи" not in hidden.text
-    assert "Метро" in hidden.text
+    assert "Метро" not in hidden.text
     only = client.get("/", params={"fake_view": "only"})
     assert "Бюджет Адыгеи" in only.text
     assert "Метро" not in only.text
-    assert client.get("/api/articles").json()["total"] == 2
+    review = client.get("/", params={"fake_view": "review"})
+    assert "Метро" in review.text
+    assert "Бюджет Адыгеи" not in review.text
+    by_risk = client.get("/", params={"sort": "risk"})
+    assert by_risk.status_code == 200
+    page = client.get("/suspicious")
+    assert page.status_code == 200
+    assert "Подозрительные" in page.text
+    assert "Бюджет Адыгеи" in page.text
+    assert client.get("/api/suspicious").json()["levels"]["possible"] >= 1

@@ -13,9 +13,10 @@
     {% if article.category %}<span class="badge">{{ article.category }}</span>{% else %}<span class="badge muted">категория позже</span>{% endif %}
     {% if article.sentiment %}<span class="badge sentiment-{{ article.sentiment }}">{{ article.sentiment }}{% if article.sentiment_score is not none %} {{ "%.2f"|format(article.sentiment_score) }}{% endif %}</span>{% else %}<span class="badge muted">тональность позже</span>{% endif %}
     {% if article.fake_label == 'possible' %}<span class="badge risk-possible">возможно фейк {{ "%.2f"|format(article.fake_score or 0) }}</span>{% endif %}
+    {% if article.fake_label == 'review' %}<span class="badge risk-review">требует проверки {{ "%.2f"|format(article.fake_score or 0) }}</span>{% endif %}
   </p>
-  {% if article.extra and article.extra.risk %}
-  <section class="risk-note">
+  {% if article.extra and article.extra.risk and article.fake_label in ['possible', 'review'] %}
+  <section class="{% if article.fake_label == 'possible' %}risk-note{% else %}risk-note-review{% endif %}">
     <h2>Почему такая пометка</h2>
     <ul>
       {% for reason in article.extra.risk.reasons %}

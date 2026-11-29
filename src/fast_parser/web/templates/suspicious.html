@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Подозрительные — fast_parser{% endblock %}
+{% block body %}
+<section class="panel">
+  <h1>Подозрительные</h1>
+  <p class="hint">
+    Статьи с пометкой «возможно фейк» или «требует проверки», сверху выше риск.
+    По умолчанию они остаются в общей ленте; здесь — отдельный топ для проверки.
+    Сейчас: возможно фейк {{ levels.possible }}, требует проверки {{ levels.review }},
+    из {{ levels.total }}.
+  </p>
+  {% if articles %}
+  <ul class="feed suspicious-list">
+    {% for article, source in articles %}
+    <li class="{% if article.fake_label == 'possible' %}risk-possible{% else %}risk-review{% endif %}">
+      <a href="/articles/{{ article.id }}">{{ article.title or "Без заголовка" }}</a>
+      <p class="meta">
+        {{ "%.2f"|format(article.fake_score or 0) }}
+        {% if article.fake_label == 'possible' %}<span class="badge risk-possible">возможно фейк</span>{% endif %}
+        {% if article.fake_label == 'review' %}<span class="badge risk-review">требует проверки</span>{% endif %}
+        · {{ source.name }}
+        {% if source.region %} · {{ source.region }}{% endif %}
+        {% if article.published_at %} · {{ article.published_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
+      </p>
+      {% if article.extra and article.extra.risk and article.extra.risk.reasons %}
+      <ul class="reasons">
+        {% for reason in article.extra.risk.reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Помеченных статей пока нет. Запустите <code>fast-parser process</code> после сбора.</p>
+  {% endif %}
+</section>
+{% endblock %}
