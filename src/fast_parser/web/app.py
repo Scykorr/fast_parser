@@ -386,6 +386,92 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             session,
         )
 
+    @app.get("/trends", response_class=HTMLResponse)
+    def trends_page(
+        request: Request,
+        filters: ArticleFilters = Depends(_filters),
+        session: Session = Depends(db_session),
+    ):
+        import json
+        from urllib.parse import urlencode
+
+        from fast_parser.trends import build_trends
+        from fast_parser.web.queries import filter_choices
+
+        filters = _trends_filters(filters, request)
+        report = build_trends(session, filters)
+        query_pairs = [
+            (key, value)
+            for key, value in request.query_params.multi_items()
+            if key not in {"limit", "offset", "page"}
+        ]
+        return _page(
+            request,
+            "trends.html",
+            {
+                "request": request,
+                "filters": filters,
+                "choices": filter_choices(session),
+                "report": report,
+                "report_json": json.dumps(report.as_dict(), ensure_ascii=False),
+                "query_string": urlencode(query_pairs),
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.get("/api/trends")
+    def api_trends(
+        request: Request,
+        filters: ArticleFilters = Depends(_filters),
+        session: Session = Depends(db_session),
+    ):
+        from fast_parser.trends import build_trends
+
+        filters = _trends_filters(filters, request)
+        return build_trends(session, filters).as_dict()
+
+    @app.get("/trends.csv")
+    def trends_csv(
+        request: Request,
+        filters: ArticleFilters = Depends(_filters),
+        session: Session = Depends(db_session),
+    ):
+        from fastapi.responses import Response
+
+        from fast_parser.trends import build_trends, export_trends_csv
+
+        filters = _trends_filters(filters, request)
+        report = build_trends(session, filters)
+        return Response(
+            content=export_trends_csv(report),
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": 'attachment; filename="trends.csv"'},
+        )
+
+    @app.get("/trends.xlsx")
+    def trends_xlsx(
+        request: Request,
+        filters: ArticleFilters = Depends(_filters),
+        session: Session = Depends(db_session),
+    ):
+        import tempfile
+        from pathlib import Path
+
+        from fastapi.responses import FileResponse
+
+        from fast_parser.trends import build_trends, export_trends_xlsx
+
+        filters = _trends_filters(filters, request)
+        report = build_trends(session, filters)
+        tmp = Path(tempfile.gettempdir()) / "fast-parser-trends.xlsx"
+        export_trends_xlsx(report, tmp)
+        return FileResponse(
+            tmp,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            filename="trends.xlsx",
+        )
+
     @app.get("/digest", response_class=HTMLResponse)
     def digest_page(
         request: Request,
@@ -915,6 +1001,21 @@ def _unlink_later(path: Path):
             pass
 
     return BackgroundTask(_remove)
+
+
+def _trends_filters(filters: ArticleFilters, request: Request) -> ArticleFilters:
+    """Default trends window is 30 days when the form is empty."""
+    from dataclasses import replace
+
+    from fast_parser.search_filters import resolve_period
+
+    has_period = bool(request.query_params.get("period"))
+    has_dates = bool(request.query_params.get("date_from") or request.query_params.get("date_to"))
+    if not has_period and not has_dates:
+        filters = replace(filters, period="30d")
+    filters.limit = 10**9
+    filters.offset = 0
+    return resolve_period(filters)
 
 
 def _export_form_state(raw) -> tuple[ArticleFilters, str, bool]:
