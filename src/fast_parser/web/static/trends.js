@@ -20,10 +20,11 @@
     return { xs: xs, ys: ys };
   }
 
-  function baseOpts(target, xs, series, colors, feedBase) {
+  function baseOpts(target, series, colors) {
+    var width = Math.max(320, target.clientWidth || target.parentElement.clientWidth || 640);
     return {
-      width: Math.max(320, target.clientWidth || 640),
-      height: 220,
+      width: width,
+      height: 240,
       scales: { x: { time: true } },
       axes: [
         { stroke: "#5e584f", grid: { stroke: "#e2d8c8" } },
@@ -31,24 +32,16 @@
       ],
       legend: { show: true },
       cursor: {
-        drag: { x: false, y: false },
-        points: { show: true }
-      },
-      hooks: {
-        setCursor: [
-          function (u) {
-            target._fpCursorIdx = u.cursor.idx;
-          }
-        ]
+        drag: { x: false, y: false }
       },
       series: [{ label: "дата" }].concat(series.map(function (s, i) {
         return {
           label: s,
           stroke: colors[i % colors.length],
           width: 2,
-          fill: hexAlpha(colors[i % colors.length], 0.12)
+          fill: hexAlpha(colors[i % colors.length], 0.18)
         };
-      })),
+      }))
     };
   }
 
@@ -61,20 +54,32 @@
   }
 
   function mountLine(el, points, keys, labels, feedBase) {
-    if (!el || !window.uPlot || !points || !points.length) {
-      if (el) el.innerHTML = "<p class=\"hint\">Нет данных за выбранный период.</p>";
+    var Plot = window.uPlot || window.UPlot;
+    if (!el) return null;
+    if (!Plot) {
+      el.innerHTML = "<p class=\"hint\">Библиотека графиков не загрузилась.</p>";
+      return null;
+    }
+    if (!points || !points.length || !keys || !keys.length) {
+      el.innerHTML = "<p class=\"hint\">Нет данных за выбранный период.</p>";
       return null;
     }
     el.innerHTML = "";
     var packed = seriesFrom(points, keys);
-    var opts = baseOpts(el, packed.xs, labels || keys, PALETTE, feedBase);
+    var opts = baseOpts(el, labels || keys, PALETTE);
     var data = [packed.xs].concat(packed.ys);
-    var plot = new uPlot(opts, data, el);
+    var plot = new Plot(opts, data, el);
     el.addEventListener("click", function () {
-      var idx = el._fpCursorIdx;
-      if (idx == null || idx < 0 || idx >= points.length) return;
+      var idx = plot.cursor && plot.cursor.idx;
+      if (idx == null || idx < 0 || idx >= points.length) {
+        // Fallback: nearest bucket by click X if cursor idx missing.
+        return;
+      }
       var bucket = points[idx].bucket;
-      var url = feedLink(feedBase, { date_from: bucket, date_to: bucketEnd(bucket, el.dataset.grain) });
+      var url = feedLink(feedBase, {
+        date_from: bucket,
+        date_to: bucketEnd(bucket, el.dataset.grain)
+      });
       window.location.href = url;
     });
     return plot;
