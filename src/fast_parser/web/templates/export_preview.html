@@ -1,0 +1,7 @@
+<p class="export-count">
+  Будет выгружено <strong>{{ preview.rows }}</strong> новостей.
+  <span class="hint">{{ preview.label }}</span>
+</p>
+{% if preview.rows > sync_threshold %}
+<p class="hint">Большая выгрузка: после «Скачать» файл соберётся в фоне с прогрессом.</p>
+{% endif %}

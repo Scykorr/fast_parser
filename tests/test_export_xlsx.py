@@ -209,7 +209,12 @@ def test_cli_and_web_download(tmp_path):
     assert len(frame) >= 1
 
     client = TestClient(create_app(settings))
-    response = client.get("/export.xlsx?region=Город%20Москва")
+    form_page = client.get("/export.xlsx?region=Город%20Москва")
+    assert form_page.status_code in {200, 303, 307}
+    response = client.post(
+        "/export/run",
+        data={"region": "Город Москва", "format": "xlsx", "include_text": "yes", "sort": "date"},
+    )
     assert response.status_code == 200
     assert "spreadsheetml" in response.headers.get("content-type", "")
     saved = tmp_path / "web.xlsx"

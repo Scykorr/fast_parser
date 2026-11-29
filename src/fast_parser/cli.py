@@ -89,14 +89,26 @@ def main(argv: list[str] | None = None) -> int:
 
             session = open_session(settings)
             try:
-                filters = parse_filters(_search_raw(args), limit=10**9)
+                limit = getattr(args, "limit", None)
+                if limit is None or int(limit) <= 0:
+                    limit = 10**9
+                filters = parse_filters(_search_raw(args), limit=int(limit))
                 if getattr(args, "fake_view", None):
                     filters.fake_view = args.fake_view
+                order = getattr(args, "order", None) or "date"
+                filters.sort = "risk" if order == "risk" else "date"
+                roles = getattr(args, "role", None) or []
+                if roles:
+                    filters.roles = [item for item in roles if item in {"media", "authority", "public"}]
+                fmt = "csv" if getattr(args, "format", "xlsx") == "csv" else "xlsx"
+                include_text = not bool(getattr(args, "no_text", False))
                 report = export_xlsx(
                     session,
                     out=args.out,
                     filters=filters,
                     also_csv=bool(args.also_csv),
+                    include_text=include_text,
+                    fmt=fmt,
                     measure_memory=bool(getattr(args, "bench", False)),
                 )
             finally:
@@ -494,7 +506,8 @@ def _search_raw(args) -> dict:
         "text_len_max": args.text_len_max,
         "min_cluster_sources": args.min_sources,
         "fuzzy": "true" if args.fuzzy else None,
-        "limit": args.limit,
+        "role": getattr(args, "role", None) or [],
+        "limit": args.limit if getattr(args, "limit", None) not in (None, 0) else None,
     }
 
 
@@ -634,18 +647,22 @@ def _parser() -> argparse.ArgumentParser:
         "export-xlsx",
         help="Выгрузить новости в Excel (понятная форма + удобно для обработки)",
     )
-    export_xlsx.add_argument("--out", type=Path, required=True, help="Файл .xlsx")
+    export_xlsx.add_argument("--out", type=Path, required=True, help="Файл .xlsx или .csv")
     export_xlsx.add_argument(
         "--also-csv",
         action="store_true",
         help="Дополнительно UTF-8 BOM CSV рядом с xlsx (для очень больших выгрузок)",
     )
+    export_xlsx.add_argument("--format", choices=["xlsx", "csv"], default="xlsx")
+    export_xlsx.add_argument("--order", choices=["date", "risk"], default="date", help="Свежие первыми или по риску")
+    export_xlsx.add_argument("--role", action="append", choices=["media", "authority", "public"])
+    export_xlsx.add_argument("--no-text", action="store_true", help="Не писать полный текст в файл")
     export_xlsx.add_argument(
         "--bench",
         action="store_true",
         help="Замерить время и пик RSS во время выгрузки",
     )
-    _add_search_filters(export_xlsx, limit_default=10**9)
+    _add_search_filters(export_xlsx, limit_default=0)
     export_xlsx.add_argument(
         "--fake-view",
         choices=["hide", "only", "review", "suspicious"],

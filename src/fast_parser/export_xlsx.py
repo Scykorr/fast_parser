@@ -152,6 +152,18 @@ class _Stats:
     truncated: int = 0
 
 
+def count_filtered_articles(session: Session, filters: ArticleFilters) -> int:
+    from sqlalchemy import func
+
+    work = replace(filters, limit=10**9, offset=0)
+    stmt = select(Article.id).join(Source, Source.id == Article.source_id)
+    stmt = apply_article_filters(session, stmt, work)
+    total = int(session.scalar(select(func.count()).select_from(stmt.subquery())) or 0)
+    if filters.limit and filters.limit < 10**9:
+        return min(total, int(filters.limit))
+    return total
+
+
 def iter_filtered_articles(
     session: Session,
     filters: ArticleFilters,
@@ -159,10 +171,12 @@ def iter_filtered_articles(
     batch_size: int = 500,
 ) -> Iterator[tuple[Article, Source]]:
     """Yield (article, source) without loading the whole result set."""
+    cap = filters.limit if filters.limit and filters.limit < 10**9 else None
     work = replace(filters, limit=10**9, offset=0)
     stmt = select(Article, Source).join(Source, Source.id == Article.source_id)
     stmt = apply_article_filters(session, stmt, work)
-    if (work.sort or "") == "risk":
+    sort_key = (work.sort or "date").lower()
+    if sort_key == "risk":
         from sqlalchemy import func
 
         order = (
@@ -173,9 +187,56 @@ def iter_filtered_articles(
     else:
         order = (Article.published_at.desc(), Article.id.desc())
     stmt = stmt.order_by(*order)
+    if cap is not None:
+        stmt = stmt.limit(cap)
     result = session.execute(stmt.execution_options(yield_per=batch_size))
     for article, source in result:
         yield article, source
+
+
+def estimate_export(rows: int, *, include_text: bool = True) -> dict:
+    """Rough size/time from the 200k bench (~0.19 ms/row, ~120 B/row xlsx)."""
+    per_row_sec = 0.00019
+    per_row_bytes = 180 if include_text else 90
+    seconds = max(0.1, rows * per_row_sec)
+    size_mb = max(0.01, rows * per_row_bytes / (1024 * 1024))
+    return {
+        "rows": rows,
+        "seconds": round(seconds, 1),
+        "size_mb": round(size_mb, 2),
+        "label": f"≈ {seconds:.0f} с, ≈ {size_mb:.1f} МБ" if rows else "пусто",
+    }
+
+
+def export_filename(filters: ArticleFilters, *, fmt: str = "xlsx") -> str:
+    parts = ["export"]
+    if filters.date_from:
+        parts.append(filters.date_from.isoformat())
+    if filters.date_to and filters.date_to != filters.date_from:
+        parts.append(filters.date_to.isoformat())
+    if filters.period and filters.period not in {"custom", "all"}:
+        parts.append(filters.period)
+    for region in (filters.regions or [])[:2]:
+        parts.append(_slug(region))
+    for category in (filters.categories or [])[:1]:
+        parts.append(_slug(category))
+    if filters.channels:
+        parts.append("+".join(filters.channels[:3]))
+    if filters.roles:
+        parts.append("+".join(filters.roles[:3]))
+    if filters.fake_view:
+        parts.append(filters.fake_view)
+    if filters.limit and filters.limit < 10**9:
+        parts.append(f"n{filters.limit}")
+    if filters.text:
+        parts.append(_slug(filters.text)[:24])
+    name = "_".join(parts)[:120].rstrip("_") or "export"
+    return f"{name}.{fmt}"
+
+
+def _slug(value: str) -> str:
+    text = re.sub(r"[^\w\-]+", "_", value.strip(), flags=re.UNICODE)
+    return text.strip("_")[:40] or "x"
 
 
 def export_xlsx(
@@ -184,20 +245,40 @@ def export_xlsx(
     out: Path,
     filters: ArticleFilters | None = None,
     also_csv: bool = False,
+    include_text: bool = True,
+    fmt: str = "xlsx",
     max_rows_per_sheet: int = EXCEL_MAX_DATA_ROWS,
     table_row_limit: int = TABLE_ROW_LIMIT,
     measure_memory: bool = False,
+    progress_callback=None,
 ) -> ExportXlsxReport:
     import time
 
     import xlsxwriter
 
     filters = filters or ArticleFilters(limit=10**9)
+    fmt = "csv" if fmt == "csv" else "xlsx"
     out = Path(out)
+    if fmt == "csv" and out.suffix.lower() != ".csv":
+        out = out.with_suffix(".csv")
+    if fmt == "xlsx" and out.suffix.lower() != ".xlsx":
+        out = out.with_suffix(".xlsx")
     out.parent.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     rss0 = _rss_mb() if measure_memory else None
     peak = rss0
+
+    if fmt == "csv":
+        return _export_csv_only(
+            session,
+            out=out,
+            filters=filters,
+            include_text=include_text,
+            measure_memory=measure_memory,
+            progress_callback=progress_callback,
+            started=started,
+            rss0=rss0,
+        )
 
     rows_iter = iter_filtered_articles(session, filters)
     # Buffer first N+1 to decide styled vs constant_memory without two DB passes.
@@ -294,7 +375,7 @@ def export_xlsx(
                     if use_table and sheet_rows_for_filter > 0:
                         _add_table(workbook, ws, sheet_rows_for_filter)
                 start_sheet()
-            values, meta = _row_values(article, source)
+            values, meta = _row_values(article, source, include_text=include_text)
             if meta["truncated"]:
                 stats.truncated += 1
             _accumulate(stats, meta)
@@ -309,6 +390,8 @@ def export_xlsx(
             row_on_sheet += 1
             sheet_rows_for_filter += 1
             total_rows += 1
+            if progress_callback and total_rows % 500 == 0:
+                progress_callback(total_rows)
             if measure_memory and total_rows % 5000 == 0:
                 now = _rss_mb()
                 if now is not None and (peak is None or now > peak):
@@ -319,7 +402,18 @@ def export_xlsx(
             if use_table:
                 _add_table(workbook, ws, sheet_rows_for_filter)
 
-        _write_summary_sheet(workbook, formats, filters=filters, rows=total_rows, stats=stats, out=out)
+        _write_summary_sheet(
+            workbook,
+            formats,
+            filters=filters,
+            rows=total_rows,
+            stats=stats,
+            out=out,
+            include_text=include_text,
+            fmt=fmt,
+        )
+        if progress_callback:
+            progress_callback(total_rows)
     finally:
         if csv_file is not None:
             csv_file.close()
@@ -503,7 +597,17 @@ def _write_dictionary_sheet(workbook, formats) -> None:
         ws.write(row, 4, example)
 
 
-def _write_summary_sheet(workbook, formats, *, filters: ArticleFilters, rows: int, stats: _Stats, out: Path) -> None:
+def _write_summary_sheet(
+    workbook,
+    formats,
+    *,
+    filters: ArticleFilters,
+    rows: int,
+    stats: _Stats,
+    out: Path,
+    include_text: bool = True,
+    fmt: str = "xlsx",
+) -> None:
     ws = workbook.add_worksheet("Сводка")
     ws.set_column("A:A", 28)
     ws.set_column("B:B", 48)
@@ -511,15 +615,22 @@ def _write_summary_sheet(workbook, formats, *, filters: ArticleFilters, rows: in
     ws.write(r, 0, "Параметр", formats["header"])
     ws.write(r, 1, "Значение", formats["header"])
     r += 1
+    order = "по риску" if (filters.sort or "") == "risk" else "свежие первыми"
+    limit_label = "все" if not filters.limit or filters.limit >= 10**9 else str(filters.limit)
     pairs = [
         ("Файл", str(out)),
+        ("Формат", fmt),
         ("Строк новостей", rows),
+        ("Лимит", limit_label),
+        ("Порядок", order),
+        ("Полный текст в файле", "да" if include_text else "нет"),
         ("Обрезано текстов", stats.truncated),
         ("Дата выгрузки (UTC)", datetime.now(timezone.utc).isoformat(timespec="seconds")),
     ]
     query = filters.to_query()
     if query:
-        pairs.append(("Фильтры", ", ".join(f"{k}={v}" for k, v in sorted(query.items()))))
+        for key, value in sorted(query.items()):
+            pairs.append((f"Фильтр: {key}", value if not isinstance(value, list) else ", ".join(map(str, value))))
     else:
         pairs.append(("Фильтры", "без фильтра"))
     for key, value in pairs:
@@ -549,8 +660,62 @@ def _write_summary_sheet(workbook, formats, *, filters: ArticleFilters, rows: in
     section("По каналам", stats.channels)
 
 
-def _row_values(article: Article, source: Source) -> tuple[list, dict]:
-    text, truncated = _clip_text(article.text or "")
+def _export_csv_only(
+    session: Session,
+    *,
+    out: Path,
+    filters: ArticleFilters,
+    include_text: bool,
+    measure_memory: bool,
+    progress_callback,
+    started: float,
+    rss0: float | None,
+) -> ExportXlsxReport:
+    import time
+
+    peak = rss0
+    total_rows = 0
+    truncated = 0
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8-sig", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(HEADERS)
+        for article, source in iter_filtered_articles(session, filters):
+            values, meta = _row_values(article, source, include_text=include_text)
+            if meta["truncated"]:
+                truncated += 1
+            writer.writerow(_csv_row(values))
+            total_rows += 1
+            if progress_callback and total_rows % 500 == 0:
+                progress_callback(total_rows)
+            if measure_memory and total_rows % 5000 == 0:
+                now = _rss_mb()
+                if now is not None and (peak is None or now > peak):
+                    peak = now
+    if progress_callback:
+        progress_callback(total_rows)
+    elapsed = time.perf_counter() - started
+    peak_delta = None
+    if measure_memory and peak is not None and rss0 is not None:
+        peak_delta = max(0.0, peak - rss0)
+    elif measure_memory and peak is not None:
+        peak_delta = peak
+    return ExportXlsxReport(
+        paths=[out],
+        rows=total_rows,
+        sheets=1,
+        truncated_cells=truncated,
+        elapsed_seconds=elapsed,
+        peak_rss_mb=peak_delta,
+        csv_paths=[out],
+    )
+
+
+def _row_values(article: Article, source: Source, *, include_text: bool = True) -> tuple[list, dict]:
+    raw_text = (article.text or "") if include_text else (article.summary or "")
+    text, truncated = _clip_text(raw_text)
+    if not include_text:
+        truncated = False
     channel = CHANNEL_LABEL.get(article.content_origin or "rss", article.content_origin or "RSS")
     sentiment_key = article.sentiment or ""
     sentiment = SENTIMENT_LABEL.get(sentiment_key, sentiment_key or "")

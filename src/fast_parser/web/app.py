@@ -115,6 +115,8 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         domain_not: list[str] = Query(default_factory=list),
         fake_label: list[str] = Query(default_factory=list, description="Метка недостоверности, появится позже"),
         fake_label_not: list[str] = Query(default_factory=list),
+        role: list[str] = Query(default_factory=list, description="media / authority / public"),
+        role_not: list[str] = Query(default_factory=list),
         weekday: list[int] = Query(default_factory=list, description="День недели публикации, 1=понедельник … 7=воскресенье, Москва"),
         hour: list[int] = Query(default_factory=list, description="Час публикации, 0–23, Москва"),
         url: str | None = None,
@@ -446,31 +448,129 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         body = _csv(rows)
         return Response(body, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=articles.csv"})
 
-    @app.get("/export.xlsx")
-    def export_xlsx_route(filters: ArticleFilters = Depends(_filters), session: Session = Depends(db_session)):
-        import tempfile
-        from pathlib import Path
+    @app.get("/export", response_class=HTMLResponse)
+    def export_page(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.export_jobs import SYNC_ROW_THRESHOLD, get_job, list_recent_exports
+        from fast_parser.export_xlsx import count_filtered_articles, estimate_export
+        from fast_parser.web.queries import filter_choices
 
+        filters, fmt, include_text = _export_form_state(request)
+        rows = count_filtered_articles(session, filters)
+        preview = estimate_export(rows, include_text=include_text)
+        job = get_job(request.query_params.get("job") or "")
+        return _page(
+            request,
+            "export.html",
+            {
+                "request": request,
+                "filters": filters,
+                "choices": filter_choices(session),
+                "preview": preview,
+                "sync_threshold": SYNC_ROW_THRESHOLD,
+                "format": fmt,
+                "include_text": include_text,
+                "recent": list_recent_exports(settings),
+                "job": job.to_public() if job else None,
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.get("/export/preview", response_class=HTMLResponse)
+    def export_preview(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.export_jobs import SYNC_ROW_THRESHOLD
+        from fast_parser.export_xlsx import count_filtered_articles, estimate_export
+
+        filters, _fmt, include_text = _export_form_state(request)
+        rows = count_filtered_articles(session, filters)
+        preview = estimate_export(rows, include_text=include_text)
+        return TEMPLATES.TemplateResponse(
+            request,
+            "export_preview.html",
+            {
+                "request": request,
+                "preview": preview,
+                "sync_threshold": SYNC_ROW_THRESHOLD,
+            },
+        )
+
+    @app.post("/export/run")
+    async def export_run(request: Request, session: Session = Depends(db_session)):
         from fastapi.responses import FileResponse
 
-        from fast_parser.export_xlsx import export_xlsx
-
-        filters.limit = 10**9
-        filters.offset = 0
-        tmp = tempfile.NamedTemporaryFile(prefix="fast-parser-", suffix=".xlsx", delete=False)
-        tmp.close()
-        path = Path(tmp.name)
-        try:
-            export_xlsx(session, out=path, filters=filters)
-        except Exception:
-            path.unlink(missing_ok=True)
-            raise
-        return FileResponse(
-            path,
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            filename="articles.xlsx",
-            background=_unlink_later(path),
+        from fast_parser.export_jobs import (
+            SYNC_ROW_THRESHOLD,
+            run_export_sync,
+            start_export_job,
         )
+        from fast_parser.export_xlsx import count_filtered_articles
+
+        form = await request.form()
+        filters, fmt, include_text = _export_form_state(form)
+        rows = count_filtered_articles(session, filters)
+        if rows > SYNC_ROW_THRESHOLD:
+            job = start_export_job(
+                settings,
+                filters=filters,
+                fmt=fmt,
+                include_text=include_text,
+                also_csv=False,
+            )
+            return RedirectResponse(f"/export?job={job.id}", status_code=303)
+        path, _written = run_export_sync(
+            settings,
+            filters=filters,
+            fmt=fmt,
+            include_text=include_text,
+        )
+        media = (
+            "text/csv; charset=utf-8"
+            if fmt == "csv"
+            else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        return FileResponse(path, media_type=media, filename=path.name)
+
+    @app.get("/export/jobs/{job_id}", response_class=HTMLResponse)
+    def export_job_status(job_id: str, request: Request):
+        from fastapi import HTTPException
+
+        from fast_parser.export_jobs import get_job
+
+        job = get_job(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Задача не найдена")
+        return TEMPLATES.TemplateResponse(
+            request,
+            "export_job.html",
+            {"request": request, "job": job.to_public()},
+        )
+
+    @app.get("/export/files/{filename}")
+    def export_file_download(filename: str):
+        from fastapi import HTTPException
+        from fastapi.responses import FileResponse
+
+        from fast_parser.export_jobs import exports_dir
+
+        safe = Path(filename).name
+        path = exports_dir(settings) / safe
+        if not path.exists() or not path.is_file():
+            raise HTTPException(status_code=404, detail="Файл не найден")
+        media = (
+            "text/csv; charset=utf-8"
+            if path.suffix.lower() == ".csv"
+            else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        return FileResponse(path, media_type=media, filename=safe)
+
+    @app.get("/export.xlsx")
+    def export_xlsx_route(request: Request, session: Session = Depends(db_session)):
+        """Compatibility: redirect to the export form with the same query."""
+        query = request.url.query
+        target = "/export"
+        if query:
+            target = f"/export?{query}"
+        return RedirectResponse(target, status_code=303)
 
     @app.get("/export.parquet")
     def export_parquet(filters: ArticleFilters = Depends(_filters), session: Session = Depends(db_session)):
@@ -762,6 +862,51 @@ def _unlink_later(path: Path):
             pass
 
     return BackgroundTask(_remove)
+
+
+def _export_form_state(raw) -> tuple[ArticleFilters, str, bool]:
+    """Parse export form/query into filters, format and include_text."""
+    from fastapi import Request
+
+    from fast_parser.search_filters import parse_filters
+
+    if isinstance(raw, Request):
+        payload = raw.query_params
+    else:
+        payload = raw
+    # Starlette FormData / QueryParams both support getlist.
+    fmt = "csv" if str(_raw_get(payload, "format") or "xlsx").lower() == "csv" else "xlsx"
+    include_raw = _raw_get(payload, "include_text")
+    include_text = True if include_raw is None else str(include_raw).lower() in {"1", "true", "yes", "on", "да"}
+    # Empty limit means all.
+    limit_raw = _raw_get(payload, "limit")
+    if limit_raw is None or str(limit_raw).strip() == "":
+        limit = 10**9
+    else:
+        try:
+            limit = max(1, int(str(limit_raw).strip()))
+        except ValueError:
+            limit = 10**9
+    filters = parse_filters(payload, limit=limit, offset=0)
+    sort = (_raw_get(payload, "sort") or filters.sort or "date").lower()
+    filters.sort = "risk" if sort == "risk" else "date"
+    if filters.period == "all":
+        filters.date_from = None
+        filters.date_to = None
+        filters.time_from = None
+        filters.time_to = None
+    return filters, fmt, include_text
+
+
+def _raw_get(raw, key: str):
+    if hasattr(raw, "getlist"):
+        values = [item for item in raw.getlist(key) if str(item).strip() != ""]
+        return values[-1] if values else None
+    if hasattr(raw, "get"):
+        return raw.get(key)
+    if isinstance(raw, dict):
+        return raw.get(key)
+    return None
 
 
 def _csv(rows) -> str:

@@ -91,9 +91,12 @@ def filter_choices(session: Session) -> dict:
     types = session.scalars(select(Source.type).distinct().order_by(Source.type)).all()
     regions = session.execute(
         select(Source.region_code, Source.region)
-        .where(Source.region_code.is_not(None))
+        .where(Source.region.is_not(None))
         .distinct()
-        .order_by(Source.region_code)
+        .order_by(Source.region)
+    ).all()
+    region_names = session.scalars(
+        select(Source.region).where(Source.region.is_not(None)).distinct().order_by(Source.region)
     ).all()
     districts = session.scalars(
         select(Source.federal_district)
@@ -101,11 +104,21 @@ def filter_choices(session: Session) -> dict:
         .distinct()
         .order_by(Source.federal_district)
     ).all()
+    categories = session.scalars(
+        select(Article.category).where(Article.category.is_not(None)).distinct().order_by(Article.category)
+    ).all()
+    roles = session.scalars(
+        select(Source.role).where(Source.role.is_not(None)).distinct().order_by(Source.role)
+    ).all()
     return {
         "sources": sources,
         "types": types,
         "regions": regions,
-        "districts": districts,
+        "region_names": list(region_names),
+        "districts": list(districts),
+        "categories": list(categories),
+        "roles": [item for item in roles if item in {"media", "authority", "public"}]
+        or ["media", "authority", "public"],
         "sentiments": ["positive", "neutral", "negative"],
     }
 

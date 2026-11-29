@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}Скачать Excel — fast_parser{% endblock %}
+{% block body %}
+<section class="panel" id="export-page">
+  <h1>Скачать Excel</h1>
+  <p class="hint">
+    Все поля необязательные: пустая форма выгружает все новости.
+    Можно сузить период, число строк и фильтры ленты.
+  </p>
+
+  <form id="export-form" method="post" action="/export/run" class="filters export-form">
+    <fieldset class="export-block">
+      <legend>Период</legend>
+      <div class="export-presets">
+        <button type="button" class="button secondary" data-period="today">Сегодня</button>
+        <button type="button" class="button secondary" data-period="7d">7 дней</button>
+        <button type="button" class="button secondary" data-period="30d">30 дней</button>
+        <button type="button" class="button secondary" data-period="all">Всё время</button>
+      </div>
+      <label>Период
+        <select name="period" id="export-period">
+          <option value="">Свой диапазон</option>
+          <option value="today" {% if filters.period == 'today' %}selected{% endif %}>сегодня</option>
+          <option value="7d" {% if filters.period == '7d' %}selected{% endif %}>7 дней</option>
+          <option value="30d" {% if filters.period == '30d' %}selected{% endif %}>30 дней</option>
+          <option value="all" {% if filters.period == 'all' %}selected{% endif %}>всё время</option>
+        </select>
+      </label>
+      <label>С даты <input type="date" name="date_from" id="export-date-from" value="{{ filters.date_from or '' }}"></label>
+      <label>По дату <input type="date" name="date_to" id="export-date-to" value="{{ filters.date_to or '' }}"></label>
+    </fieldset>
+
+    <fieldset class="export-block">
+      <legend>Объём</legend>
+      <label>Количество новостей
+        <input type="number" min="1" name="limit" value="{% if filters.limit and filters.limit < 1000000000 %}{{ filters.limit }}{% endif %}" placeholder="пусто = все">
+      </label>
+      <label>Порядок
+        <select name="sort">
+          <option value="date" {% if (filters.sort or 'date') != 'risk' %}selected{% endif %}>свежие первыми</option>
+          <option value="risk" {% if filters.sort == 'risk' %}selected{% endif %}>по риску</option>
+        </select>
+      </label>
+      <label>Формат
+        <select name="format">
+          <option value="xlsx" {% if format != 'csv' %}selected{% endif %}>Excel (.xlsx)</option>
+          <option value="csv" {% if format == 'csv' %}selected{% endif %}>CSV (UTF-8 BOM)</option>
+        </select>
+      </label>
+      <label>
+        <input type="hidden" name="include_text" value="no">
+        <input type="checkbox" name="include_text" value="yes" {% if include_text %}checked{% endif %}>
+        Включать полный текст
+      </label>
+    </fieldset>
+
+    <fieldset class="export-block">
+      <legend>Фильтры</legend>
+      <label>Поиск <input type="search" name="q" value="{{ filters.text or '' }}" placeholder="слова в заголовке и тексте"></label>
+      <label>Регионы (несколько)
+        <select name="region" multiple size="6">
+          {% for name in choices.region_names %}
+          <option value="{{ name }}" {% if name in filters.regions %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Фед. округ
+        <select name="federal_district" multiple size="4">
+          {% for name in choices.districts %}
+          <option value="{{ name }}" {% if name in filters.districts %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Рубрики
+        <select name="category" multiple size="5">
+          {% for name in choices.categories %}
+          <option value="{{ name }}" {% if name in filters.categories %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Тональность
+        <select name="sentiment" multiple size="3">
+          {% for key, label in [("positive","положительная"),("neutral","нейтральная"),("negative","отрицательная")] %}
+          <option value="{{ key }}" {% if key in filters.sentiments %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Уровень риска
+        <select name="fake_view">
+          <option value="" {% if not filters.fake_view %}selected{% endif %}>все</option>
+          <option value="suspicious" {% if filters.fake_view == 'suspicious' %}selected{% endif %}>подозрительные</option>
+          <option value="only" {% if filters.fake_view == 'only' %}selected{% endif %}>только «возможно фейк»</option>
+          <option value="review" {% if filters.fake_view == 'review' %}selected{% endif %}>только «требует проверки»</option>
+          <option value="hide" {% if filters.fake_view == 'hide' %}selected{% endif %}>без пометок</option>
+        </select>
+      </label>
+      <label>Канал
+        <select name="channel" multiple size="3">
+          {% for key, label in [("rss","RSS"),("telegram","Telegram"),("vk","VK")] %}
+          <option value="{{ key }}" {% if key in filters.channels %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Роль источника
+        <select name="role" multiple size="3">
+          {% for key, label in [("media","СМИ"),("authority","власть"),("public","public")] %}
+          <option value="{{ key }}" {% if key in filters.roles %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Источники
+        <select name="source_id" multiple size="6">
+          {% for id, name in choices.sources %}
+          <option value="{{ id }}" {% if id in filters.sources %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </fieldset>
+
+    <div id="export-preview" class="export-preview"
+         hx-get="/export/preview"
+         hx-trigger="load, change delay:200ms from:#export-form, keyup delay:400ms from:#export-form input"
+         hx-include="#export-form"
+         hx-swap="innerHTML">
+      {% include "export_preview.html" %}
+    </div>
+
+    <div class="export-actions">
+      <button type="submit">Скачать</button>
+      <a class="button secondary" href="/">К ленте</a>
+    </div>
+  </form>
+
+  {% if job %}
+  <section class="export-job" id="export-job"
+           hx-get="/export/jobs/{{ job.id }}" hx-trigger="every 1s" hx-swap="outerHTML">
+    {% include "export_job.html" %}
+  </section>
+  {% endif %}
+
+  <h2>Последние выгрузки</h2>
+  {% if recent %}
+  <ul class="export-recent">
+    {% for item in recent %}
+    <li>
+      <a href="/export/files/{{ item.filename }}">{{ item.filename }}</a>
+      <span class="hint">
+        {% if item.rows %}{{ item.rows }} строк · {% endif %}
+        {{ (item.bytes / 1024)|round(1) }} КБ
+        {% if item.mtime %} · {{ item.mtime }}{% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="hint">Пока нет файлов в data/exports/.</p>
+  {% endif %}
+</section>
+<script>
+(() => {
+  const form = document.getElementById("export-form");
+  if (!form) return;
+  const period = document.getElementById("export-period");
+  const from = document.getElementById("export-date-from");
+  const to = document.getElementById("export-date-to");
+  form.querySelectorAll("[data-period]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const value = btn.getAttribute("data-period");
+      period.value = value;
+      if (value === "all") {
+        from.value = "";
+        to.value = "";
+      }
+      period.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
+})();
+</script>
+{% endblock %}
