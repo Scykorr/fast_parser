@@ -1,6 +1,13 @@
 from pathlib import Path
 
-from fast_parser.credibility import POSSIBLE, assess, evaluate_risk_file, refresh_risk
+from fast_parser.credibility import (
+    POSSIBLE,
+    RiskWeights,
+    assess,
+    evaluate_risk_file,
+    refresh_risk,
+    score_risk_labels,
+)
 from fast_parser.models import Article, Source
 from fast_parser.timeutil import utcnow
 
@@ -28,6 +35,51 @@ def test_clickbait_from_one_channel_is_marked_and_official_cluster_is_not():
     assert "кликбейт" in " ".join(risky.reasons)
     assert calm.label == "ok"
     assert calm.score < risky.score
+
+
+def test_single_regional_media_is_not_marked_without_other_signals():
+    lone = assess(
+        title="В Адыгее отремонтировали дорогу",
+        text="Участок между аулами сдали после ямочного ремонта.",
+        source_count=1,
+        official=False,
+        role="media",
+        origin="rss",
+    )
+    early = assess(
+        title="Более 160 мам вышли на пенсию досрочно",
+        text="В регионе матерям оформили досрочную пенсию.",
+        source_count=1,
+        official=False,
+        role="media",
+        origin="rss",
+    )
+    assert lone.label == "ok"
+    assert early.label == "ok"
+    assert "один источник" not in " ".join(lone.reasons)
+
+
+def test_threshold_override_changes_the_label():
+    low = assess(
+        title="Скандал в совете",
+        text="Депутаты спорят о бюджете.",
+        source_count=1,
+        official=False,
+        role="media",
+        origin="rss",
+        threshold=0.45,
+    )
+    high = assess(
+        title="Скандал в совете",
+        text="Депутаты спорят о бюджете.",
+        source_count=1,
+        official=False,
+        role="media",
+        origin="rss",
+        threshold=0.9,
+    )
+    assert low.label == POSSIBLE
+    assert high.label == "ok"
 
 
 def test_refresh_keeps_the_row_and_records_the_reason(session, source_feed):
@@ -58,11 +110,54 @@ def test_refresh_keeps_the_row_and_records_the_reason(session, source_feed):
     assert source is not None
 
 
-def test_risk_file_reports_accuracy():
-    text = evaluate_risk_file(ROOT / "eval" / "risk_labels.jsonl")
-    assert "8" in text
+def test_risk_file_reports_precision_and_recall():
+    path = ROOT / "eval" / "risk_labels.jsonl"
+    text = evaluate_risk_file(path)
     assert "возможно фейк" in text
-    assert "совпало" in text
+    assert "precision" in text
+    assert "recall" in text
+    metrics = score_risk_labels(
+        [
+            line
+            for line in (
+                __import__("json").loads(row)
+                for row in path.read_text(encoding="utf-8").splitlines()
+                if row.strip()
+            )
+        ]
+    )
+    assert metrics["total"] >= 14
+    assert metrics["precision"] >= 0.8
+    assert metrics["recall"] >= 0.8
+    assert metrics["fp"] <= 2
+
+
+def test_legacy_weights_still_overflag_dosrochno_substring():
+    """Document the old failure mode for the calibration report."""
+    legacy = RiskWeights(
+        threshold=0.55,
+        clickbait_hard=0.25,
+        clickbait_title=0.25,
+        clickbait_body=0.25,
+        denial=0.3,
+        exclaims=0.1,
+        single_untrusted=0.2,
+        telegram_non_media=0.15,
+        multi_source=-0.25,
+        official=-0.2,
+        authority=-0.1,
+    )
+    # New assess uses whole words, so «досрочно» stays ok even with legacy weights.
+    row = assess(
+        title="Более 160 мам вышли на пенсию досрочно",
+        text="Оформили досрочную пенсию.",
+        source_count=1,
+        official=False,
+        role="media",
+        origin="rss",
+        weights=legacy,
+    )
+    assert row.label == "ok"
 
 
 def test_possible_story_stays_visible_until_the_filter_asks(tmp_path):

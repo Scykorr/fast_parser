@@ -102,14 +102,20 @@ def main(argv: list[str] | None = None) -> int:
                 from fast_parser.sentiment_hint import SENTIMENT_HINT
 
                 print(f"  {SENTIMENT_HINT}")
-            from fast_parser.credibility import refresh_risk
+            from fast_parser.credibility import refresh_risk, weights_from_settings
 
+            weights = weights_from_settings(settings)
+            if args.risk_threshold is not None:
+                weights.threshold = float(args.risk_threshold)
             session = open_session(settings)
             try:
-                changed = refresh_risk(session)
+                changed = refresh_risk(session, weights=weights)
             finally:
                 session.close()
-            print(f"  риск пересчитан, изменено {changed}")
+            print(
+                f"  риск пересчитан, изменено {changed} "
+                f"(порог {weights.threshold})"
+            )
             return 0
         if args.command == "search":
             from fast_parser.search_filters import parse_filters
@@ -182,9 +188,12 @@ def main(argv: list[str] | None = None) -> int:
                 )
             )
             if args.risk:
-                from fast_parser.credibility import evaluate_risk_file
+                from fast_parser.credibility import evaluate_risk_file, weights_from_settings
 
-                print(evaluate_risk_file(args.risk))
+                weights = weights_from_settings(settings)
+                if args.risk_threshold is not None:
+                    weights.threshold = float(args.risk_threshold)
+                print(evaluate_risk_file(args.risk, weights=weights))
             return 0
     except FileNotFoundError as exc:
         print(str(exc), file=sys.stderr)
@@ -472,9 +481,21 @@ def _parser() -> argparse.ArgumentParser:
     process = sub.add_parser("process", help="Разметить статьи без рубрики или тональности")
     process.add_argument("--limit", type=int, default=None, help="Сколько статей взять за запуск")
     process.add_argument("--all", action="store_true", help="Пересчитать даже уже размеченные статьи")
+    process.add_argument(
+        "--risk-threshold",
+        type=float,
+        default=None,
+        help="Порог пометки «возможно фейк» (по умолчанию pipeline.risk.threshold)",
+    )
     evaluate = sub.add_parser("eval", help="Посчитать accuracy и macro-F1 на ручной выборке")
     evaluate.add_argument("--set", type=Path, default=Path("eval/labels.jsonl"), help="Файл jsonl с полями category и sentiment")
     evaluate.add_argument("--risk", type=Path, default=None, help="jsonl с полем risk: possible или ok")
+    evaluate.add_argument(
+        "--risk-threshold",
+        type=float,
+        default=None,
+        help="Порог для --risk (по умолчанию pipeline.risk.threshold)",
+    )
     search = sub.add_parser("search", help="Поиск теми же фильтрами, что и API. Параметр можно повторять, --*-not исключает")
     _add_search_filters(search, limit_default=20)
     archive = sub.add_parser("archive", help="Старые месяцы в Parquet (zstd), на PostgreSQL можно удалить раздел")

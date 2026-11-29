@@ -91,6 +91,25 @@ class SentimentModelSettings(BaseModel):
     use_head: bool = True
 
 
+class RiskSettings(BaseModel):
+    """Local «возможно фейк» weights. Nothing is deleted — only a soft mark."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    threshold: float = 0.45
+    clickbait_hard: float = 0.5
+    clickbait_title: float = 0.45
+    clickbait_body: float = 0.2
+    denial: float = 0.5
+    exclaims: float = 0.15
+    single_untrusted: float = 0.1
+    telegram_non_media: float = 0.2
+    multi_source: float = -0.2
+    official: float = -0.15
+    authority: float = -0.15
+    use_llm: bool = False
+
+
 class PipelineSettings(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -104,6 +123,7 @@ class PipelineSettings(BaseModel):
     llm: LlmSettings = Field(default_factory=LlmSettings)
     category: CategoryModelSettings = Field(default_factory=CategoryModelSettings)
     sentiment: SentimentModelSettings = Field(default_factory=SentimentModelSettings)
+    risk: RiskSettings = Field(default_factory=RiskSettings)
 
 
 class TelegramSettings(BaseModel):
