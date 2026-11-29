@@ -67,6 +67,9 @@ collector:
   skip_feed_urls:
     - https://www.cbr.ru/rss/RssCurrency
   skip_source_ids: []
+  # Дата начала на пустой базе (YYYY-MM-DD). Можно передать --since.
+  # RSS всё равно отдаёт только последние N записей — полной истории у ленты нет.
+  since: null
 
 dates:
   # В лентах без часового пояса время считаем московским и храним в UTC.
@@ -119,6 +122,14 @@ pipeline:
 
 loop:
   interval_seconds: 900
+
+schedule:
+  # Пользовательский интервал: 30m, 2h, 1d. Вкл/выкл и статус — в веб-настройках / БД.
+  enabled: false
+  every: 2h
+  export_rag: false
+  export_rag_path: data/rag/chunks.jsonl
+  lock_file: data/collect.lock
 
 web:
   host: 127.0.0.1

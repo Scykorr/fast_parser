@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from fast_parser import __version__
 from fast_parser.config import AppSettings, load_settings
 from fast_parser.db import init_db
-from fast_parser.service import open_session, run_once
+from fast_parser.service import open_session
 from fast_parser.search_filters import facet_counts, parse_filters
 from fast_parser.web.queries import (
     ArticleFilters,
@@ -57,6 +57,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.mount("/static", StaticFiles(directory=str(_ROOT / "static")), name="static")
+    _start_web_scheduler(settings)
 
     @app.exception_handler(RequestValidationError)
     async def show_validation_error(request: Request, exc: RequestValidationError):
@@ -373,9 +374,66 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             headers={"Content-Disposition": "attachment; filename=articles.parquet"},
         )
 
+    @app.get("/settings", response_class=HTMLResponse)
+    def settings_page(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.schedule_util import apply_schedule_defaults
+
+        state = apply_schedule_defaults(session, settings)
+        return _page(
+            request,
+            "settings.html",
+            {
+                "request": request,
+                "state": state,
+                "message": request.query_params.get("saved"),
+                "error": request.query_params.get("error"),
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.post("/settings")
+    async def settings_save(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.schedule_util import apply_schedule_defaults, parse_every, parse_since
+
+        form = await request.form()
+        state = apply_schedule_defaults(session, settings)
+        try:
+            every = str(form.get("every") or state.every or "2h")
+            label, seconds = parse_every(every)
+            state.every = label
+            state.every_seconds = seconds
+            since_raw = str(form.get("since_date") or "").strip()
+            state.since_date = parse_since(since_raw).isoformat() if since_raw else None
+            state.enabled = str(form.get("enabled") or "") in {"1", "true", "on", "yes"}
+            state.export_rag = str(form.get("export_rag") or "") in {"1", "true", "on", "yes"}
+            path = str(form.get("export_rag_path") or "").strip()
+            if path:
+                state.export_rag_path = path
+            session.commit()
+            return RedirectResponse("/settings?saved=Сохранено", status_code=303)
+        except ValueError as exc:
+            return RedirectResponse(f"/settings?error={exc}", status_code=303)
+
     @app.post("/collect")
-    def collect_page(request: Request, session: Session = Depends(db_session)):
-        result = _collect_result()
+    async def collect_page(request: Request, session: Session = Depends(db_session)):
+        since = None
+        if request.headers.get("content-type", "").startswith("application/x-www-form-urlencoded") or (
+            request.headers.get("content-type", "").startswith("multipart/")
+        ):
+            form = await request.form()
+            since = str(form.get("since") or "").strip() or None
+        if since is None:
+            from fast_parser.schedule_util import get_schedule_state
+
+            state = get_schedule_state(session)
+            since = state.since_date
+        try:
+            result = _collect_result(since=since)
+        except (ValueError, RuntimeError) as exc:
+            if request.headers.get("HX-Request"):
+                return HTMLResponse(f"<p class='error'>{exc}</p>")
+            return RedirectResponse(f"/settings?error={exc}", status_code=303)
         if request.headers.get("HX-Request"):
             return _page(
                 request,
@@ -386,8 +444,11 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         query = f"/?collected=1&new={result.items_new}&errors={result.feeds_error}"
         return RedirectResponse(query, status_code=303)
 
-    def _collect_result() -> CollectResult:
-        stats = run_once(settings)
+    def _collect_result(since: str | None = None) -> CollectResult:
+        from fast_parser.collect_run import collect
+
+        report = collect(settings, since=since, interactive=False, use_lock=True)
+        stats = report.stats
         return CollectResult(
             feeds_total=stats.feeds_total,
             feeds_ok=stats.feeds_ok,
@@ -402,6 +463,53 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         )
 
     return app
+
+
+_scheduler_started = False
+
+
+def _start_web_scheduler(settings: AppSettings) -> None:
+    """Background loop while `fast-parser web` is up and schedule.enabled."""
+    import os
+
+    global _scheduler_started
+    if _scheduler_started:
+        return
+    if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("FAST_PARSER_DISABLE_SCHEDULER"):
+        return
+    _scheduler_started = True
+
+    def worker() -> None:
+        import time
+
+        from fast_parser.collect_run import collect
+        from fast_parser.schedule_util import apply_schedule_defaults
+
+        while True:
+            try:
+                session = open_session(settings)
+                try:
+                    state = apply_schedule_defaults(session, settings)
+                    enabled = bool(state.enabled)
+                    seconds = max(int(state.every_seconds or 7200), 1)
+                    since = state.since_date
+                finally:
+                    session.close()
+                if enabled:
+                    try:
+                        collect(settings, since=since, interactive=False, use_lock=True)
+                    except Exception:
+                        pass
+                    time.sleep(seconds)
+                else:
+                    time.sleep(15)
+            except Exception:
+                time.sleep(30)
+
+    import threading
+
+    thread = threading.Thread(target=worker, name="fast-parser-schedule", daemon=True)
+    thread.start()
 
 
 _NUMBER_FIELDS = (

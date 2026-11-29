@@ -19,9 +19,41 @@ def main(argv: list[str] | None = None) -> int:
     try:
         settings = load_settings(args.config)
         setup_logging(settings.logging.level)
-        if args.command == "run":
-            print(format_run(run_once(settings)))
+        if args.command in {"run", "collect"}:
+            from fast_parser.collect_run import collect
+
+            since = getattr(args, "since", None)
+            interactive = sys.stdin.isatty() and since is None
+            try:
+                report = collect(
+                    settings,
+                    since=since,
+                    interactive=interactive,
+                    use_lock=True,
+                    export_rag=getattr(args, "export_rag", None),
+                )
+            except ValueError as exc:
+                print(str(exc), file=sys.stderr)
+                return 2
+            except RuntimeError as exc:
+                print(str(exc), file=sys.stderr)
+                return 2
+            print(format_run(report.stats))
+            if report.since:
+                print(f"  since: {report.since.isoformat()} (RSS — только последние N записей ленты)")
+            if report.stats.items_skipped_before_since:
+                print(f"  отфильтровано раньше since: {report.stats.items_skipped_before_since}")
+            if report.export_chunks:
+                print(f"  export-rag: +{report.export_chunks} чанков")
             return 0
+        if args.command == "schedule":
+            from fast_parser.collect_run import run_schedule_loop
+
+            return run_schedule_loop(
+                settings,
+                every=args.every,
+                once=bool(getattr(args, "once", False)),
+            )
         if args.command == "fulltext":
             from fast_parser.rss.fulltext import run_fulltext
 
@@ -279,6 +311,11 @@ def format_run(stats: RunStats) -> str:
         (
             f"  записи: получено {stats.items_fetched}, новых {stats.items_new}, "
             f"дублей {stats.items_duplicate}, обновлено {stats.items_updated}"
+            + (
+                f", раньше since {stats.items_skipped_before_since}"
+                if stats.items_skipped_before_since
+                else ""
+            )
         ),
     ]
     if stats.fulltext_ran:
@@ -438,14 +475,33 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--config", type=Path, help="Путь к settings.yaml")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("run", help="Один прогон: ленты, затем очередь полного текста")
+    run = sub.add_parser("run", help="Один прогон (то же, что collect): догон с checkpoint")
+    run.add_argument("--since", help="YYYY-MM-DD: не брать новости старше этой даты")
+    run.add_argument("--export-rag", action=argparse.BooleanOptionalAction, default=None)
+    collect_cmd = sub.add_parser(
+        "collect",
+        help="Догон с последней точки; на пустой базе нужен --since YYYY-MM-DD",
+    )
+    collect_cmd.add_argument("--since", help="YYYY-MM-DD: дата начала (обязательна на пустой базе)")
+    collect_cmd.add_argument(
+        "--export-rag",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="После прогона инкрементально выгрузить чанки RAG",
+    )
+    schedule = sub.add_parser(
+        "schedule",
+        help="Долгоживущий цикл сбора по интервалу пользователя (30m, 2h, 1d)",
+    )
+    schedule.add_argument("--every", help="Интервал: 30m, 2h, 1d или секунды")
+    schedule.add_argument("--once", action="store_true", help="Один прогон по расписанию и выход")
     sub.add_parser("fulltext", help="Догрузить полный текст статей, которые остались в очереди")
     telegram = sub.add_parser("telegram", help="Чтение каналов каталога: вход и сбор")
     telegram_sub = telegram.add_subparsers(dest="telegram_command", required=True)
     telegram_sub.add_parser("login", help="Один раз войти в аккаунт и сохранить сессию")
-    collect = telegram_sub.add_parser("collect", help="Догон каналов каталога")
-    collect.add_argument("--preview", action="store_true", help="Читать публичное превью t.me/s, даже если сессия есть")
-    loop = sub.add_parser("loop", help="Повторять сбор, пока процесс запущен")
+    tg_collect = telegram_sub.add_parser("collect", help="Догон каналов каталога")
+    tg_collect.add_argument("--preview", action="store_true", help="Читать публичное превью t.me/s, даже если сессия есть")
+    loop = sub.add_parser("loop", help="Повторять сбор, пока процесс запущен (устарело: см. schedule)")
     loop.add_argument("--interval", type=int, default=None, help="Секунды между прогонами")
     sub.add_parser("stats", help="Сводка по локальной базе")
     export = sub.add_parser("export", help="Выгрузить статьи в JSONL (текст и метаданные для будущего RAG)")

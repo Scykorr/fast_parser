@@ -42,6 +42,7 @@ def collect_telegram(
     pipeline: Pipeline | None = None,
     preview_only: bool = False,
     pause_seconds: float | None = None,
+    since=None,
 ) -> TelegramStats:
     if not settings.telegram.enabled:
         return TelegramStats(mode="off")
@@ -59,7 +60,16 @@ def collect_telegram(
         if index and pause > 0:
             time.sleep(pause)
         try:
-            _one(settings, session, source, stats, use_mtproto=use_mtproto, session_file=session_file, pipeline=pipeline)
+            _one(
+                settings,
+                session,
+                source,
+                stats,
+                use_mtproto=use_mtproto,
+                session_file=session_file,
+                pipeline=pipeline,
+                since=since,
+            )
             stats.ok += 1
         except Exception as exc:
             stats.error += 1
@@ -68,7 +78,7 @@ def collect_telegram(
     return stats
 
 
-def _one(settings, session, source, stats, *, use_mtproto: bool, session_file: Path, pipeline) -> None:
+def _one(settings, session, source, stats, *, use_mtproto: bool, session_file: Path, pipeline, since=None) -> None:
     cursor = session.get(TelegramCursor, source.id)
     last_id = cursor.last_message_id if cursor else 0
     limit = settings.telegram.catchup_limit if last_id else settings.telegram.first_run_limit
@@ -78,6 +88,10 @@ def _one(settings, session, source, stats, *, use_mtproto: bool, session_file: P
         highest = max(highest, post["message_id"])
         stats.fetched += 1
         if post["message_id"] <= last_id:
+            continue
+        published = post.get("published_at")
+        if since is not None and published is not None and published < since:
+            stats.skipped += 1
             continue
         if not acceptable(post["text"]):
             stats.skipped += 1

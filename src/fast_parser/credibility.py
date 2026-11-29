@@ -241,19 +241,25 @@ def refresh_risk(
     weights: RiskWeights | None = None,
     threshold: float | None = None,
     threshold_review: float | None = None,
+    only_unscored: bool = False,
 ) -> int:
-    """Rewrite fake_score / fake_label for every stored article. Rows stay."""
+    """Rewrite fake_score / fake_label. Rows stay. Optionally only unscored rows."""
     cfg = weights or default_weights()
-    articles = list(session.scalars(select(Article)))
+    all_articles = list(session.scalars(select(Article)))
     sources = {source.id: source for source in session.scalars(select(Source))}
     by_hash: dict[str, list[Article]] = defaultdict(list)
     by_title: dict[str, list[Article]] = defaultdict(list)
-    for article in articles:
+    for article in all_articles:
         if article.content_hash:
             by_hash[article.content_hash].append(article)
         key = normalize_ws(article.title or "").casefold()
         if key:
             by_title[key].append(article)
+    articles = [
+        article
+        for article in all_articles
+        if not only_unscored or article.fake_score is None or article.fake_label is None
+    ]
     changed = 0
     for article in articles:
         group = by_hash.get(article.content_hash) or []
