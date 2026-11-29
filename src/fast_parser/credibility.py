@@ -194,16 +194,16 @@ def assess(
         score += cfg.exclaims
         reasons.append("много восклицательных знаков")
 
-    # Anonymous Telegram cluster without an official confirmation.
+    # Anonymous Telegram / VK-public cluster without an official confirmation.
     if telegram_untrusted_count >= 2 and not official:
         score += cfg.anonymous_cluster
         reasons.append(
-            f"та же новость в {telegram_untrusted_count} Telegram без роли СМИ, без официального подтверждения"
+            f"та же новость в {telegram_untrusted_count} Telegram/VK без роли СМИ, без официального подтверждения"
         )
 
     trusted = role in {"media", "authority"}
     # Fresh single regional/media stories: no lone-source penalty.
-    if source_count <= 1 and not trusted and origin == "telegram":
+    if source_count <= 1 and not trusted and origin in {"telegram", "vk"}:
         score += cfg.single_untrusted
         reasons.append("один источник вне СМИ")
     elif source_count >= 3 and official:
@@ -219,9 +219,9 @@ def assess(
     if role == "authority":
         score += cfg.authority
         reasons.append("сообщение органа власти")
-    if origin == "telegram" and role != "media":
+    if origin in {"telegram", "vk"} and role != "media":
         score += cfg.telegram_non_media
-        reasons.append("телеграм без роли СМИ")
+        reasons.append("телеграм/VK без роли СМИ" if origin == "vk" else "телеграм без роли СМИ")
 
     score = max(0.0, min(1.0, round(score, 2)))
     if score >= high:
@@ -275,7 +275,7 @@ def refresh_risk(
         telegram_untrusted = {
             item.source_id
             for item in cluster
-            if (item.content_origin == "telegram")
+            if (item.content_origin in {"telegram", "vk"})
             and ((sources.get(item.source_id).role if sources.get(item.source_id) else None) != "media")
         }
         own = sources.get(article.source_id)

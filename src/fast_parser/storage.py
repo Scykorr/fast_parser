@@ -70,6 +70,7 @@ class StatsSnapshot:
     newest_published_at: object | None = None
     recent_errors: list[tuple[str, str]] = field(default_factory=list)
     telegram: int = 0
+    vk: int = 0
     federal_sources: int = 0
     regional_sources: int = 0
     regions_covered: int = 0
@@ -145,11 +146,24 @@ def _apply_source(row: Source, spec: SourceSpec, now) -> None:
         row.telegram_title = None
         row.telegram_check = None
         row.telegram_meta = None
-        return
-    row.telegram_username = telegram.username
-    row.telegram_title = telegram.title
-    row.telegram_check = telegram.check
-    row.telegram_meta = telegram.model_dump(exclude_none=True)
+    else:
+        row.telegram_username = telegram.username
+        row.telegram_title = telegram.title
+        row.telegram_check = telegram.check
+        row.telegram_meta = telegram.model_dump(exclude_none=True)
+    vk = spec.vk
+    if vk is None:
+        row.vk_screen_name = None
+        row.vk_group_id = None
+        row.vk_title = None
+        row.vk_check = None
+        row.vk_meta = None
+    else:
+        row.vk_screen_name = vk.screen_name
+        row.vk_group_id = vk.group_id
+        row.vk_title = vk.title
+        row.vk_check = vk.check
+        row.vk_meta = vk.model_dump(exclude_none=True)
 
 
 def _article_extra(item) -> dict | None:
@@ -424,6 +438,14 @@ def snapshot(session: Session, *, error_limit: int = 8) -> StatsSnapshot:
         )
         or 0
     )
+    vk = (
+        session.scalar(
+            select(func.count())
+            .select_from(Source)
+            .where((Source.vk_screen_name.is_not(None)) | (Source.vk_group_id.is_not(None)))
+        )
+        or 0
+    )
     pending = (
         session.scalar(
             select(func.count()).select_from(Article).where(Article.pipeline_status == "pending")
@@ -469,6 +491,7 @@ def snapshot(session: Session, *, error_limit: int = 8) -> StatsSnapshot:
         newest_published_at=newest,
         recent_errors=[(row[0], row[1] or "") for row in error_rows],
         telegram=telegram,
+        vk=vk,
         federal_sources=federal_sources,
         regional_sources=regional_sources,
         regions_covered=len(by_region),

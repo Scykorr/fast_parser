@@ -43,6 +43,11 @@ def migrate_sqlite(sqlite_url: str, destination: Session) -> MigrationStats:
                         telegram_title=source.telegram_title,
                         telegram_check=source.telegram_check,
                         telegram_meta=source.telegram_meta,
+                        vk_screen_name=getattr(source, "vk_screen_name", None),
+                        vk_group_id=getattr(source, "vk_group_id", None),
+                        vk_title=getattr(source, "vk_title", None),
+                        vk_check=getattr(source, "vk_check", None),
+                        vk_meta=getattr(source, "vk_meta", None),
                         updated_at=source.updated_at,
                     )
                 )

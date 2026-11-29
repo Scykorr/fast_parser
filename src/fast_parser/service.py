@@ -47,6 +47,12 @@ class RunStats:
     telegram_skipped: int = 0
     telegram_duplicate: int = 0
     telegram_errors: int = 0
+    vk_mode: str = ""
+    vk_communities: int = 0
+    vk_new: int = 0
+    vk_skipped: int = 0
+    vk_duplicate: int = 0
+    vk_errors: int = 0
     fulltext_ran: bool = False
     fulltext_ok: int = 0
     fulltext_failed: int = 0
@@ -59,6 +65,8 @@ def open_session(settings: AppSettings) -> Session:
     paths = [settings.sources_path]
     if settings.regional_sources_path is not None:
         paths.append(settings.regional_sources_path)
+    if getattr(settings, "vk_sources_path", None) is not None:
+        paths.append(settings.vk_sources_path)
     catalog = load_merged_catalog(paths)
     factory = init_db(settings.database.url)
     session = factory()
@@ -123,6 +131,24 @@ def run_once(
                 stats.telegram_duplicate = telegram.duplicate
                 stats.telegram_errors = telegram.error
                 stats.errors.extend(telegram.errors)
+        if settings.vk.enabled:
+            from fast_parser.vk.collect import collect_vk
+
+            try:
+                vk = collect_vk(settings, session, since=floor)
+            except Exception as exc:
+                log.exception("vk collect failed")
+                stats.vk_mode = "error"
+                stats.vk_errors = 1
+                stats.errors.append(("vk", str(exc)))
+            else:
+                stats.vk_mode = vk.mode
+                stats.vk_communities = vk.communities
+                stats.vk_new = vk.new
+                stats.vk_skipped = vk.skipped
+                stats.vk_duplicate = vk.duplicate
+                stats.vk_errors = vk.error
+                stats.errors.extend(vk.errors)
     finally:
         session.close()
     if process and settings.pipeline.enabled:

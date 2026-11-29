@@ -151,7 +151,19 @@ def _ensure_lookup_tables(conn) -> None:
         tables=[
             table
             for table in Base.metadata.sorted_tables
-            if table.name in {"sources", "feeds", "feed_states", "fetch_logs", "telegram_cursors", "saved_searches", "federal_districts", "regions", "categories"}
+            if table.name in {
+                "sources",
+                "feeds",
+                "feed_states",
+                "fetch_logs",
+                "telegram_cursors",
+                "vk_cursors",
+                "saved_searches",
+                "schedule_state",
+                "federal_districts",
+                "regions",
+                "categories",
+            }
         ],
     )
 
@@ -231,7 +243,7 @@ def _ensure_breakers(conn) -> None:
             SET fulltext_status = 'ok'
             WHERE fulltext_status = 'pending'
               AND (
-                content_origin IN ('extracted', 'telegram')
+                content_origin IN ('extracted', 'telegram', 'vk')
                 OR length(text) >= 500
               )
             """

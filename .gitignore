@@ -9,6 +9,7 @@ venv/
 .env
 *.session
 *.session-journal
+data/vk_service_token.txt
 data/
 *.db
 *.sqlite

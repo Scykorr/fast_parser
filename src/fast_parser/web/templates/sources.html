@@ -19,7 +19,7 @@
       <tr>
         <td>
           <strong>{{ source.name }}</strong>
-          <div class="meta">{{ source.id }}{% if source.telegram_username %} · {{ source.telegram_username }}{% endif %}</div>
+          <div class="meta">{{ source.id }}{% if source.telegram_username %} · {{ source.telegram_username }}{% endif %}{% if source.vk_screen_name %} · vk:{{ source.vk_screen_name }}{% endif %}</div>
         </td>
         <td>{{ source.type }}</td>
         <td>{% if source.region_code %}{{ source.region_code }} {{ source.region }}{% else %}федеральный{% endif %}</td>

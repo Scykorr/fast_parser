@@ -68,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "telegram":
             return _telegram(settings, args)
+        if args.command == "vk":
+            return _vk(settings, args)
         if args.command == "loop":
             interval = args.interval if args.interval is not None else settings.loop.interval_seconds
             if interval < 1:
@@ -330,6 +332,12 @@ def format_run(stats: RunStats) -> str:
             f"новых {stats.telegram_new}, пропущено {stats.telegram_skipped}, "
             f"дублей {stats.telegram_duplicate}, ошибок {stats.telegram_errors}"
         )
+    if stats.vk_mode:
+        lines.append(
+            f"  vk ({stats.vk_mode}): сообществ {stats.vk_communities}, "
+            f"новых {stats.vk_new}, пропущено {stats.vk_skipped}, "
+            f"дублей {stats.vk_duplicate}, ошибок {stats.vk_errors}"
+        )
     if stats.errors:
         lines.append("  ошибки:")
         for url, error in stats.errors[:20]:
@@ -349,6 +357,7 @@ def format_stats(stats: StatsSnapshot) -> str:
         ),
         f"Ленты: {stats.feeds} (в сборе: {stats.feeds_enabled})",
         f"Telegram-каналы в каталоге: {stats.telegram}",
+        f"VK-сообщества в каталоге: {stats.vk}",
         f"Статьи: {stats.articles} (ожидают обработки: {stats.pending})",
         f"Последний успешный опрос ленты: {_ts(stats.last_success_at)}",
         f"Самая свежая публикация: {_ts(stats.newest_published_at)}",
@@ -460,6 +469,30 @@ def _telegram(settings: AppSettings, args) -> int:
     return 0
 
 
+def _vk(settings: AppSettings, args) -> int:
+    settings.vk.enabled = True
+    session = open_session(settings)
+    try:
+        from fast_parser.vk.collect import collect_vk
+
+        stats = collect_vk(
+            settings,
+            session,
+            since=None,
+            web_only=bool(getattr(args, "web_only", False)),
+        )
+    finally:
+        session.close()
+    print(
+        f"VK ({stats.mode}): сообществ {stats.communities}, успешно {stats.ok}, "
+        f"ошибок {stats.error}, получено {stats.fetched}, новых {stats.new}, "
+        f"коротких и рекламы {stats.skipped}, дублей {stats.duplicate}"
+    )
+    for label, error in stats.errors[:20]:
+        print(f"  - {label}: {error}")
+    return 0 if stats.error == 0 else 1
+
+
 def _ts(value) -> str:
     if value is None:
         return "—"
@@ -501,6 +534,17 @@ def _parser() -> argparse.ArgumentParser:
     telegram_sub.add_parser("login", help="Один раз войти в аккаунт и сохранить сессию")
     tg_collect = telegram_sub.add_parser("collect", help="Догон каналов каталога")
     tg_collect.add_argument("--preview", action="store_true", help="Читать публичное превью t.me/s, даже если сессия есть")
+    vk = sub.add_parser("vk", help="Стены сообществ VK из каталога (публичный HTML)")
+    vk_sub = vk.add_subparsers(dest="vk_command", required=True)
+    vk_collect = vk_sub.add_parser(
+        "collect",
+        help="Догон стен каталога через публичный HTML (по умолчанию без API)",
+    )
+    vk_collect.add_argument(
+        "--web-only",
+        action="store_true",
+        help="Принудительно только публичный HTML, даже если use_api включён",
+    )
     loop = sub.add_parser("loop", help="Повторять сбор, пока процесс запущен (устарело: см. schedule)")
     loop.add_argument("--interval", type=int, default=None, help="Секунды между прогонами")
     sub.add_parser("stats", help="Сводка по локальной базе")

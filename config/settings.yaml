@@ -4,6 +4,8 @@
 sources_file: sources.yaml
 # Отдельный снимок: все 89 субъектов. Пустой путь отключает региональный каталог.
 regional_sources_file: sources_regional.yaml
+# Дополнительные VK-сообщества (федеральные и региональные), проверенные без API.
+vk_sources_file: sources_vk.yaml
 
 database:
   # Меняется на PostgreSQL без правки кода: postgresql+psycopg://user:pass@localhost/fast_parser
@@ -119,6 +121,16 @@ pipeline:
     model: qwen3:8b
     api_key: ""
     timeout_seconds: 60
+
+vk:
+  # Стены открытых сообществ через публичный HTML (без входа и без ключа).
+  # Официальный VK API (wall.get) выключен: use_api: false. Ключ не нужен.
+  enabled: true
+  use_api: false
+  pause_seconds: 2.0
+  first_run_limit: 25
+  catchup_limit: 50
+  token_file: data/vk_service_token.txt
 
 loop:
   interval_seconds: 900

@@ -31,6 +31,13 @@ sources:
       check: ok
       latest: "2026-11-22 18:57 Europe/Berlin"
       messages_on_preview: 20
+    vk:
+      screen_name: tassagency
+      group_id: 26284064
+      title: ТАСС
+      check: ok
+      posts_on_preview: 10
+      note: "Проверено публичным виджетом сообщества (без API)."
     notes: "Государственное информагентство. Параметры ?section=politics/economy и пути /politika/rss не дают отдельных лент: либо тот же общий XML, либо антибот. Официальный Telegram — @tass_agency (@tass без публичного превью)."
 
   - id: ria
@@ -62,6 +69,13 @@ sources:
       check: ok
       latest: "2026-11-22 19:00 Europe/Berlin"
       messages_on_preview: 18
+    vk:
+      screen_name: ria
+      group_id: 15755094
+      title: РИА Новости
+      check: ok
+      posts_on_preview: 10
+      note: "Проверено публичным виджетом сообщества (без API)."
     notes: "Медиагруппа «Россия сегодня». Тематические пути /export/rss2/{politics,world,economy,...}/index.xml сейчас отдают 404. В лентах почти нет description — парсеру нужна догрузка страницы."
 
   - id: ria_sport
@@ -235,6 +249,13 @@ sources:
       latest: "2022-05-15 01:12 Europe/Berlin"
       messages_on_preview: 11
       note: "Официальные контакты telegram@rttv.ru, ссылка на russian.rt.com; последняя публикация в превью — май 2022. Для мониторинга использовать RSS."
+    vk:
+      screen_name: rt_russian
+      group_id: 40316705
+      title: Новости RT на русском
+      check: ok
+      posts_on_preview: 10
+      note: "Проверено публичным виджетом сообщества (без API)."
     notes: "Государственный международный телеканал. Английская лента https://www.rt.com/rss/ тоже живая (100 записей, полный текст), в стартовый русскоязычный набор не включена."
 
   - id: ntv
