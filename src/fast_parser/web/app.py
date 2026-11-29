@@ -446,6 +446,32 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         body = _csv(rows)
         return Response(body, media_type="text/csv", headers={"Content-Disposition": "attachment; filename=articles.csv"})
 
+    @app.get("/export.xlsx")
+    def export_xlsx_route(filters: ArticleFilters = Depends(_filters), session: Session = Depends(db_session)):
+        import tempfile
+        from pathlib import Path
+
+        from fastapi.responses import FileResponse
+
+        from fast_parser.export_xlsx import export_xlsx
+
+        filters.limit = 10**9
+        filters.offset = 0
+        tmp = tempfile.NamedTemporaryFile(prefix="fast-parser-", suffix=".xlsx", delete=False)
+        tmp.close()
+        path = Path(tmp.name)
+        try:
+            export_xlsx(session, out=path, filters=filters)
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+        return FileResponse(
+            path,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            filename="articles.xlsx",
+            background=_unlink_later(path),
+        )
+
     @app.get("/export.parquet")
     def export_parquet(filters: ArticleFilters = Depends(_filters), session: Session = Depends(db_session)):
         from fastapi.responses import Response
@@ -724,6 +750,18 @@ def _saved(session: Session) -> list:
     from fast_parser.models import SavedSearch
 
     return list(session.scalars(select(SavedSearch).order_by(SavedSearch.name)))
+
+
+def _unlink_later(path: Path):
+    from starlette.background import BackgroundTask
+
+    def _remove() -> None:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    return BackgroundTask(_remove)
 
 
 def _csv(rows) -> str:

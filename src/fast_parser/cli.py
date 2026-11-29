@@ -83,6 +83,26 @@ def main(argv: list[str] | None = None) -> int:
             count = export_jsonl(settings, args.out)
             print(f"Записано статей: {count} → {args.out}")
             return 0
+        if args.command == "export-xlsx":
+            from fast_parser.export_xlsx import export_xlsx
+            from fast_parser.search_filters import parse_filters
+
+            session = open_session(settings)
+            try:
+                filters = parse_filters(_search_raw(args), limit=10**9)
+                if getattr(args, "fake_view", None):
+                    filters.fake_view = args.fake_view
+                report = export_xlsx(
+                    session,
+                    out=args.out,
+                    filters=filters,
+                    also_csv=bool(args.also_csv),
+                    measure_memory=bool(getattr(args, "bench", False)),
+                )
+            finally:
+                session.close()
+            print(report.summary())
+            return 0
         if args.command == "export-rag":
             from fast_parser.rag import export_rag
             from fast_parser.search_filters import parse_filters
@@ -610,6 +630,27 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("stats", help="Сводка по локальной базе")
     export = sub.add_parser("export", help="Выгрузить статьи в JSONL (текст и метаданные для будущего RAG)")
     export.add_argument("--out", type=Path, required=True, help="Файл .jsonl")
+    export_xlsx = sub.add_parser(
+        "export-xlsx",
+        help="Выгрузить новости в Excel (понятная форма + удобно для обработки)",
+    )
+    export_xlsx.add_argument("--out", type=Path, required=True, help="Файл .xlsx")
+    export_xlsx.add_argument(
+        "--also-csv",
+        action="store_true",
+        help="Дополнительно UTF-8 BOM CSV рядом с xlsx (для очень больших выгрузок)",
+    )
+    export_xlsx.add_argument(
+        "--bench",
+        action="store_true",
+        help="Замерить время и пик RSS во время выгрузки",
+    )
+    _add_search_filters(export_xlsx, limit_default=10**9)
+    export_xlsx.add_argument(
+        "--fake-view",
+        choices=["hide", "only", "review", "suspicious"],
+        help="Как в ленте: скрыть / только possible / review / оба уровня",
+    )
     export_rag = sub.add_parser(
         "export-rag",
         help="Нарезать полные тексты на чанки для локального RAG (JSONL или Parquet)",
