@@ -33,6 +33,19 @@
     {% endif %}
   </section>
   {% endif %}
+  {% if article.event_id and event_sources and event_sources > 1 %}
+  <section class="panel">
+    <h2>То же событие · {{ event_sources }} источников</h2>
+    <p class="meta"><a href="/events/{{ article.event_id }}">Страница события</a></p>
+    {% if event_peers %}
+    <ul>
+      {% for peer, peer_source in event_peers %}
+      <li><a href="/articles/{{ peer.id }}">{{ peer.title }}</a> — {{ peer_source.name }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
   {% if article.authors %}<p class="meta">Авторы: {{ article.authors | join(", ") }}</p>{% endif %}
   <p><a href="{{ article.canonical_url }}">Оригинал</a> · текст: {{ article.content_origin }}
     {% if article.extra and article.extra.views is not none %} · просмотры {{ article.extra.views }}{% endif %}

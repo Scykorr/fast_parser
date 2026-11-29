@@ -160,20 +160,36 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     @app.get("/api/articles", response_model=ArticlePage)
     def api_articles(filters: ArticleFilters = Depends(_filters), session: Session = Depends(db_session)):
         """Та же модель фильтра, что у страницы и у команды search. Параметр можно повторить, *_not исключает значение."""
+        from fast_parser.cluster import event_source_counts
+
         rows, total = search_articles(session, filters)
+        counts = event_source_counts(session, [a.event_id for a, _ in rows if a.event_id])
         return ArticlePage(
             total=total,
             limit=filters.limit,
             offset=filters.offset,
-            items=[_list_item(article, source) for article, source in rows],
+            items=[
+                _list_item(
+                    article,
+                    source,
+                    event_sources=counts.get(article.event_id or "", 0),
+                )
+                for article, source in rows
+            ],
         )
 
     @app.get("/api/articles/{article_id}", response_model=ArticleDetail)
     def api_article(article_id: int, session: Session = Depends(db_session)):
+        from fast_parser.cluster import event_source_counts
+
         found = article_with_source(session, article_id)
         if found is None:
             raise HTTPException(status_code=404, detail="Статья не найдена")
-        return _detail(*found)
+        article, source = found
+        sources_n = 0
+        if article.event_id:
+            sources_n = event_source_counts(session, [article.event_id]).get(article.event_id, 0)
+        return _detail(article, source, event_sources=sources_n)
 
     @app.get("/api/sources", response_model=list[SourceStatus])
     def api_sources(session: Session = Depends(db_session)):
@@ -208,11 +224,15 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         if page:
             filters.offset = (page - 1) * filters.limit
         rows, total = search_articles(session, filters)
+        from fast_parser.cluster import event_source_counts
+
+        event_ids = [a.event_id for a, _ in rows if a.event_id]
         context = {
             "request": request,
             "filters": filters,
             "facets": facet_counts(session, filters),
             "articles": rows,
+            "event_sources": event_source_counts(session, event_ids),
             "snippets": snippets(session, rows, filters.text or filters.title_text or filters.body_text),
             "saved": _saved(session),
             "total": total,
@@ -286,6 +306,14 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             from fast_parser.models import Article
 
             related = list(session.scalars(select(Article).where(Article.id.in_(related_ids))))
+        event_peers = []
+        event_source_n = 0
+        if article.event_id:
+            from fast_parser.cluster import articles_for_event, event_source_counts
+
+            peers = articles_for_event(session, article.event_id)
+            event_peers = [(a, s) for a, s in peers if a.id != article.id][:12]
+            event_source_n = event_source_counts(session, [article.event_id]).get(article.event_id, 0)
         return _page(
             request,
             "article.html",
@@ -294,6 +322,31 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 "article": article,
                 "source": found[1],
                 "related": related,
+                "event_peers": event_peers,
+                "event_sources": event_source_n,
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.get("/events/{event_id}", response_class=HTMLResponse)
+    def event_page(event_id: str, request: Request, session: Session = Depends(db_session)):
+        from fast_parser.cluster import articles_for_event, event_source_counts
+
+        rows = articles_for_event(session, event_id)
+        if not rows:
+            raise HTTPException(status_code=404, detail="Событие не найдено")
+        sources_n = event_source_counts(session, [event_id]).get(event_id, 0)
+        lead = rows[0][0]
+        return _page(
+            request,
+            "event.html",
+            {
+                "request": request,
+                "event_id": event_id,
+                "title": lead.title or "Событие",
+                "articles": rows,
+                "source_count": sources_n,
                 "version": __version__,
             },
             session,
@@ -948,7 +1001,7 @@ def _parquet(rows) -> bytes:
     return Path(path).read_bytes()
 
 
-def _list_item(article, source) -> ArticleListItem:
+def _list_item(article, source, *, event_sources: int = 0) -> ArticleListItem:
     return ArticleListItem(
         id=article.id,
         source_id=source.id,
@@ -964,17 +1017,20 @@ def _list_item(article, source) -> ArticleListItem:
         category=article.category,
         sentiment=article.sentiment,
         fake_score=article.fake_score,
+        event_id=article.event_id,
+        event_sources=event_sources,
     )
 
 
-def _detail(article, source) -> ArticleDetail:
-    base = _list_item(article, source)
+def _detail(article, source, *, event_sources: int = 0) -> ArticleDetail:
+    base = _list_item(article, source, event_sources=event_sources)
     return ArticleDetail(
         **base.model_dump(),
         text=article.text or "",
         authors=list(article.authors or []),
         sentiment_score=article.sentiment_score,
         content_origin=article.content_origin,
+        fake_label=article.fake_label,
     )
 
 

@@ -36,6 +36,7 @@ class DigestCluster:
     category: str | None = None
     sentiment: str | None = None
     article_ids: list[int] = field(default_factory=list)
+    event_id: str | None = None
 
 
 @dataclass
@@ -107,9 +108,12 @@ def build_digest(
     stmt = apply_article_filters(session, stmt, filters)
     rows = list(session.execute(stmt).all())
 
+    by_event: dict[str, list[tuple[Article, Source]]] = defaultdict(list)
     by_hash: dict[str, list[tuple[Article, Source]]] = defaultdict(list)
     by_title: dict[str, list[tuple[Article, Source]]] = defaultdict(list)
     for article, source in rows:
+        if article.event_id:
+            by_event[article.event_id].append((article, source))
         if article.content_hash:
             by_hash[article.content_hash].append((article, source))
         key = normalize_ws(article.title or "").casefold()
@@ -119,6 +123,9 @@ def build_digest(
     used: set[int] = set()
     clusters: list[DigestCluster] = []
     candidates: list[list[tuple[Article, Source]]] = []
+    # Prefer vector/event clusters when present; fall back to hash/title.
+    for group in by_event.values():
+        candidates.append(group)
     for group in by_hash.values():
         candidates.append(group)
     for group in by_title.values():
@@ -423,6 +430,7 @@ def _cluster_from_group(group: list[tuple[Article, Source]]) -> DigestCluster:
             sources.append(source.name)
         if article.url and article.url not in urls:
             urls.append(article.url)
+    event_ids = {article.event_id for article, _ in group if article.event_id}
     return DigestCluster(
         title=lead_article.title or "Без заголовка",
         summary=_extract_summary(lead_article.text or lead_article.summary or lead_article.title or ""),
@@ -432,6 +440,7 @@ def _cluster_from_group(group: list[tuple[Article, Source]]) -> DigestCluster:
         category=lead_article.category,
         sentiment=lead_article.sentiment,
         article_ids=[article.id for article, _ in group if article.id is not None],
+        event_id=next(iter(event_ids)) if len(event_ids) == 1 else None,
     )
 
 

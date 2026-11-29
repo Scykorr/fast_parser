@@ -20,6 +20,8 @@ class ArticleListItem(BaseModel):
     category: str | None
     sentiment: str | None
     fake_score: float | None
+    event_id: str | None = None
+    event_sources: int = 0
 
 
 class ArticleDetail(ArticleListItem):
@@ -27,6 +29,7 @@ class ArticleDetail(ArticleListItem):
     authors: list[str]
     sentiment_score: float | None
     content_origin: str
+    fake_label: str | None = None
 
 
 class ArticlePage(BaseModel):

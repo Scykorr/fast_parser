@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — событие — fast_parser{% endblock %}
+{% block body %}
+<article class="panel story">
+  <p class="meta"><a href="/">← Лента</a></p>
+  <h1>{{ title }}</h1>
+  <p class="meta">Событие <code>{{ event_id }}</code> · источников: <strong>{{ source_count }}</strong></p>
+  <ul class="feed">
+    {% for article, source in articles %}
+    <li>
+      <a href="/articles/{{ article.id }}">{{ article.title or "Без заголовка" }}</a>
+      <p class="meta">
+        {{ source.name }}
+        {% if source.region %} · {{ source.region }}{% endif %}
+        {% if article.published_at %} · {{ article.published_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+</article>
+{% endblock %}

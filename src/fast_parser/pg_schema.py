@@ -37,6 +37,7 @@ _ARTICLE_COLUMNS = """
     sentiment_score DOUBLE PRECISION,
     fake_score DOUBLE PRECISION,
     fake_label VARCHAR(64),
+    event_id VARCHAR(32),
     content_origin VARCHAR(32) NOT NULL DEFAULT 'rss',
     fulltext_status VARCHAR(16) NOT NULL DEFAULT 'pending',
     fulltext_attempts INTEGER NOT NULL DEFAULT 0,
@@ -216,10 +217,12 @@ def _ensure_article_columns(conn) -> None:
         "fulltext_attempts": "INTEGER NOT NULL DEFAULT 0",
         "fulltext_error": "TEXT",
         "fulltext_next_at": "TIMESTAMP",
+        "event_id": "VARCHAR(32)",
     }
     for name, ddl in wanted.items():
         if name not in present:
             conn.execute(text(f"ALTER TABLE articles ADD COLUMN {name} {ddl}"))
+    conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_event_id ON articles (event_id)"))
     schedule_present = {
         row[0]
         for row in conn.execute(

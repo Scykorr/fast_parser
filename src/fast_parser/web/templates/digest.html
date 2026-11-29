@@ -43,7 +43,7 @@
     {% endif %}
     {% for cluster in report.clusters %}
     <section class="digest-cluster">
-      <h3>{{ loop.index }}. {{ cluster.title }}</h3>
+      <h3>{{ loop.index }}. {% if cluster.event_id %}<a href="/events/{{ cluster.event_id }}">{{ cluster.title }}</a>{% else %}{{ cluster.title }}{% endif %}</h3>
       <p>{{ cluster.summary }}</p>
       <p class="hint">Источников: {{ cluster.source_count }} ({{ cluster.sources[:8]|join(', ') }}{% if cluster.sources|length > 8 %}…{% endif %}).</p>
       <ul>

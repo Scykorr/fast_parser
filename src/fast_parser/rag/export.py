@@ -155,6 +155,7 @@ def _chunk_row(article: Article, source: Source, *, index: int, text: str) -> di
         "fake_score": article.fake_score,
         "fake_label": article.fake_label,
         "url": article.canonical_url,
+        "event_id": article.event_id,
     }
 
 
@@ -186,21 +187,25 @@ def _write_parquet(path: Path, rows: list[dict], *, merge_existing: bool) -> Non
                 text VARCHAR, title VARCHAR, source VARCHAR, source_name VARCHAR,
                 region VARCHAR, region_code VARCHAR, published_at VARCHAR,
                 category VARCHAR, sentiment VARCHAR, fake_score DOUBLE,
-                fake_label VARCHAR, url VARCHAR, embedding DOUBLE[]
+                fake_label VARCHAR, url VARCHAR, event_id VARCHAR, embedding DOUBLE[]
             )
             """
         )
         if merge_existing and path.exists():
+            # Older parquet files may lack event_id — fill NULL.
+            cols = connection.execute(f"DESCRIBE SELECT * FROM read_parquet('{path.as_posix()}')").fetchall()
+            names = {row[0] for row in cols}
+            event_expr = "event_id" if "event_id" in names else "NULL"
             connection.execute(
                 "INSERT INTO chunks SELECT chunk_id, article_id, chunk_index, text, title, "
                 "source, source_name, region, region_code, published_at, category, sentiment, "
-                "fake_score, fake_label, url, "
+                f"fake_score, fake_label, url, {event_expr}, "
                 "CASE WHEN typeof(embedding)='DOUBLE[]' THEN embedding ELSE NULL END "
                 f"FROM read_parquet('{path.as_posix()}')"
             )
         if rows:
             connection.executemany(
-                "INSERT INTO chunks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO chunks VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 [
                     (
                         row["chunk_id"],
@@ -218,6 +223,7 @@ def _write_parquet(path: Path, rows: list[dict], *, merge_existing: bool) -> Non
                         row["fake_score"],
                         row["fake_label"],
                         row["url"],
+                        row.get("event_id"),
                         row.get("embedding"),
                     )
                     for row in rows

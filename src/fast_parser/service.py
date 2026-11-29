@@ -158,6 +158,15 @@ def run_once(
 
         process_pending(settings)
     if process:
+        from fast_parser.cluster import run_clustering, settings_from_app
+
+        cluster_cfg = settings_from_app(settings)
+        if cluster_cfg.enabled:
+            session = open_session(settings)
+            try:
+                run_clustering(session, cfg=cluster_cfg, only_missing=True)
+            finally:
+                session.close()
         from fast_parser.credibility import refresh_risk, weights_from_settings
 
         session = open_session(settings)

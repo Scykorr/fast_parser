@@ -82,6 +82,8 @@ COLUMNS: list[tuple[str, str, str, str, str]] = [
     ("Авторы", "authors", "текст", "Авторы через «; »", "Редакция"),
     ("Домен", "domain", "текст", "Домен страницы", "example.ru"),
     ("Полный текст", "fulltext_status", "текст", "Статус догрузки полного текста", "ok"),
+    ("ID события", "event_id", "текст", "Идентификатор кластера похожих новостей", "a1b2c3d4e5f60718"),
+    ("Источников в событии", "event_sources", "целое", "Сколько разных источников в том же событии", "3"),
 ]
 
 HEADERS = [col[0] for col in COLUMNS]
@@ -115,6 +117,8 @@ COLUMN_WIDTHS = {
     "Y": 18,
     "Z": 16,
     "AA": 12,
+    "AB": 18,
+    "AC": 14,
 }
 
 
@@ -290,6 +294,7 @@ def export_xlsx(
 
     use_table = len(preview) <= table_row_limit
     constant_memory = not use_table
+    event_sources = _event_source_map(session)
 
     def remaining() -> Iterator[tuple[Article, Source]]:
         yield from preview
@@ -375,7 +380,9 @@ def export_xlsx(
                     if use_table and sheet_rows_for_filter > 0:
                         _add_table(workbook, ws, sheet_rows_for_filter)
                 start_sheet()
-            values, meta = _row_values(article, source, include_text=include_text)
+            values, meta = _row_values(
+                article, source, include_text=include_text, event_sources=event_sources
+            )
             if meta["truncated"]:
                 stats.truncated += 1
             _accumulate(stats, meta)
@@ -676,12 +683,15 @@ def _export_csv_only(
     peak = rss0
     total_rows = 0
     truncated = 0
+    event_sources = _event_source_map(session)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(HEADERS)
         for article, source in iter_filtered_articles(session, filters):
-            values, meta = _row_values(article, source, include_text=include_text)
+            values, meta = _row_values(
+                article, source, include_text=include_text, event_sources=event_sources
+            )
             if meta["truncated"]:
                 truncated += 1
             writer.writerow(_csv_row(values))
@@ -711,7 +721,24 @@ def _export_csv_only(
     )
 
 
-def _row_values(article: Article, source: Source, *, include_text: bool = True) -> tuple[list, dict]:
+def _event_source_map(session: Session) -> dict[str, int]:
+    from sqlalchemy import func
+
+    rows = session.execute(
+        select(Article.event_id, func.count(func.distinct(Article.source_id)))
+        .where(Article.event_id.is_not(None))
+        .group_by(Article.event_id)
+    ).all()
+    return {str(eid): int(count) for eid, count in rows}
+
+
+def _row_values(
+    article: Article,
+    source: Source,
+    *,
+    include_text: bool = True,
+    event_sources: dict[str, int] | None = None,
+) -> tuple[list, dict]:
     raw_text = (article.text or "") if include_text else (article.summary or "")
     text, truncated = _clip_text(raw_text)
     if not include_text:
@@ -724,6 +751,8 @@ def _row_values(article: Article, source: Source, *, include_text: bool = True) 
     authors = "; ".join(str(item) for item in (article.authors or []) if item)
     published = article.published_at
     fetched = article.fetched_at
+    eid = article.event_id or ""
+    sources_in_event = int((event_sources or {}).get(eid, 1 if eid else 0)) if eid else 0
     values = [
         article.id,
         source.id,
@@ -752,6 +781,8 @@ def _row_values(article: Article, source: Source, *, include_text: bool = True) 
         authors,
         article.domain or "",
         article.fulltext_status or "",
+        eid,
+        sources_in_event or "",
     ]
     meta = {
         "truncated": truncated,
