@@ -108,6 +108,13 @@ class ScheduleState(Base):
     export_rag: Mapped[bool] = mapped_column(Boolean, default=False)
     export_rag_path: Mapped[str] = mapped_column(String(512), default="data/rag/chunks.jsonl")
     running: Mapped[bool] = mapped_column(Boolean, default=False)
+    digest_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    digest_at: Mapped[str] = mapped_column(String(8), default="07:00")
+    digest_regions: Mapped[str | None] = mapped_column(Text)
+    digest_categories: Mapped[str | None] = mapped_column(Text)
+    digest_format: Mapped[str] = mapped_column(String(8), default="md")
+    digest_dir: Mapped[str] = mapped_column(String(512), default="data/digests")
+    digest_last_day: Mapped[str | None] = mapped_column(String(10))
 
 
 class SavedSearch(Base):

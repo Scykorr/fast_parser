@@ -108,6 +108,21 @@ def apply_schedule_defaults(session: Session, settings) -> ScheduleState:
         if getattr(schedule, "enabled", False) and not state.enabled:
             state.enabled = True
             changed = True
+        if getattr(schedule, "digest_enabled", False) and not state.digest_enabled:
+            state.digest_enabled = True
+            changed = True
+        digest_at = getattr(schedule, "digest_at", None)
+        if digest_at and not state.digest_at:
+            state.digest_at = str(digest_at)
+            changed = True
+        digest_format = getattr(schedule, "digest_format", None)
+        if digest_format and state.digest_format in (None, "", "md"):
+            state.digest_format = str(digest_format)
+            changed = True
+        digest_dir = getattr(schedule, "digest_dir", None)
+        if digest_dir and state.digest_dir in (None, "", "data/digests"):
+            state.digest_dir = str(digest_dir)
+            changed = True
     if collector is not None and state.since_date is None:
         since = getattr(collector, "since", None)
         if since:

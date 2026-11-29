@@ -68,7 +68,7 @@ nav { display: flex; gap: 0.9rem; }
 
 .collect { margin-left: auto; }
 
-button, .filters button {
+button, .filters button, a.button {
   background: #7a2424;
   color: #ffffff;
   border: 0;
@@ -76,6 +76,29 @@ button, .filters button {
   padding: 0.4rem 0.8rem;
   font: inherit;
   cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+a.button:link,
+a.button:visited {
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.digest-cluster {
+  margin: 0.8rem 0 1.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.digest-cluster:last-of-type {
+  border-bottom: 0;
+}
+
+.filters textarea {
+  width: 100%;
+  font: inherit;
 }
 
 .collect-status {

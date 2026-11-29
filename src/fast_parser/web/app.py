@@ -331,6 +331,92 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             session,
         )
 
+    @app.get("/digest", response_class=HTMLResponse)
+    def digest_page(
+        request: Request,
+        session: Session = Depends(db_session),
+        date: str | None = None,
+        region: str | None = None,
+        category: str | None = None,
+        query: str | None = None,
+    ):
+        from datetime import date as date_type
+
+        from fast_parser.digest import build_digest, default_digest_day
+        from fast_parser.models import Article, Source
+
+        day = date_type.fromisoformat(date) if date else default_digest_day()
+        report = build_digest(
+            session,
+            day=day,
+            region=region or None,
+            category=category or None,
+            query=query or None,
+        )
+        region_names = sorted(
+            {
+                name
+                for name in session.scalars(select(Source.region).where(Source.region.is_not(None))).all()
+                if name
+            }
+        )
+        category_names = sorted(
+            {
+                name
+                for name in session.scalars(select(Article.category).where(Article.category.is_not(None))).all()
+                if name
+            }
+        )
+        return _page(
+            request,
+            "digest.html",
+            {
+                "request": request,
+                "report": report,
+                "day": day.isoformat(),
+                "region": region or "",
+                "category": category or "",
+                "query": query or "",
+                "region_names": region_names,
+                "category_names": category_names,
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.get("/digest/download")
+    def digest_download(
+        session: Session = Depends(db_session),
+        date: str | None = None,
+        region: str | None = None,
+        category: str | None = None,
+        query: str | None = None,
+        format: str = "md",
+    ):
+        from datetime import date as date_type
+
+        from fastapi.responses import Response
+
+        from fast_parser.digest import build_digest, default_digest_day, digest_filename, render_html, render_markdown
+
+        day = date_type.fromisoformat(date) if date else default_digest_day()
+        report = build_digest(
+            session,
+            day=day,
+            region=region or None,
+            category=category or None,
+            query=query or None,
+        )
+        fmt = format if format in {"md", "html"} else "md"
+        body = render_html(report) if fmt == "html" else render_markdown(report)
+        media = "text/html; charset=utf-8" if fmt == "html" else "text/markdown; charset=utf-8"
+        filename = digest_filename(report, fmt=fmt)
+        return Response(
+            body,
+            media_type=media,
+            headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        )
+
     @app.post("/searches")
     async def save_search(request: Request, session: Session = Depends(db_session)):
         from fast_parser.models import SavedSearch
@@ -410,6 +496,16 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             path = str(form.get("export_rag_path") or "").strip()
             if path:
                 state.export_rag_path = path
+            state.digest_enabled = str(form.get("digest_enabled") or "") in {"1", "true", "on", "yes"}
+            digest_at = str(form.get("digest_at") or "").strip() or "07:00"
+            state.digest_at = digest_at
+            digest_format = str(form.get("digest_format") or "md").strip().lower()
+            state.digest_format = digest_format if digest_format in {"md", "html"} else "md"
+            digest_dir = str(form.get("digest_dir") or "").strip()
+            if digest_dir:
+                state.digest_dir = digest_dir
+            state.digest_regions = str(form.get("digest_regions") or "").strip() or None
+            state.digest_categories = str(form.get("digest_categories") or "").strip() or None
             session.commit()
             return RedirectResponse("/settings?saved=Сохранено", status_code=303)
         except ValueError as exc:
@@ -500,9 +596,13 @@ def _start_web_scheduler(settings: AppSettings) -> None:
                         collect(settings, since=since, interactive=False, use_lock=True)
                     except Exception:
                         pass
-                    time.sleep(seconds)
-                else:
-                    time.sleep(15)
+                try:
+                    from fast_parser.digest import maybe_run_scheduled_digests
+
+                    maybe_run_scheduled_digests(settings)
+                except Exception:
+                    pass
+                time.sleep(seconds if enabled else 15)
             except Exception:
                 time.sleep(30)
 

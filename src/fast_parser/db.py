@@ -65,6 +65,15 @@ _ARTICLE_COLUMN_UPGRADES = (
     ("fulltext_error", "TEXT"),
     ("fulltext_next_at", "TIMESTAMP"),
 )
+_SCHEDULE_COLUMN_UPGRADES = (
+    ("digest_enabled", "BOOLEAN DEFAULT 0"),
+    ("digest_at", "VARCHAR(8) DEFAULT '07:00'"),
+    ("digest_regions", "TEXT"),
+    ("digest_categories", "TEXT"),
+    ("digest_format", "VARCHAR(8) DEFAULT 'md'"),
+    ("digest_dir", "VARCHAR(512) DEFAULT 'data/digests'"),
+    ("digest_last_day", "VARCHAR(10)"),
+)
 
 
 def init_db(url: str) -> sessionmaker[Session]:
@@ -139,6 +148,11 @@ def _upgrade_schema(engine: Engine) -> None:
                         """
                     )
                 )
+        if "schedule_state" in inspector.get_table_names():
+            schedule_cols = {column["name"] for column in inspector.get_columns("schedule_state")}
+            for name, ddl in _SCHEDULE_COLUMN_UPGRADES:
+                if name not in schedule_cols:
+                    conn.execute(text(f"ALTER TABLE schedule_state ADD COLUMN {name} {ddl}"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sources_region_code ON sources (region_code)"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_fulltext_status ON articles (fulltext_status)"))
         conn.execute(

@@ -29,6 +29,35 @@
     <label>Путь export-rag
       <input name="export_rag_path" value="{{ state.export_rag_path }}" style="min-width:16rem">
     </label>
+
+    <h2>Автосводка</h2>
+    <p class="hint">Раз в сутки по московскому времени пишутся файлы в каталог digests (за вчерашний день).</p>
+    <label>
+      <input type="checkbox" name="digest_enabled" value="1" {% if state.digest_enabled %}checked{% endif %}>
+      Автосводка включена
+    </label>
+    <label>Время (МСК, HH:MM)
+      <input name="digest_at" value="{{ state.digest_at or '07:00' }}" placeholder="07:00">
+    </label>
+    <label>Формат
+      <select name="digest_format">
+        <option value="md" {% if (state.digest_format or 'md') == 'md' %}selected{% endif %}>Markdown</option>
+        <option value="html" {% if state.digest_format == 'html' %}selected{% endif %}>HTML</option>
+      </select>
+    </label>
+    <label>Каталог файлов
+      <input name="digest_dir" value="{{ state.digest_dir or 'data/digests' }}" style="min-width:16rem">
+    </label>
+    <label>Регионы (по одному на строку)
+      <textarea name="digest_regions" rows="4" style="min-width:16rem">{{ state.digest_regions or '' }}</textarea>
+    </label>
+    <label>Рубрики / темы (по одной на строку)
+      <textarea name="digest_categories" rows="4" style="min-width:16rem">{{ state.digest_categories or '' }}</textarea>
+    </label>
+    {% if state.digest_last_day %}
+    <p class="hint">Последняя автосводка за: {{ state.digest_last_day }}</p>
+    {% endif %}
+
     <button type="submit">Сохранить</button>
   </form>
 

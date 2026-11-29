@@ -174,6 +174,10 @@ class ScheduleSettings(BaseModel):
     export_rag: bool = False
     export_rag_path: str = "data/rag/chunks.jsonl"
     lock_file: str = "data/collect.lock"
+    digest_enabled: bool = False
+    digest_at: str = "07:00"
+    digest_format: str = "md"
+    digest_dir: str = "data/digests"
 
 
 class WebSettings(BaseModel):
