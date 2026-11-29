@@ -194,11 +194,11 @@ def assess(
         score += cfg.exclaims
         reasons.append("много восклицательных знаков")
 
-    # Anonymous Telegram / VK-public cluster without an official confirmation.
+    # Cluster of anonymous/public Telegram or VK channels without official confirmation.
     if telegram_untrusted_count >= 2 and not official:
         score += cfg.anonymous_cluster
         reasons.append(
-            f"та же новость в {telegram_untrusted_count} Telegram/VK без роли СМИ, без официального подтверждения"
+            f"та же новость в {telegram_untrusted_count} анонимных/public Telegram/VK, без официального подтверждения"
         )
 
     trusted = role in {"media", "authority"}
@@ -276,7 +276,7 @@ def refresh_risk(
             item.source_id
             for item in cluster
             if (item.content_origin in {"telegram", "vk"})
-            and ((sources.get(item.source_id).role if sources.get(item.source_id) else None) != "media")
+            and ((sources.get(item.source_id).role if sources.get(item.source_id) else None) == "public")
         }
         own = sources.get(article.source_id)
         risk = assess(

@@ -3,16 +3,20 @@
 {% block body %}
 <section class="panel">
   <h1>Покрытие субъектов</h1>
-  <p>Закрыто {{ covered }} из {{ total }}. В перечне все 89 кодов ФНС, даже если источника ещё нет.</p>
+  <p>Закрыто {{ covered }} из {{ total }}. В перечне все 89 кодов ФНС, даже если источника ещё нет. Счётчики: каналы RSS / Telegram / VK и роли СМИ / власть / public.</p>
   <table>
     <thead>
       <tr>
         <th>Код</th>
         <th>Субъект</th>
         <th>Округ</th>
-        <th>Источники</th>
+        <th>Всего</th>
         <th>RSS</th>
-        <th>Telegram</th>
+        <th>TG</th>
+        <th>VK</th>
+        <th>СМИ</th>
+        <th>Власть</th>
+        <th>Public</th>
         <th>Статьи</th>
       </tr>
     </thead>
@@ -25,6 +29,10 @@
         <td>{{ item.sources }}</td>
         <td>{{ item.rss_enabled }}</td>
         <td>{{ item.telegram }}</td>
+        <td>{{ item.vk }}</td>
+        <td>{{ item.role_media }}</td>
+        <td>{{ item.role_authority }}</td>
+        <td>{{ item.role_public }}</td>
         <td>{{ item.articles }}</td>
       </tr>
       {% endfor %}

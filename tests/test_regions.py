@@ -57,12 +57,19 @@ def test_merged_catalog_keeps_federal_sources_without_a_region(tmp_path, monkeyp
     paths = [settings.sources_path, settings.regional_sources_path]
     if settings.vk_sources_path is not None:
         paths.append(settings.vk_sources_path)
+    if settings.tg_public_sources_path is not None:
+        paths.append(settings.tg_public_sources_path)
     merged = load_merged_catalog(paths)
-    assert len(merged.sources) == 209 + len(load_catalog(ROOT / "config" / "sources_vk.yaml").sources)
+    extra = len(load_catalog(ROOT / "config" / "sources_vk.yaml").sources) + len(
+        load_catalog(ROOT / "config" / "sources_tg_public.yaml").sources
+    )
+    assert len(merged.sources) == 209 + extra
     by_id = {source.id: source for source in merged.sources}
     assert by_id["tass"].region_code is None
     assert by_id["tass"].vk is not None and by_id["tass"].vk.group_id == 26284064
     assert by_id["gov_adygea"].region_code == "01"
+    assert by_id["tg_mash"].resolved_role() == "public"
+
     assert by_id["gov_adygea"].region == "Республика Адыгея"
     assert by_id["gov_adygea"].federal_district == "Южный"
     assert by_id["gtrk_karelia"].rss[0].url == "https://tv-karelia.ru/feed/"

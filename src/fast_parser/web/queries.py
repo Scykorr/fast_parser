@@ -173,6 +173,16 @@ def region_coverage(session: Session) -> list[dict]:
             .group_by(Source.region_code)
         ).all()
     )
+    vk_counts = dict(
+        session.execute(
+            select(Source.region_code, func.count())
+            .where(
+                Source.region_code.is_not(None),
+                (Source.vk_screen_name.is_not(None)) | (Source.vk_group_id.is_not(None)),
+            )
+            .group_by(Source.region_code)
+        ).all()
+    )
     rss_counts = dict(
         session.execute(
             select(Source.region_code, func.count(Feed.id))
@@ -181,6 +191,19 @@ def region_coverage(session: Session) -> list[dict]:
             .group_by(Source.region_code)
         ).all()
     )
+    role_rows = session.execute(
+        select(Source.region_code, Source.role, func.count())
+        .where(Source.region_code.is_not(None))
+        .group_by(Source.region_code, Source.role)
+    ).all()
+    roles_by_code: dict[str, dict[str, int]] = {}
+    for code, role, count in role_rows:
+        bucket = roles_by_code.setdefault(str(code), {"media": 0, "authority": 0, "public": 0})
+        key = role if role in bucket else "public"
+        if role in bucket:
+            bucket[role] = int(count)
+        else:
+            bucket["public"] = bucket.get("public", 0) + int(count)
     article_counts = dict(
         session.execute(
             select(Source.region_code, func.count(Article.id))
@@ -193,6 +216,7 @@ def region_coverage(session: Session) -> list[dict]:
     for code in sorted(FEDERAL_SUBJECT_CODES):
         name, district = names.get(code, (None, None))
         sources = int(source_counts.get(code, 0))
+        roles = roles_by_code.get(code, {"media": 0, "authority": 0, "public": 0})
         items.append(
             {
                 "region_code": code,
@@ -201,6 +225,10 @@ def region_coverage(session: Session) -> list[dict]:
                 "sources": sources,
                 "rss_enabled": int(rss_counts.get(code, 0)),
                 "telegram": int(telegram_counts.get(code, 0)),
+                "vk": int(vk_counts.get(code, 0)),
+                "role_media": int(roles.get("media", 0)),
+                "role_authority": int(roles.get("authority", 0)),
+                "role_public": int(roles.get("public", 0)),
                 "articles": int(article_counts.get(code, 0)),
                 "covered": sources > 0,
             }

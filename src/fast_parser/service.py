@@ -67,6 +67,8 @@ def open_session(settings: AppSettings) -> Session:
         paths.append(settings.regional_sources_path)
     if getattr(settings, "vk_sources_path", None) is not None:
         paths.append(settings.vk_sources_path)
+    if getattr(settings, "tg_public_sources_path", None) is not None:
+        paths.append(settings.tg_public_sources_path)
     catalog = load_merged_catalog(paths)
     factory = init_db(settings.database.url)
     session = factory()
