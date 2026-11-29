@@ -144,6 +144,11 @@ schedule:
   export_rag: false
   export_rag_path: data/rag/chunks.jsonl
   lock_file: data/collect.lock
+  # Автосводка раз в сутки (МСК). Список регионов/рубрик и вкл — в веб-настройках.
+  digest_enabled: false
+  digest_at: "07:00"
+  digest_format: md
+  digest_dir: data/digests
 
 web:
   host: 127.0.0.1

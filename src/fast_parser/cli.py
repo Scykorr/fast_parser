@@ -233,6 +233,46 @@ def main(argv: list[str] | None = None) -> int:
                     weights.threshold_review = float(args.risk_threshold_review)
                 print(evaluate_risk_file(args.risk, weights=weights))
             return 0
+        if args.command == "digest":
+            from datetime import date as date_cls
+
+            from fast_parser.digest import (
+                build_digest,
+                digest_filename,
+                render_html,
+                render_markdown,
+                write_digest,
+            )
+
+            day = date_cls.fromisoformat(args.date) if args.date else None
+            session = open_session(settings)
+            try:
+                report = build_digest(
+                    session,
+                    day=day,
+                    region=args.region,
+                    category=args.category,
+                    query=args.query,
+                    ollama=bool(args.ollama),
+                    ollama_url=args.ollama_url,
+                    ollama_model=args.ollama_model,
+                )
+            finally:
+                session.close()
+            fmt = args.format
+            text = render_html(report) if fmt == "html" else render_markdown(report)
+            if args.out:
+                path = write_digest(report, Path(args.out), fmt=fmt)
+                print(f"Сводка → {path}")
+            else:
+                print(text, end="" if text.endswith("\n") else "\n")
+            if args.save:
+                out_dir = Path(args.save)
+                if not out_dir.is_absolute():
+                    out_dir = Path(settings.config_path).resolve().parent.parent / out_dir
+                path = write_digest(report, out_dir / digest_filename(report, fmt=fmt), fmt=fmt)
+                print(f"Сохранено: {path}", file=sys.stderr if not args.out else sys.stdout)
+            return 0
     except FileNotFoundError as exc:
         print(str(exc), file=sys.stderr)
         return 2
@@ -528,6 +568,26 @@ def _parser() -> argparse.ArgumentParser:
     )
     schedule.add_argument("--every", help="Интервал: 30m, 2h, 1d или секунды")
     schedule.add_argument("--once", action="store_true", help="Один прогон по расписанию и выход")
+    digest = sub.add_parser(
+        "digest",
+        help="Ежедневная сводка: кластеры, тональность, рубрики, подозрительные (без LLM)",
+    )
+    digest.add_argument("--date", help="YYYY-MM-DD (по умолчанию вчера до полудня МСК / сегодня после)")
+    digest.add_argument("--region", help="Название региона")
+    digest.add_argument("--category", help="Рубрика")
+    digest.add_argument("--query", help="Текстовый фильтр (как q в ленте)")
+    digest.add_argument("--format", choices=["md", "html"], default="md")
+    digest.add_argument("--out", type=Path, help="Записать файл md/html")
+    digest.add_argument(
+        "--save",
+        nargs="?",
+        const="data/digests",
+        default=None,
+        help="Также сохранить в каталог (по умолчанию data/digests)",
+    )
+    digest.add_argument("--ollama", action="store_true", help="Краткий пересказ через локальную Ollama")
+    digest.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    digest.add_argument("--ollama-model", default="qwen3:8b")
     sub.add_parser("fulltext", help="Догрузить полный текст статей, которые остались в очереди")
     telegram = sub.add_parser("telegram", help="Чтение каналов каталога: вход и сбор")
     telegram_sub = telegram.add_subparsers(dest="telegram_command", required=True)

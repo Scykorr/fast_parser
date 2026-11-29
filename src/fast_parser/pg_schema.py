@@ -220,6 +220,30 @@ def _ensure_article_columns(conn) -> None:
     for name, ddl in wanted.items():
         if name not in present:
             conn.execute(text(f"ALTER TABLE articles ADD COLUMN {name} {ddl}"))
+    schedule_present = {
+        row[0]
+        for row in conn.execute(
+            text(
+                """
+                SELECT column_name FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'schedule_state'
+                """
+            )
+        )
+    }
+    if schedule_present:
+        schedule_wanted = {
+            "digest_enabled": "BOOLEAN NOT NULL DEFAULT FALSE",
+            "digest_at": "VARCHAR(8) NOT NULL DEFAULT '07:00'",
+            "digest_regions": "TEXT",
+            "digest_categories": "TEXT",
+            "digest_format": "VARCHAR(8) NOT NULL DEFAULT 'md'",
+            "digest_dir": "VARCHAR(512) NOT NULL DEFAULT 'data/digests'",
+            "digest_last_day": "VARCHAR(10)",
+        }
+        for name, ddl in schedule_wanted.items():
+            if name not in schedule_present:
+                conn.execute(text(f"ALTER TABLE schedule_state ADD COLUMN {name} {ddl}"))
 
 
 def _ensure_breakers(conn) -> None:

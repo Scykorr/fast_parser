@@ -178,6 +178,13 @@ def run_schedule_loop(
             print(str(exc))
         except Exception:
             log.exception("прогон по расписанию завершился с ошибкой")
+        try:
+            from fast_parser.digest import maybe_run_scheduled_digests
+
+            for path in maybe_run_scheduled_digests(settings):
+                print(f"  digest: {path}")
+        except Exception:
+            log.exception("автосводка завершилась с ошибкой")
         if once:
             return 0
         remaining = seconds - (time.monotonic() - started)

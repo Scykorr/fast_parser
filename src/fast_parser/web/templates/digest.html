@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Сводка — fast_parser{% endblock %}
+{% block body %}
+<section class="panel" id="digest">
+  <h1>Ежедневная сводка</h1>
+  <p class="hint">Экстрактивная сводка за сутки: кластеры похожих новостей, тональность, рубрики и подозрительные. Без внешних LLM.</p>
+
+  <form method="get" action="/digest" class="filters">
+    <label>Дата
+      <input type="date" name="date" value="{{ day }}">
+    </label>
+    <label>Регион
+      <input name="region" value="{{ region or '' }}" list="digest-regions" placeholder="например Город Москва">
+    </label>
+    <datalist id="digest-regions">
+      {% for name in region_names %}
+      <option value="{{ name }}"></option>
+      {% endfor %}
+    </datalist>
+    <label>Рубрика
+      <input name="category" value="{{ category or '' }}" list="digest-categories" placeholder="экономика">
+    </label>
+    <datalist id="digest-categories">
+      {% for name in category_names %}
+      <option value="{{ name }}"></option>
+      {% endfor %}
+    </datalist>
+    <label>Запрос
+      <input name="query" value="{{ query or '' }}" placeholder="слова в тексте">
+    </label>
+    <button type="submit">Показать</button>
+    <a class="button" href="/digest/download?date={{ day }}{% if region %}&amp;region={{ region|urlencode }}{% endif %}{% if category %}&amp;category={{ category|urlencode }}{% endif %}{% if query %}&amp;query={{ query|urlencode }}{% endif %}&amp;format=md">Скачать MD</a>
+    <a class="button" href="/digest/download?date={{ day }}{% if region %}&amp;region={{ region|urlencode }}{% endif %}{% if category %}&amp;category={{ category|urlencode }}{% endif %}{% if query %}&amp;query={{ query|urlencode }}{% endif %}&amp;format=html">Скачать HTML</a>
+  </form>
+
+  {% if report %}
+  <article class="digest-body">
+    <p>Статей: <strong>{{ report.articles }}</strong>, кластеров: <strong>{{ report.clusters|length }}</strong>.</p>
+
+    <h2>Главные события</h2>
+    {% if not report.clusters %}
+    <p>За выбранный день подходящих новостей нет.</p>
+    {% endif %}
+    {% for cluster in report.clusters %}
+    <section class="digest-cluster">
+      <h3>{{ loop.index }}. {{ cluster.title }}</h3>
+      <p>{{ cluster.summary }}</p>
+      <p class="hint">Источников: {{ cluster.source_count }} ({{ cluster.sources[:8]|join(', ') }}{% if cluster.sources|length > 8 %}…{% endif %}).</p>
+      <ul>
+        {% for url in cluster.urls[:5] %}
+        <li><a href="{{ url }}">{{ url }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+
+    <h2>Тональность</h2>
+    <ul>
+      {% for key, count in report.sentiment.items() %}
+      <li>{{ key }}: {{ count }}</li>
+      {% else %}
+      <li>Нет данных.</li>
+      {% endfor %}
+    </ul>
+
+    <h2>Рубрики</h2>
+    <ul>
+      {% for key, count in report.categories.items() %}
+      <li>{{ key }}: {{ count }}</li>
+      {% else %}
+      <li>Нет данных.</li>
+      {% endfor %}
+    </ul>
+
+    <h2>Подозрительные</h2>
+    {% if not report.suspicious %}
+    <p>Нет пометок possible / review.</p>
+    {% else %}
+    <ul>
+      {% for item in report.suspicious %}
+      <li>
+        <strong>{% if item.label == 'possible' %}возможно фейк{% else %}требует проверки{% endif %}</strong>
+        ({{ item.score }}): {{ item.title }} — {{ item.source }}.
+        {{ item.reasons|join('; ') if item.reasons else '—' }}
+        <br><a href="{{ item.url }}">{{ item.url }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </article>
+  {% endif %}
+</section>
+{% endblock %}
