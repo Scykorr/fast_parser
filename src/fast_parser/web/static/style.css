@@ -92,6 +92,81 @@ a.button:visited {
   border-bottom: 1px solid var(--line);
 }
 
+.export-form .export-block {
+  grid-column: 1 / -1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.7rem 0.8rem 0.9rem;
+  margin: 0.4rem 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.6rem 0.8rem;
+  align-items: end;
+}
+
+.export-form legend {
+  padding: 0 0.3rem;
+  color: var(--muted);
+}
+
+.export-presets {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.button.secondary,
+a.button.secondary {
+  background: #5e584f;
+}
+
+.export-form select[multiple] {
+  min-height: 6rem;
+  width: 100%;
+}
+
+.export-preview,
+.export-job {
+  grid-column: 1 / -1;
+  margin: 0.6rem 0;
+  padding: 0.7rem 0.8rem;
+  background: #f3eee4;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.export-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.export-progress {
+  height: 0.55rem;
+  background: #e2d8c8;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.5rem 0;
+}
+
+.export-progress > div {
+  height: 100%;
+  background: #7a2424;
+}
+
+.export-recent {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.export-recent li {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
 .digest-cluster:last-of-type {
   border-bottom: 0;
 }

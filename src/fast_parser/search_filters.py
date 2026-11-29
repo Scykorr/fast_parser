@@ -52,6 +52,8 @@ _LIST_FIELDS = {
     "domains_not": "domain_not",
     "fake_labels": "fake_label",
     "fake_labels_not": "fake_label_not",
+    "roles": "role",
+    "roles_not": "role_not",
 }
 
 
@@ -88,6 +90,8 @@ class ArticleFilters:
     domains_not: list[str] = field(default_factory=list)
     fake_labels: list[str] = field(default_factory=list)
     fake_labels_not: list[str] = field(default_factory=list)
+    roles: list[str] = field(default_factory=list)
+    roles_not: list[str] = field(default_factory=list)
     weekdays: list[int] = field(default_factory=list)
     hours: list[int] = field(default_factory=list)
     url_contains: str | None = None
@@ -199,8 +203,14 @@ class ArticleFilters:
             payload["has_fulltext"] = "false"
         if self.fake_view:
             payload["fake_view"] = self.fake_view
-        if self.sort and self.sort != "published":
+        if self.sort and self.sort not in {None, "", "published", "date"}:
             payload["sort"] = self.sort
+        if self.has_fulltext is True:
+            payload["has_fulltext"] = "yes"
+        elif self.has_fulltext is False:
+            payload["has_fulltext"] = "no"
+        if self.limit and self.limit < 10**9:
+            payload["limit"] = self.limit
         return payload
 
 
@@ -309,6 +319,8 @@ def parse_filters(raw, *, limit: int = 50, offset: int = 0) -> ArticleFilters:
         domains_not=many("domain_not"),
         fake_labels=many("fake_label", commas=False),
         fake_labels_not=many("fake_label_not", commas=False),
+        roles=[item for item in many("role") if item in {"media", "authority", "public"}],
+        roles_not=[item for item in many("role_not") if item in {"media", "authority", "public"}],
         weekdays=integers,
         hours=hours,
         url_contains=scalar("url"),
@@ -340,7 +352,12 @@ def parse_filters(raw, *, limit: int = 50, offset: int = 0) -> ArticleFilters:
 def resolve_period(filters: ArticleFilters) -> ArticleFilters:
     if filters.time_from or filters.time_to:
         return filters
-    if not filters.period or filters.period == "custom" or filters.date_from or filters.date_to:
+    if not filters.period or filters.period in {"custom", "all"} or filters.date_from or filters.date_to:
+        if filters.period == "all":
+            filters.date_from = None
+            filters.date_to = None
+            filters.time_from = None
+            filters.time_to = None
         return filters
     if filters.period == "24h":
         filters.time_to = datetime.now(timezone.utc)
@@ -362,6 +379,7 @@ def apply_article_filters(session: Session, stmt, filters: ArticleFilters):
     stmt = _categorical(stmt, Source.id, filters.sources, filters.sources_not)
     stmt = _categorical(stmt, Source.type, filters.source_types, filters.source_types_not)
     stmt = _categorical(stmt, Source.status, filters.source_statuses, filters.source_statuses_not)
+    stmt = _categorical(stmt, Source.role, filters.roles, filters.roles_not)
     stmt = _categorical(stmt, Source.region, filters.regions, filters.regions_not)
     stmt = _categorical(stmt, Source.region_code, filters.region_codes, filters.region_codes_not)
     stmt = _categorical(stmt, Source.federal_district, filters.districts, filters.districts_not)
