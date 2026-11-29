@@ -441,12 +441,21 @@ def apply_article_filters(session: Session, stmt, filters: ArticleFilters):
     stmt = _when(session, stmt, filters)
     stmt = _clock(session, stmt, filters)
     if filters.min_cluster_sources and filters.min_cluster_sources > 1:
-        cluster = (
+        # Prefer event clusters; fall back to exact content_hash groups.
+        by_event = (
+            select(Article.event_id)
+            .where(Article.event_id.is_not(None))
+            .group_by(Article.event_id)
+            .having(func.count(func.distinct(Article.source_id)) >= filters.min_cluster_sources)
+        )
+        by_hash = (
             select(Article.content_hash)
             .group_by(Article.content_hash)
             .having(func.count(func.distinct(Article.source_id)) >= filters.min_cluster_sources)
         )
-        stmt = stmt.where(Article.content_hash.in_(cluster))
+        stmt = stmt.where(
+            or_(Article.event_id.in_(by_event), Article.content_hash.in_(by_hash))
+        )
     fuzzy = filters.fuzzy and filters.text and session.get_bind().dialect.name == "postgresql"
     if fuzzy:
         stmt = stmt.where(text("(articles.title % :fuzzy_q OR articles.text % :fuzzy_q)").bindparams(fuzzy_q=filters.text))

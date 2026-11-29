@@ -119,6 +119,22 @@ class RiskSettings(BaseModel):
     use_llm: bool = False
 
 
+class ClusterModelSettings(BaseModel):
+    """Event clustering by vector proximity (rubert-tiny2 or lexical fallback)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    enabled: bool = True
+    window_hours: int = 48
+    # Cosine threshold. Higher → fewer merges (prefer not gluing distinct events).
+    threshold: float = 0.78
+    threshold_lexical: float = 0.50
+    model: str = "cointegrated/rubert-tiny2"
+    use_embeddings: bool = True
+    text_chars: int = 420
+    hash_dims: int = 2048
+
+
 class PipelineSettings(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -133,6 +149,7 @@ class PipelineSettings(BaseModel):
     category: CategoryModelSettings = Field(default_factory=CategoryModelSettings)
     sentiment: SentimentModelSettings = Field(default_factory=SentimentModelSettings)
     risk: RiskSettings = Field(default_factory=RiskSettings)
+    cluster: ClusterModelSettings = Field(default_factory=ClusterModelSettings)
 
 
 class TelegramSettings(BaseModel):

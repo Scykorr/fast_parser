@@ -224,6 +224,7 @@ class Article(Base):
         UniqueConstraint("source_id", "content_hash", name="uq_articles_source_content"),
         Index("ix_articles_feed_guid", "feed_id", "guid"),
         Index("ix_articles_published_at", "published_at"),
+        Index("ix_articles_event_id", "event_id"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -251,6 +252,7 @@ class Article(Base):
     sentiment_score: Mapped[float | None] = mapped_column(Float)
     fake_score: Mapped[float | None] = mapped_column(Float)
     fake_label: Mapped[str | None] = mapped_column(String(64), index=True)
+    event_id: Mapped[str | None] = mapped_column(String(32))
     content_origin: Mapped[str] = mapped_column(String(32), default="rss", index=True)
     fulltext_status: Mapped[str] = mapped_column(String(16), default="pending", index=True)
     fulltext_attempts: Mapped[int] = mapped_column(Integer, default=0)

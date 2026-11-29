@@ -64,6 +64,7 @@ _ARTICLE_COLUMN_UPGRADES = (
     ("fulltext_attempts", "INTEGER DEFAULT 0"),
     ("fulltext_error", "TEXT"),
     ("fulltext_next_at", "TIMESTAMP"),
+    ("event_id", "VARCHAR(32)"),
 )
 _SCHEDULE_COLUMN_UPGRADES = (
     ("digest_enabled", "BOOLEAN DEFAULT 0"),
@@ -155,6 +156,7 @@ def _upgrade_schema(engine: Engine) -> None:
                     conn.execute(text(f"ALTER TABLE schedule_state ADD COLUMN {name} {ddl}"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sources_region_code ON sources (region_code)"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_fulltext_status ON articles (fulltext_status)"))
+        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_event_id ON articles (event_id)"))
         conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_sources_federal_district "

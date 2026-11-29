@@ -249,12 +249,15 @@ def refresh_risk(
     sources = {source.id: source for source in session.scalars(select(Source))}
     by_hash: dict[str, list[Article]] = defaultdict(list)
     by_title: dict[str, list[Article]] = defaultdict(list)
+    by_event: dict[str, list[Article]] = defaultdict(list)
     for article in all_articles:
         if article.content_hash:
             by_hash[article.content_hash].append(article)
         key = normalize_ws(article.title or "").casefold()
         if key:
             by_title[key].append(article)
+        if article.event_id:
+            by_event[article.event_id].append(article)
     articles = [
         article
         for article in all_articles
@@ -262,9 +265,10 @@ def refresh_risk(
     ]
     changed = 0
     for article in articles:
+        event_group = by_event.get(article.event_id or "") or []
         group = by_hash.get(article.content_hash) or []
         titled = by_title.get(normalize_ws(article.title or "").casefold()) or []
-        cluster = group if len(group) >= len(titled) else titled
+        cluster = event_group or (group if len(group) >= len(titled) else titled)
         if not cluster:
             cluster = [article]
         source_ids = {item.source_id for item in cluster}

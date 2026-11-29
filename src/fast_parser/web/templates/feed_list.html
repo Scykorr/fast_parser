@@ -9,6 +9,9 @@
         {{ source.name }}
         {% if source.region %} · {{ source.region }}{% endif %}
         {% if article.published_at %} · {{ article.published_at.strftime("%Y-%m-%d %H:%M UTC") }}{% endif %}
+        {% if article.event_id and event_sources is defined and event_sources.get(article.event_id, 0) > 1 %}
+          · <a href="/events/{{ article.event_id }}">ещё {{ event_sources.get(article.event_id) - 1 }} источников</a>
+        {% endif %}
         {% if article.category %}<span class="badge">{{ article.category }}</span>{% endif %}
         {% if article.sentiment %}<span class="badge sentiment-{{ article.sentiment }}">{{ article.sentiment }}</span>{% endif %}
         {% if article.fake_label == 'possible' %}<span class="badge risk-possible">возможно фейк{% if article.fake_score is not none %} {{ "%.2f"|format(article.fake_score) }}{% endif %}</span>{% endif %}

@@ -155,6 +155,62 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "web":
             return run_web(settings, host=args.host, port=args.port)
+        if args.command == "cluster":
+            from datetime import date as date_cls
+            from datetime import datetime as datetime_cls
+
+            from fast_parser.cluster import (
+                event_stats,
+                evaluate_pairs,
+                run_clustering,
+                settings_from_app,
+            )
+
+            cfg = settings_from_app(settings)
+            if getattr(args, "threshold", None) is not None:
+                cfg.threshold = float(args.threshold)
+                cfg.threshold_lexical = float(args.threshold)
+            if getattr(args, "window_hours", None) is not None:
+                cfg.window_hours = int(args.window_hours)
+            if getattr(args, "no_embeddings", False):
+                cfg.use_embeddings = False
+            since = None
+            if getattr(args, "since", None):
+                raw = args.since
+                since = (
+                    datetime_cls.fromisoformat(raw)
+                    if "T" in raw
+                    else date_cls.fromisoformat(raw)
+                )
+            session = open_session(settings)
+            try:
+                if getattr(args, "stats_only", False):
+                    stats = event_stats(session)
+                    print(
+                        f"События: {stats['events']}, с ≥2 источниками "
+                        f"{stats['multi_source_events']} ({stats['share_multi'] * 100:.1f}%), "
+                        f"средний размер {stats['mean_sources']:.2f}"
+                    )
+                else:
+                    before = event_stats(session) if getattr(args, "rebuild", False) else None
+                    report = run_clustering(
+                        session,
+                        cfg=cfg,
+                        rebuild=bool(getattr(args, "rebuild", False)),
+                        since=since,
+                        only_missing=not bool(getattr(args, "rebuild", False)),
+                    )
+                    if before is not None:
+                        print(
+                            f"До: событий {before['events']}, ≥2 ист. {before['multi_source_events']} "
+                            f"({before['share_multi'] * 100:.1f}%), средний размер {before['mean_sources']:.2f}"
+                        )
+                    print(report.summary())
+            finally:
+                session.close()
+            if getattr(args, "eval", None):
+                print(evaluate_pairs(Path(args.eval), cfg=cfg)["summary"])
+            return 0
         if args.command == "process":
             from fast_parser.process import process_pending
 
@@ -168,6 +224,16 @@ def main(argv: list[str] | None = None) -> int:
                 from fast_parser.sentiment_hint import SENTIMENT_HINT
 
                 print(f"  {SENTIMENT_HINT}")
+            from fast_parser.cluster import run_clustering, settings_from_app
+
+            cluster_cfg = settings_from_app(settings)
+            if cluster_cfg.enabled:
+                session = open_session(settings)
+                try:
+                    creport = run_clustering(session, cfg=cluster_cfg, only_missing=True)
+                finally:
+                    session.close()
+                print(f"  {creport.summary()}")
             from fast_parser.credibility import refresh_risk, weights_from_settings
 
             weights = weights_from_settings(settings)
@@ -236,25 +302,30 @@ def main(argv: list[str] | None = None) -> int:
             print(report)
             return 0
         if args.command == "eval":
-            from fast_parser.evaluate import format_report, load_labels, score_dataset
+            set_path = Path(args.set)
+            if set_path.exists():
+                from fast_parser.evaluate import format_report, load_labels, score_dataset
 
-            rows = load_labels(args.set)
-            keyword, _, _, _ = score_dataset(settings, rows, use_embeddings=False)
-            settings.pipeline.category.use_head = False
-            settings.pipeline.sentiment.use_head = False
-            baseline, baseline_sentiment, _, _ = score_dataset(settings, rows, use_embeddings=True)
-            settings.pipeline.category.use_head = True
-            settings.pipeline.sentiment.use_head = True
-            _, _, held_out_category, held_out_sentiment = score_dataset(settings, rows, use_embeddings=True)
-            print(
-                format_report(
-                    keyword,
-                    baseline if _ml_installed() else None,
-                    baseline_sentiment,
-                    held_out_category,
-                    held_out_sentiment,
+                rows = load_labels(set_path)
+                keyword, _, _, _ = score_dataset(settings, rows, use_embeddings=False)
+                settings.pipeline.category.use_head = False
+                settings.pipeline.sentiment.use_head = False
+                baseline, baseline_sentiment, _, _ = score_dataset(settings, rows, use_embeddings=True)
+                settings.pipeline.category.use_head = True
+                settings.pipeline.sentiment.use_head = True
+                _, _, held_out_category, held_out_sentiment = score_dataset(settings, rows, use_embeddings=True)
+                print(
+                    format_report(
+                        keyword,
+                        baseline if _ml_installed() else None,
+                        baseline_sentiment,
+                        held_out_category,
+                        held_out_sentiment,
+                    )
                 )
-            )
+            elif not args.risk and not getattr(args, "cluster", None):
+                print(f"Файл разметки не найден: {set_path}", file=sys.stderr)
+                return 2
             if args.risk:
                 from fast_parser.credibility import evaluate_risk_file, weights_from_settings
 
@@ -264,6 +335,12 @@ def main(argv: list[str] | None = None) -> int:
                 if args.risk_threshold_review is not None:
                     weights.threshold_review = float(args.risk_threshold_review)
                 print(evaluate_risk_file(args.risk, weights=weights))
+            if getattr(args, "cluster", None):
+                from fast_parser.cluster import evaluate_pairs, settings_from_app
+
+                cfg = settings_from_app(settings)
+                cfg.use_embeddings = False  # eval pairs stay comparable without ml
+                print(evaluate_pairs(Path(args.cluster), cfg=cfg)["summary"])
             return 0
         if args.command == "digest":
             from datetime import date as date_cls
@@ -715,9 +792,31 @@ def _parser() -> argparse.ArgumentParser:
         default=None,
         help="Порог «требует проверки» (по умолчанию pipeline.risk.threshold_review)",
     )
+    cluster = sub.add_parser(
+        "cluster",
+        help="Склеить похожие новости в события (векторная близость / TF-IDF)",
+    )
+    cluster.add_argument("--rebuild", action="store_true", help="Пересчитать event_id у всех статей")
+    cluster.add_argument("--since", help="YYYY-MM-DD или ISO datetime — только статьи не раньше")
+    cluster.add_argument("--threshold", type=float, default=None, help="Порог косинуса (выше — меньше склеек)")
+    cluster.add_argument("--window-hours", type=int, default=None, help="Скользящее окно времени")
+    cluster.add_argument("--no-embeddings", action="store_true", help="Только лексический запасной вариант")
+    cluster.add_argument("--stats-only", action="store_true", help="Только метрики по текущим event_id")
+    cluster.add_argument(
+        "--eval",
+        type=Path,
+        default=None,
+        help="Оценить precision/recall на jsonl пар (same: true/false)",
+    )
     evaluate = sub.add_parser("eval", help="Посчитать accuracy и macro-F1 на ручной выборке")
     evaluate.add_argument("--set", type=Path, default=Path("eval/labels.jsonl"), help="Файл jsonl с полями category и sentiment")
     evaluate.add_argument("--risk", type=Path, default=None, help="jsonl с полем risk: possible, review или ok")
+    evaluate.add_argument(
+        "--cluster",
+        type=Path,
+        default=None,
+        help="jsonl пар для склейки событий (поля a_title/a_text/b_title/b_text/same)",
+    )
     evaluate.add_argument(
         "--risk-threshold",
         type=float,

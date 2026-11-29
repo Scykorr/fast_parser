@@ -123,6 +123,15 @@ pipeline:
     model: qwen3:8b
     api_key: ""
     timeout_seconds: 60
+  # Склейка похожих новостей в события (окно времени + порог косинуса).
+  cluster:
+    enabled: true
+    window_hours: 48
+    threshold: 0.78
+    threshold_lexical: 0.50
+    model: cointegrated/rubert-tiny2
+    use_embeddings: true
+    text_chars: 420
 
 vk:
   # Стены открытых сообществ через публичный HTML (без входа и без ключа).
