@@ -115,11 +115,11 @@ def run_once(settings: AppSettings) -> RunStats:
         from fast_parser.process import process_pending
 
         process_pending(settings)
-    from fast_parser.credibility import refresh_risk
+    from fast_parser.credibility import refresh_risk, weights_from_settings
 
     session = open_session(settings)
     try:
-        refresh_risk(session)
+        refresh_risk(session, weights=weights_from_settings(settings))
     finally:
         session.close()
     return stats

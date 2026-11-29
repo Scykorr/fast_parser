@@ -1,8 +1,16 @@
-{"title": "СРОЧНО шок", "text": "Вы не поверите, что произошло!!!", "sources": 1, "official": false, "role": "authority", "origin": "telegram", "risk": "possible"}
-{"title": "Сенсация", "text": "Это фейк, который разошёлся по чатам.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
-{"title": "Бомба в эфире", "text": "Скандал вокруг решения.", "sources": 1, "official": false, "role": "media", "origin": "telegram", "risk": "possible"}
+{"title": "СРОЧНО шок", "text": "Вы не поверите, что произошло!!!", "sources": 1, "official": false, "role": null, "origin": "telegram", "risk": "possible"}
+{"title": "Сенсация дня", "text": "Это фейк, который разошёлся по чатам.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
+{"title": "Бомба в эфире", "text": "Скандал вокруг решения совета.", "sources": 1, "official": false, "role": "media", "origin": "telegram", "risk": "possible"}
+{"title": "Скандал в совете", "text": "Депутаты спорят о бюджете следующего года.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
 {"title": "ЦБ сохранил ставку", "text": "Совет директоров оставил ключевую ставку без изменений.", "sources": 4, "official": true, "role": "media", "origin": "rss", "risk": "ok"}
-{"title": "Губернатор открыл школу", "text": "Новый корпус принял первых учеников.", "sources": 3, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
-{"title": "Погода на неделю", "text": "В области ожидается снег и ветер.", "sources": 2, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
-{"title": "Опровержение слуха", "text": "Сообщение не соответствует действительности, это фейк.", "sources": 2, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
-{"title": "Мост сдали в срок", "text": "Движение открыто после проверки.", "sources": 5, "official": true, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "Губернатор открыл школу", "text": "Новый корпус принял первых учеников в районном центре.", "sources": 1, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
+{"title": "Погода на неделю", "text": "В области ожидается снег и ветер.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "Опровержение слуха", "text": "Сообщение не соответствует действительности, это ложь.", "sources": 2, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
+{"title": "Мост сдали в срок", "text": "Движение открыто после проверки комиссии.", "sources": 5, "official": true, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "Более 160 мам вышли на пенсию досрочно", "text": "В регионе матерям оформили досрочную пенсию в этом году.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "В Адыгее отремонтировали дорогу", "text": "Участок между аулами сдали после ямочного ремонта.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "Глава района встретился с жителями", "text": "Обсудили отопление и расписание автобусов на зиму.", "sources": 1, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
+{"title": "Школьники посетили музей", "text": "Экскурсию провели сотрудники краеведческого музея.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
+{"title": "Короткое сообщение из чата", "text": "Завтра собрание в доме культуры.", "sources": 1, "official": false, "role": null, "origin": "telegram", "risk": "ok"}
+{"title": "Срочно: эвакуация объявлена", "text": "МЧС просит жителей покинуть опасную зону.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
+{"title": "Разбор фейка про отмену выплат", "text": "В соцсетях распространяют фейк о пособиях, ведомство опровергло его.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}

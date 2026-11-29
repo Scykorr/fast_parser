@@ -88,6 +88,21 @@ pipeline:
     use_embeddings: true
   sentiment:
     model: seara/rubert-tiny2-russian-sentiment
+  # Пометка «возможно фейк»: ничего не удаляется. Порог и веса можно менять
+  # здесь или флагом --risk-threshold у process.
+  risk:
+    threshold: 0.45
+    clickbait_hard: 0.5
+    clickbait_title: 0.45
+    clickbait_body: 0.2
+    denial: 0.5
+    exclaims: 0.15
+    single_untrusted: 0.1
+    telegram_non_media: 0.2
+    multi_source: -0.2
+    official: -0.15
+    authority: -0.15
+    use_llm: false
   llm:
     enabled: false
     base_url: http://127.0.0.1:11434/v1
