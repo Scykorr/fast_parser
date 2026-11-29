@@ -2,6 +2,13 @@
 {"title": "Сенсация дня", "text": "Это фейк, который разошёлся по чатам.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
 {"title": "Бомба в эфире", "text": "Скандал вокруг решения совета.", "sources": 1, "official": false, "role": "media", "origin": "telegram", "risk": "possible"}
 {"title": "Скандал в совете", "text": "Депутаты спорят о бюджете следующего года.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
+{"title": "Срочно: эвакуация объявлена", "text": "МЧС просит жителей покинуть опасную зону.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
+{"title": "Разбор фейка про отмену выплат", "text": "В соцсетях распространяют фейк о пособиях, ведомство опровергло его.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
+{"title": "Инсайд из кабинета", "text": "Источники сообщают о скорой отставке министра, по непроверенным данным уже готов указ.", "sources": 1, "official": false, "role": null, "origin": "telegram", "telegram_untrusted": 1, "risk": "possible"}
+{"title": "Анонимный вброс", "text": "По данным источников в штабе, завтра объявят чрезвычайное положение!!!", "sources": 1, "official": false, "role": null, "origin": "telegram", "telegram_untrusted": 3, "risk": "possible"}
+{"title": "СРОЧНО КАТАСТРОФА", "text": "Предатели продали всё, ужас в городе!!!", "sources": 1, "official": false, "role": null, "origin": "telegram", "telegram_untrusted": 2, "risk": "possible"}
+{"title": "Вопреки официальным сводкам", "text": "Власть отрицает потери, но инсайд говорит об ином.", "sources": 1, "official": false, "role": null, "origin": "telegram", "telegram_untrusted": 2, "risk": "possible"}
+{"title": "По непроверенным данным закрывают аэропорт", "text": "Близкий к администрации источник сообщил о полной остановке рейсов.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "review"}
 {"title": "ЦБ сохранил ставку", "text": "Совет директоров оставил ключевую ставку без изменений.", "sources": 4, "official": true, "role": "media", "origin": "rss", "risk": "ok"}
 {"title": "Губернатор открыл школу", "text": "Новый корпус принял первых учеников в районном центре.", "sources": 1, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
 {"title": "Погода на неделю", "text": "В области ожидается снег и ветер.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
@@ -12,5 +19,4 @@
 {"title": "Глава района встретился с жителями", "text": "Обсудили отопление и расписание автобусов на зиму.", "sources": 1, "official": true, "role": "authority", "origin": "rss", "risk": "ok"}
 {"title": "Школьники посетили музей", "text": "Экскурсию провели сотрудники краеведческого музея.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "ok"}
 {"title": "Короткое сообщение из чата", "text": "Завтра собрание в доме культуры.", "sources": 1, "official": false, "role": null, "origin": "telegram", "risk": "ok"}
-{"title": "Срочно: эвакуация объявлена", "text": "МЧС просит жителей покинуть опасную зону.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
-{"title": "Разбор фейка про отмену выплат", "text": "В соцсетях распространяют фейк о пособиях, ведомство опровергло его.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "possible"}
+{"title": "Новый корпус больницы принял пациентов", "text": "В области завершили ремонт отделения терапии.", "sources": 1, "official": false, "role": "media", "origin": "rss", "risk": "ok"}

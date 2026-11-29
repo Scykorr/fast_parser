@@ -107,6 +107,8 @@ def main(argv: list[str] | None = None) -> int:
             weights = weights_from_settings(settings)
             if args.risk_threshold is not None:
                 weights.threshold = float(args.risk_threshold)
+            if args.risk_threshold_review is not None:
+                weights.threshold_review = float(args.risk_threshold_review)
             session = open_session(settings)
             try:
                 changed = refresh_risk(session, weights=weights)
@@ -114,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
                 session.close()
             print(
                 f"  риск пересчитан, изменено {changed} "
-                f"(порог {weights.threshold})"
+                f"(possible ≥ {weights.threshold}, review ≥ {weights.threshold_review})"
             )
             return 0
         if args.command == "search":
@@ -193,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
                 weights = weights_from_settings(settings)
                 if args.risk_threshold is not None:
                     weights.threshold = float(args.risk_threshold)
+                if args.risk_threshold_review is not None:
+                    weights.threshold_review = float(args.risk_threshold_review)
                 print(evaluate_risk_file(args.risk, weights=weights))
             return 0
     except FileNotFoundError as exc:
@@ -485,16 +489,28 @@ def _parser() -> argparse.ArgumentParser:
         "--risk-threshold",
         type=float,
         default=None,
-        help="Порог пометки «возможно фейк» (по умолчанию pipeline.risk.threshold)",
+        help="Порог «возможно фейк» (по умолчанию pipeline.risk.threshold)",
+    )
+    process.add_argument(
+        "--risk-threshold-review",
+        type=float,
+        default=None,
+        help="Порог «требует проверки» (по умолчанию pipeline.risk.threshold_review)",
     )
     evaluate = sub.add_parser("eval", help="Посчитать accuracy и macro-F1 на ручной выборке")
     evaluate.add_argument("--set", type=Path, default=Path("eval/labels.jsonl"), help="Файл jsonl с полями category и sentiment")
-    evaluate.add_argument("--risk", type=Path, default=None, help="jsonl с полем risk: possible или ok")
+    evaluate.add_argument("--risk", type=Path, default=None, help="jsonl с полем risk: possible, review или ok")
     evaluate.add_argument(
         "--risk-threshold",
         type=float,
         default=None,
-        help="Порог для --risk (по умолчанию pipeline.risk.threshold)",
+        help="Порог possible для --risk",
+    )
+    evaluate.add_argument(
+        "--risk-threshold-review",
+        type=float,
+        default=None,
+        help="Порог review для --risk",
     )
     search = sub.add_parser("search", help="Поиск теми же фильтрами, что и API. Параметр можно повторять, --*-not исключает")
     _add_search_filters(search, limit_default=20)

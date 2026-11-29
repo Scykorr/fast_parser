@@ -108,6 +108,7 @@ class ArticleFilters:
     fake_score_min: float | None = None
     fake_score_max: float | None = None
     fake_view: str | None = None
+    sort: str | None = None
     has_fulltext: bool | None = None
     text_len_min: int | None = None
     text_len_max: int | None = None
@@ -196,6 +197,10 @@ class ArticleFilters:
             payload["has_fulltext"] = "true"
         elif self.has_fulltext is False:
             payload["has_fulltext"] = "false"
+        if self.fake_view:
+            payload["fake_view"] = self.fake_view
+        if self.sort and self.sort != "published":
+            payload["sort"] = self.sort
         return payload
 
 
@@ -322,6 +327,7 @@ def parse_filters(raw, *, limit: int = 50, offset: int = 0) -> ArticleFilters:
         fake_score_min=as_float("fake_score_min"),
         fake_score_max=as_float("fake_score_max"),
         fake_view=(scalar("fake_view") or "").lower() or None,
+        sort=(scalar("sort") or "").lower() or None,
         has_fulltext=flag("has_fulltext"),
         text_len_min=as_int("text_len_min"),
         text_len_max=as_int("text_len_max"),
@@ -387,9 +393,18 @@ def apply_article_filters(session: Session, stmt, filters: ArticleFilters):
     if filters.fake_score_max is not None:
         stmt = stmt.where(Article.fake_score <= filters.fake_score_max)
     if filters.fake_view == "hide":
-        stmt = stmt.where(or_(Article.fake_label.is_(None), Article.fake_label != "possible"))
+        stmt = stmt.where(
+            or_(
+                Article.fake_label.is_(None),
+                Article.fake_label.notin_(("possible", "review")),
+            )
+        )
     elif filters.fake_view == "only":
         stmt = stmt.where(Article.fake_label == "possible")
+    elif filters.fake_view == "review":
+        stmt = stmt.where(Article.fake_label == "review")
+    elif filters.fake_view in {"suspicious", "marked"}:
+        stmt = stmt.where(Article.fake_label.in_(("possible", "review")))
     length = func.coalesce(Article.text_length, func.length(Article.text))
     if filters.has_fulltext is True:
         stmt = stmt.where(length >= 500)

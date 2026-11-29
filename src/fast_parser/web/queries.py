@@ -12,12 +12,42 @@ def search_articles(session: Session, filters: ArticleFilters) -> tuple[list[tup
     stmt = select(Article, Source).join(Source, Article.source_id == Source.id)
     stmt = apply_article_filters(session, stmt, filters)
     total = session.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    rows = session.execute(
-        stmt.order_by(Article.published_at.desc(), Article.id.desc())
-        .limit(filters.limit)
-        .offset(filters.offset)
-    ).all()
+    if (filters.sort or "") == "risk":
+        order = (
+            func.coalesce(Article.fake_score, -1.0).desc(),
+            Article.published_at.desc(),
+            Article.id.desc(),
+        )
+    else:
+        order = (Article.published_at.desc(), Article.id.desc())
+    rows = session.execute(stmt.order_by(*order).limit(filters.limit).offset(filters.offset)).all()
     return [(row[0], row[1]) for row in rows], int(total)
+
+
+def suspicious_articles(session: Session, *, limit: int = 50) -> list[tuple[Article, Source]]:
+    """Top marked stories for the dedicated review page."""
+    stmt = (
+        select(Article, Source)
+        .join(Source, Article.source_id == Source.id)
+        .where(Article.fake_label.in_(("possible", "review")))
+        .order_by(func.coalesce(Article.fake_score, -1.0).desc(), Article.published_at.desc())
+        .limit(limit)
+    )
+    return [(row[0], row[1]) for row in session.execute(stmt).all()]
+
+
+def risk_level_counts(session: Session) -> dict[str, int]:
+    rows = session.execute(
+        select(Article.fake_label, func.count()).group_by(Article.fake_label)
+    ).all()
+    counts = {"possible": 0, "review": 0, "ok": 0, "total": 0}
+    for label, count in rows:
+        key = label or "ok"
+        if key not in counts:
+            key = "ok"
+        counts[key] = int(count)
+        counts["total"] += int(count)
+    return counts
 
 
 def snippets(session: Session, rows: list[tuple[Article, Source]], query: str | None) -> dict[int, str]:

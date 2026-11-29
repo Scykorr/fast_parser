@@ -88,18 +88,25 @@ pipeline:
     use_embeddings: true
   sentiment:
     model: seara/rubert-tiny2-russian-sentiment
-  # Пометка «возможно фейк»: ничего не удаляется. Порог и веса можно менять
-  # здесь или флагом --risk-threshold у process.
+  # Два уровня: possible (≥ threshold) и review (≥ threshold_review).
+  # Ничего не удаляется. Флаги process: --risk-threshold, --risk-threshold-review.
   risk:
     threshold: 0.45
+    threshold_review: 0.22
     clickbait_hard: 0.5
     clickbait_title: 0.45
     clickbait_body: 0.2
     denial: 0.5
-    exclaims: 0.15
-    single_untrusted: 0.1
-    telegram_non_media: 0.2
-    multi_source: -0.2
+    rumor: 0.3
+    contradict: 0.28
+    anonymous_cluster: 0.35
+    emotion: 0.12
+    caps: 0.18
+    exclaims: 0.12
+    single_untrusted: 0.08
+    telegram_non_media: 0.1
+    multi_source: -0.15
+    multi_source_trusted: -0.2
     official: -0.15
     authority: -0.15
     use_llm: false

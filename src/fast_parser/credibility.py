@@ -1,12 +1,12 @@
-"""Risk of an unreliable story. This is not a verdict and nothing is deleted.
+"""Risk of an unreliable story. Nothing is deleted — only soft marks.
 
-The score is a sum of local signals. Embeddings are not used by default.
-A local LLM is not called unless pipeline.llm.enabled is on and
-pipeline.risk.use_llm is true — both stay off unless the operator turns them on.
+Two levels:
+- ``possible`` — «возможно фейк» (high)
+- ``review`` — «требует проверки» (medium, below the high cut)
 
-Single-source media and authority posts do not get a reprint penalty: a fresh
-regional story often has no duplicates yet. Clickbait words are matched as
-whole words so «досрочно» does not look like «срочно».
+Single-source regional media and authority posts are not penalised for lack
+of reprints. Clickbait and rumour cues use whole-word / phrase matches so
+«досрочно» does not look like «срочно».
 """
 
 from __future__ import annotations
@@ -24,30 +24,63 @@ from fast_parser.models import Article, Source
 from fast_parser.textutil import normalize_ws
 
 POSSIBLE = "possible"
+REVIEW = "review"
 OK = "ok"
-# Kept for older imports/tests; live code reads pipeline.risk.threshold.
+# Kept for older imports; live cuts come from RiskWeights.
 THRESHOLD = 0.45
+THRESHOLD_REVIEW = 0.22
 
 _HARD_CLICKBAIT = ("вы не поверите", "сенсация")
 _SOFT_CLICKBAIT = ("шок", "срочно", "скандал", "бомба")
 _DENIAL_WORDS = ("фейк",)
 _DENIAL_STEM = re.compile(r"(?<!\w)опроверж", re.IGNORECASE)
 _DENIAL_PHRASES = ("не соответствует действительности", "это ложь")
+_RUMOR_PHRASES = (
+    "источники сообщают",
+    "по непроверенным данным",
+    "по предварительным данным",
+    "инсайд",
+    "по данным источников",
+    "близкий к",
+    "анонимный источник",
+)
+_CONTRADICT_PHRASES = (
+    "вопреки официальным",
+    "власти отрицают",
+    "официально опроверг",
+    "не подтверждается официально",
+)
+_EMOTION = (
+    "ужас",
+    "катастрофа",
+    "предатели",
+    "разоблачен",
+    "разоблачён",
+    "шок-контент",
+    "вброс",
+)
 
 
 @dataclass
 class RiskWeights:
-    """Tunable weights. Defaults aim for few false marks on state-media RSS."""
+    """Tunable weights. Defaults favour recall of injections at the review cut."""
 
     threshold: float = 0.45
+    threshold_review: float = 0.22
     clickbait_hard: float = 0.5
     clickbait_title: float = 0.45
     clickbait_body: float = 0.2
     denial: float = 0.5
-    exclaims: float = 0.15
-    single_untrusted: float = 0.1
-    telegram_non_media: float = 0.2
-    multi_source: float = -0.2
+    rumor: float = 0.3
+    contradict: float = 0.28
+    anonymous_cluster: float = 0.35
+    emotion: float = 0.12
+    caps: float = 0.18
+    exclaims: float = 0.12
+    single_untrusted: float = 0.08
+    telegram_non_media: float = 0.1
+    multi_source: float = -0.15
+    multi_source_trusted: float = -0.2
     official: float = -0.15
     authority: float = -0.15
 
@@ -78,14 +111,21 @@ def weights_from_settings(settings) -> RiskWeights:
         return default_weights()
     return RiskWeights(
         threshold=float(risk.threshold),
+        threshold_review=float(getattr(risk, "threshold_review", THRESHOLD_REVIEW)),
         clickbait_hard=float(risk.clickbait_hard),
         clickbait_title=float(risk.clickbait_title),
         clickbait_body=float(risk.clickbait_body),
         denial=float(risk.denial),
+        rumor=float(getattr(risk, "rumor", 0.3)),
+        contradict=float(getattr(risk, "contradict", 0.28)),
+        anonymous_cluster=float(getattr(risk, "anonymous_cluster", 0.35)),
+        emotion=float(getattr(risk, "emotion", 0.12)),
+        caps=float(getattr(risk, "caps", 0.18)),
         exclaims=float(risk.exclaims),
         single_untrusted=float(risk.single_untrusted),
         telegram_non_media=float(risk.telegram_non_media),
         multi_source=float(risk.multi_source),
+        multi_source_trusted=float(getattr(risk, "multi_source_trusted", -0.2)),
         official=float(risk.official),
         authority=float(risk.authority),
     )
@@ -101,14 +141,18 @@ def assess(
     origin: str | None,
     weights: RiskWeights | None = None,
     threshold: float | None = None,
+    threshold_review: float | None = None,
+    telegram_untrusted_count: int = 0,
 ) -> Risk:
     cfg = weights or default_weights()
-    cut = cfg.threshold if threshold is None else float(threshold)
+    high = cfg.threshold if threshold is None else float(threshold)
+    mid = cfg.threshold_review if threshold_review is None else float(threshold_review)
     score = 0.0
     reasons: list[str] = []
     title_l = (title or "").casefold()
     body_l = (text or "").casefold()
     blob = f"{title_l}\n{body_l}"
+    raw_title = title or ""
 
     hard = [word for word in _HARD_CLICKBAIT if _whole_word(blob, word)]
     soft_title = [word for word in _SOFT_CLICKBAIT if _whole_word(title_l, word)]
@@ -124,21 +168,48 @@ def assess(
         score += cfg.clickbait_body
         reasons.append("кликбейт в тексте: " + ", ".join(soft_body))
 
-    if blob.count("!") >= 3:
+    rumors = [phrase for phrase in _RUMOR_PHRASES if phrase in blob]
+    if rumors:
+        score += cfg.rumor
+        reasons.append("без ссылки на источник: " + ", ".join(rumors[:3]))
+
+    contradicts = [phrase for phrase in _CONTRADICT_PHRASES if phrase in blob]
+    if contradicts or _has_denial(blob):
+        score += cfg.denial if _has_denial(blob) else cfg.contradict
+        if _has_denial(blob):
+            reasons.append("в тексте есть «фейк» или опровержение")
+        if contradicts:
+            reasons.append("противоречие официальным: " + ", ".join(contradicts[:2]))
+
+    emotions = [word for word in _EMOTION if _whole_word(blob, word)]
+    caps = _heavy_caps(raw_title)
+    bangs = blob.count("!") >= 3
+    if emotions:
+        score += cfg.emotion
+        reasons.append("эмоциональная лексика: " + ", ".join(emotions[:3]))
+    if caps:
+        score += cfg.caps
+        reasons.append("много заглавных в заголовке")
+    if bangs:
         score += cfg.exclaims
         reasons.append("много восклицательных знаков")
 
-    if _has_denial(blob):
-        score += cfg.denial
-        reasons.append("в тексте есть «фейк» или опровержение")
+    # Anonymous Telegram cluster without an official confirmation.
+    if telegram_untrusted_count >= 2 and not official:
+        score += cfg.anonymous_cluster
+        reasons.append(
+            f"та же новость в {telegram_untrusted_count} Telegram без роли СМИ, без официального подтверждения"
+        )
 
-    # Reprints: media/authority never get a lone-source bump. Fresh regional
-    # stories usually have no duplicates yet.
     trusted = role in {"media", "authority"}
+    # Fresh single regional/media stories: no lone-source penalty.
     if source_count <= 1 and not trusted and origin == "telegram":
         score += cfg.single_untrusted
         reasons.append("один источник вне СМИ")
-    elif source_count >= 3:
+    elif source_count >= 3 and official:
+        score += cfg.multi_source_trusted
+        reasons.append(f"тот же текст у {source_count} источников, есть официальный")
+    elif source_count >= 3 and trusted:
         score += cfg.multi_source
         reasons.append(f"тот же текст у {source_count} источников")
 
@@ -153,7 +224,12 @@ def assess(
         reasons.append("телеграм без роли СМИ")
 
     score = max(0.0, min(1.0, round(score, 2)))
-    label = POSSIBLE if score >= cut else OK
+    if score >= high:
+        label = POSSIBLE
+    elif score >= mid:
+        label = REVIEW
+    else:
+        label = OK
     if not reasons:
         reasons.append("явных сигналов нет")
     return Risk(score=score, label=label, reasons=reasons)
@@ -164,8 +240,9 @@ def refresh_risk(
     *,
     weights: RiskWeights | None = None,
     threshold: float | None = None,
+    threshold_review: float | None = None,
 ) -> int:
-    """Rewrite fake_score for every stored article. Rows are kept either way."""
+    """Rewrite fake_score / fake_label for every stored article. Rows stay."""
     cfg = weights or default_weights()
     articles = list(session.scalars(select(Article)))
     sources = {source.id: source for source in session.scalars(select(Source))}
@@ -189,6 +266,12 @@ def refresh_risk(
             (sources.get(item.source_id) and sources[item.source_id].role) == "authority"
             for item in cluster
         )
+        telegram_untrusted = {
+            item.source_id
+            for item in cluster
+            if (item.content_origin == "telegram")
+            and ((sources.get(item.source_id).role if sources.get(item.source_id) else None) != "media")
+        }
         own = sources.get(article.source_id)
         risk = assess(
             title=article.title or "",
@@ -199,6 +282,8 @@ def refresh_risk(
             origin=article.content_origin,
             weights=cfg,
             threshold=threshold,
+            threshold_review=threshold_review,
+            telegram_untrusted_count=len(telegram_untrusted),
         )
         risk.related_ids = [item.id for item in cluster if item.id != article.id][:8]
         if article.fake_score != risk.score or article.fake_label != risk.label:
@@ -217,6 +302,7 @@ def evaluate_risk_file(
     *,
     weights: RiskWeights | None = None,
     threshold: float | None = None,
+    threshold_review: float | None = None,
 ) -> str:
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -225,12 +311,18 @@ def evaluate_risk_file(
             rows.append(json.loads(line))
     if not rows:
         return "Оценка риска: файл пуст"
-    metrics = score_risk_labels(rows, weights=weights, threshold=threshold)
+    metrics = score_risk_labels(
+        rows,
+        weights=weights,
+        threshold=threshold,
+        threshold_review=threshold_review,
+    )
     return (
         f"Оценка риска на {metrics['total']} размеченных примерах: "
-        f"совпало {metrics['hit']} из {metrics['total']} ({metrics['accuracy'] * 100:.0f}%), "
-        f"precision {metrics['precision'] * 100:.0f}%, recall {metrics['recall'] * 100:.0f}%, "
-        f"помечено «возможно фейк» {metrics['flagged']}. "
+        f"точный label {metrics['hit']} из {metrics['total']} ({metrics['accuracy'] * 100:.0f}%), "
+        f"высокий уровень precision {metrics['high_precision'] * 100:.0f}%, "
+        f"recall «требует проверки+» {metrics['review_recall'] * 100:.0f}%, "
+        f"possible {metrics['flagged_possible']}, review {metrics['flagged_review']}. "
         "Набор собран вручную, это не доля фейков в ленте."
     )
 
@@ -240,10 +332,13 @@ def score_risk_labels(
     *,
     weights: RiskWeights | None = None,
     threshold: float | None = None,
+    threshold_review: float | None = None,
 ) -> dict:
     hit = 0
-    flagged = 0
-    tp = fp = fn = 0
+    flagged_possible = 0
+    flagged_review = 0
+    high_tp = high_fp = 0
+    review_tp = review_fn = 0
     for row in rows:
         risk = assess(
             title=row.get("title") or "",
@@ -254,31 +349,49 @@ def score_risk_labels(
             origin=row.get("origin") or "rss",
             weights=weights,
             threshold=threshold,
+            threshold_review=threshold_review,
+            telegram_untrusted_count=int(row.get("telegram_untrusted") or 0),
         )
         expected = row.get("risk") or OK
         if risk.label == expected:
             hit += 1
         if risk.label == POSSIBLE:
-            flagged += 1
-        if risk.label == POSSIBLE and expected == POSSIBLE:
-            tp += 1
-        elif risk.label == POSSIBLE and expected != POSSIBLE:
-            fp += 1
-        elif risk.label != POSSIBLE and expected == POSSIBLE:
-            fn += 1
-    precision = tp / (tp + fp) if (tp + fp) else 1.0
-    recall = tp / (tp + fn) if (tp + fn) else 1.0
+            flagged_possible += 1
+        elif risk.label == REVIEW:
+            flagged_review += 1
+
+        # High-level precision: predicted possible should be labeled possible.
+        if risk.label == POSSIBLE:
+            if expected == POSSIBLE:
+                high_tp += 1
+            else:
+                high_fp += 1
+
+        # Review-or-above recall for anything that is not a clean ok.
+        expected_bad = expected in {POSSIBLE, REVIEW}
+        predicted_bad = risk.label in {POSSIBLE, REVIEW}
+        if expected_bad and predicted_bad:
+            review_tp += 1
+        elif expected_bad and not predicted_bad:
+            review_fn += 1
+
+    high_precision = high_tp / (high_tp + high_fp) if (high_tp + high_fp) else 1.0
+    review_recall = review_tp / (review_tp + review_fn) if (review_tp + review_fn) else 1.0
     total = len(rows)
     return {
         "total": total,
         "hit": hit,
-        "flagged": flagged,
+        "flagged": flagged_possible + flagged_review,
+        "flagged_possible": flagged_possible,
+        "flagged_review": flagged_review,
         "accuracy": hit / total if total else 0.0,
-        "precision": precision,
-        "recall": recall,
-        "tp": tp,
-        "fp": fp,
-        "fn": fn,
+        "precision": high_precision,
+        "high_precision": high_precision,
+        "recall": review_recall,
+        "review_recall": review_recall,
+        "tp": high_tp,
+        "fp": high_fp,
+        "fn": review_fn,
     }
 
 
@@ -292,3 +405,11 @@ def _has_denial(blob: str) -> bool:
     if _DENIAL_STEM.search(blob):
         return True
     return any(phrase in blob for phrase in _DENIAL_PHRASES)
+
+
+def _heavy_caps(title: str) -> bool:
+    letters = [ch for ch in title if ch.isalpha()]
+    if len(letters) < 8:
+        return False
+    upper = sum(1 for ch in letters if ch.isupper())
+    return upper / len(letters) >= 0.6

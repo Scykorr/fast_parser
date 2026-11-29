@@ -281,10 +281,23 @@ tr.missing { background: var(--missing); }
   padding: 0.45rem 0.7rem;
 }
 
+.feed li.risk-review {
+  background: #f3f6fb;
+  border: 1px solid #3d5a80;
+  border-radius: 6px;
+  padding: 0.45rem 0.7rem;
+}
+
 .badge.risk-possible {
   background: #fff6e8;
   color: #1c1915;
   border: 1px solid #6b4a16;
+}
+
+.badge.risk-review {
+  background: #e8eef6;
+  color: #1c1915;
+  border: 1px solid #3d5a80;
 }
 
 .risk-note {
@@ -293,4 +306,22 @@ tr.missing { background: var(--missing); }
   border-radius: 6px;
   padding: 0.6rem 0.8rem;
   color: #1c1915;
+}
+
+.risk-note-review {
+  background: #f3f6fb;
+  border: 1px solid #3d5a80;
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  color: #1c1915;
+}
+
+.suspicious-list li {
+  margin-bottom: 0.9rem;
+}
+
+.suspicious-list .reasons {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+  color: #3a3530;
 }
