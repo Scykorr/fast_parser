@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass, field
+from datetime import date, datetime
 
 import httpx
 from sqlalchemy.orm import Session
@@ -13,6 +14,7 @@ from fast_parser.db import init_db
 from fast_parser.rss.client import open_client
 from fast_parser.rss.collector import FeedCursor, FetchOutcome, fetch_feed, host_locks
 from fast_parser.rss.extract import TextExtractor
+from fast_parser.schedule_util import since_datetime
 from fast_parser.storage import (
     add_fetch_log,
     enabled_feeds,
@@ -37,6 +39,7 @@ class RunStats:
     items_new: int = 0
     items_duplicate: int = 0
     items_updated: int = 0
+    items_skipped_before_since: int = 0
     errors: list[tuple[str, str]] = field(default_factory=list)
     telegram_mode: str = ""
     telegram_channels: int = 0
@@ -68,7 +71,13 @@ def open_session(settings: AppSettings) -> Session:
     return session
 
 
-def run_once(settings: AppSettings) -> RunStats:
+def run_once(
+    settings: AppSettings,
+    *,
+    since: date | None = None,
+    process: bool = True,
+) -> RunStats:
+    floor = since_datetime(since)
     session = open_session(settings)
     try:
         from fast_parser.sentiment_hint import warn_if_sentiment_uncomputed
@@ -77,7 +86,12 @@ def run_once(settings: AppSettings) -> RunStats:
 
         async def _pass() -> RunStats:
             async with open_client(settings) as client:
-                stats = await collect_enabled(settings, session, client=client)
+                stats = await collect_enabled(
+                    settings,
+                    session,
+                    client=client,
+                    since=floor,
+                )
                 if settings.collector.fetch_fulltext:
                     from fast_parser.rss.fulltext import drain_fulltext
 
@@ -90,12 +104,12 @@ def run_once(settings: AppSettings) -> RunStats:
                     stats.breaker_domains = report.breaker_domains
                 return stats
 
-        stats = asyncio.run(_pass())
+        stats = _asyncio_run(_pass())
         if settings.telegram.enabled:
             from fast_parser.telegram.collect import collect_telegram
 
             try:
-                telegram = collect_telegram(settings, session)
+                telegram = collect_telegram(settings, session, since=floor)
             except Exception as exc:
                 log.exception("telegram collect failed")
                 stats.telegram_mode = "error"
@@ -111,17 +125,19 @@ def run_once(settings: AppSettings) -> RunStats:
                 stats.errors.extend(telegram.errors)
     finally:
         session.close()
-    if settings.pipeline.enabled:
+    if process and settings.pipeline.enabled:
         from fast_parser.process import process_pending
 
         process_pending(settings)
-    from fast_parser.credibility import refresh_risk, weights_from_settings
+    if process:
+        from fast_parser.credibility import refresh_risk, weights_from_settings
 
-    session = open_session(settings)
-    try:
-        refresh_risk(session, weights=weights_from_settings(settings))
-    finally:
-        session.close()
+        session = open_session(settings)
+        try:
+            # Only rows without a score yet — already labelled articles stay as-is.
+            refresh_risk(session, weights=weights_from_settings(settings), only_unscored=True)
+        finally:
+            session.close()
     return stats
 
 
@@ -131,6 +147,7 @@ async def collect_enabled(
     *,
     client: httpx.AsyncClient | None = None,
     extractor: TextExtractor | None = None,
+    since: datetime | None = None,
 ) -> RunStats:
     cursors = _cursors(session)
     log.info("collecting %s feeds", len(cursors))
@@ -150,7 +167,12 @@ async def collect_enabled(
                 semaphore=semaphore,
                 host_locks=locks,
             )
-            return _persist(session, outcome, settings.collector.fulltext_min_chars)
+            return _persist(
+                session,
+                outcome,
+                settings.collector.fulltext_min_chars,
+                since=since,
+            )
 
         tallies = await asyncio.gather(*(one(cursor) for cursor in cursors))
         return _combine(tallies)
@@ -184,20 +206,40 @@ class _FeedTally:
     new: int = 0
     duplicate: int = 0
     updated: int = 0
+    skipped_before_since: int = 0
     error: tuple[str, str] | None = None
 
 
-def _persist(session: Session, outcome: FetchOutcome, fulltext_min_chars: int) -> _FeedTally:
-    new = duplicate = updated = 0
+def _persist(
+    session: Session,
+    outcome: FetchOutcome,
+    fulltext_min_chars: int,
+    *,
+    since: datetime | None = None,
+) -> _FeedTally:
+    new = duplicate = updated = skipped = 0
     newest = None
     newest_guid = None
     newest_url = None
+    state = load_state(session, outcome.feed_id)
+    checkpoint = state.newest_published_at if state else None
     if outcome.status in {"success", "empty"}:
         for item in outcome.items:
-            if item.published_at is not None and (newest is None or item.published_at > newest):
-                newest = item.published_at
-                newest_guid = item.guid
-                newest_url = canonical_url(item.url)
+            if since is not None and item.published_at is not None and item.published_at < since:
+                skipped += 1
+                continue
+            # Already at/behind the per-feed checkpoint: skip re-upsert noise.
+            if (
+                checkpoint is not None
+                and item.published_at is not None
+                and item.published_at <= checkpoint
+            ):
+                duplicate += 1
+                if newest is None or item.published_at > newest:
+                    newest = item.published_at
+                    newest_guid = item.guid
+                    newest_url = canonical_url(item.url)
+                continue
             result = upsert_article(
                 session,
                 source_id=outcome.source_id,
@@ -206,6 +248,10 @@ def _persist(session: Session, outcome: FetchOutcome, fulltext_min_chars: int) -
                 language=item.language,
                 fulltext_min_chars=fulltext_min_chars,
             )
+            if item.published_at is not None and (newest is None or item.published_at > newest):
+                newest = item.published_at
+                newest_guid = item.guid
+                newest_url = canonical_url(item.url)
             if result.action == "new":
                 new += 1
             elif result.action == "updated":
@@ -248,8 +294,21 @@ def _persist(session: Session, outcome: FetchOutcome, fulltext_min_chars: int) -
         new=new,
         duplicate=duplicate,
         updated=updated,
+        skipped_before_since=skipped,
         error=(outcome.url, outcome.error or "") if outcome.status == "error" else None,
     )
+
+
+def _asyncio_run(coro):
+    """asyncio.run that still works when FastAPI TestClient already has a loop."""
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    import concurrent.futures
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
 
 
 def _combine(tallies: list[_FeedTally]) -> RunStats:
@@ -259,6 +318,7 @@ def _combine(tallies: list[_FeedTally]) -> RunStats:
         stats.items_new += tally.new
         stats.items_duplicate += tally.duplicate
         stats.items_updated += tally.updated
+        stats.items_skipped_before_since += tally.skipped_before_since
         if tally.status == "success":
             stats.feeds_ok += 1
         elif tally.status == "not_modified":

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Настройки сбора — fast_parser{% endblock %}
+{% block body %}
+<section class="panel">
+  <h1>Настройки сбора</h1>
+  <p class="hint">
+    Догон идёт с checkpoint каждого источника (RSS ETag / newest, Telegram message id).
+    Уже сохранённые статьи заново не качаются. RSS отдаёт только последние N записей —
+    полной истории у ленты нет.
+  </p>
+  {% if message %}<p class="hint">{{ message }}</p>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="/settings" class="filters">
+    <label>Дата начала (YYYY-MM-DD)
+      <input type="date" name="since_date" value="{{ state.since_date or '' }}">
+    </label>
+    <label>Интервал расписания
+      <input name="every" value="{{ state.every }}" placeholder="30m, 2h, 1d">
+    </label>
+    <label>
+      <input type="checkbox" name="enabled" value="1" {% if state.enabled %}checked{% endif %}>
+      Расписание включено (пока запущен web или schedule)
+    </label>
+    <label>
+      <input type="checkbox" name="export_rag" value="1" {% if state.export_rag %}checked{% endif %}>
+      После прогона — инкрементальный export-rag
+    </label>
+    <label>Путь export-rag
+      <input name="export_rag_path" value="{{ state.export_rag_path }}" style="min-width:16rem">
+    </label>
+    <button type="submit">Сохранить</button>
+  </form>
+
+  <h2>Статус</h2>
+  <ul>
+    <li>Сейчас: {% if state.running %}идёт сбор{% else %}ожидание{% endif %}</li>
+    <li>Последний запуск: {{ state.last_run_at or "—" }} {% if state.last_status %}({{ state.last_status }}){% endif %}</li>
+    <li>Следующий: {{ state.next_run_at or "—" }}</li>
+    {% if state.last_error %}<li class="error">Ошибка: {{ state.last_error }}</li>{% endif %}
+  </ul>
+
+  <form method="post" action="/collect" class="collect">
+    <input type="hidden" name="since" value="{{ state.since_date or '' }}">
+    <button type="submit">Собрать сейчас</button>
+  </form>
+</section>
+{% endblock %}

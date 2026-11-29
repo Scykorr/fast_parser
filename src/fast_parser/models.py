@@ -79,6 +79,25 @@ class TelegramCursor(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
+class ScheduleState(Base):
+    """Singleton row: user schedule, since-date and last/next run status."""
+
+    __tablename__ = "schedule_state"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+    every: Mapped[str] = mapped_column(String(32), default="2h")
+    every_seconds: Mapped[int] = mapped_column(Integer, default=7200)
+    since_date: Mapped[str | None] = mapped_column(String(10))
+    last_run_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    next_run_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_status: Mapped[str | None] = mapped_column(String(32))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    export_rag: Mapped[bool] = mapped_column(Boolean, default=False)
+    export_rag_path: Mapped[str] = mapped_column(String(512), default="data/rag/chunks.jsonl")
+    running: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class SavedSearch(Base):
     __tablename__ = "saved_searches"
 

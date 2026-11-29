@@ -58,6 +58,8 @@ class CollectorSettings(BaseModel):
     max_article_bytes: int = 2_000_000
     skip_feed_urls: list[str] = Field(default_factory=list)
     skip_source_ids: list[str] = Field(default_factory=list)
+    # First-run floor (YYYY-MM-DD). Empty DB without --since / this value refuses to load.
+    since: str | None = None
 
 
 class DateSettings(BaseModel):
@@ -149,6 +151,18 @@ class LoopSettings(BaseModel):
     interval_seconds: int = 900
 
 
+class ScheduleSettings(BaseModel):
+    """User-owned interval. Runtime on/off and last/next live in the DB."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    enabled: bool = False
+    every: str = "2h"
+    export_rag: bool = False
+    export_rag_path: str = "data/rag/chunks.jsonl"
+    lock_file: str = "data/collect.lock"
+
+
 class WebSettings(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -174,6 +188,7 @@ class AppSettings(BaseModel):
     dates: DateSettings = Field(default_factory=DateSettings)
     pipeline: PipelineSettings = Field(default_factory=PipelineSettings)
     loop: LoopSettings = Field(default_factory=LoopSettings)
+    schedule: ScheduleSettings = Field(default_factory=ScheduleSettings)
     web: WebSettings = Field(default_factory=WebSettings)
     logging: LoggingSettings = Field(default_factory=LoggingSettings)
     sources_path: Path = Path("config/sources.yaml")
