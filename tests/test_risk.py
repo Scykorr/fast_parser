@@ -74,14 +74,53 @@ def test_rumor_and_anonymous_telegram_cluster_raise_levels():
         text="По данным источников в штабе завтра объявят чрезвычайное положение!!!",
         source_count=1,
         official=False,
-        role=None,
+        role="public",
         origin="telegram",
         telegram_untrusted_count=3,
     )
     assert rumor.label == REVIEW
     assert "без ссылки" in " ".join(rumor.reasons)
     assert cluster.label == POSSIBLE
-    assert any("Telegram" in reason for reason in cluster.reasons)
+    assert any("public" in reason or "аноним" in reason for reason in cluster.reasons)
+
+
+def test_refresh_counts_only_public_role_in_anonymous_cluster(session, source_feed):
+    db, _feed = source_feed
+    now = utcnow()
+    for sid, role in (("pub_a", "public"), ("pub_b", "public"), ("pub_c", "public")):
+        db.merge(
+            Source(
+                id=sid,
+                name=sid,
+                type="test",
+                role=role,
+                site=f"https://t.me/{sid}",
+                status="ok",
+                updated_at=now,
+            )
+        )
+    shared = "Один и тот же текст про закрытие границы на сутки без ссылок."
+    for sid in ("pub_a", "pub_b", "pub_c"):
+        db.add(
+            Article(
+                source_id=sid,
+                feed_id=None,
+                url=f"https://t.me/{sid}/1",
+                canonical_url=f"https://t.me/{sid}/1",
+                content_hash="same-cluster",
+                title="Закрытие границы",
+                text=shared,
+                published_at=now,
+                fetched_at=now,
+                updated_at=now,
+                content_origin="telegram",
+            )
+        )
+    db.commit()
+    assert refresh_risk(db) == 3
+    reasons = " ".join(db.query(Article).filter_by(source_id="pub_a").one().extra["risk"]["reasons"])
+    assert "аноним" in reasons or "public" in reasons
+    assert db.query(Article).filter_by(source_id="pub_a").one().fake_label in {POSSIBLE, REVIEW}
 
 
 def test_threshold_override_changes_the_label():

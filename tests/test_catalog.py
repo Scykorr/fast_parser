@@ -50,17 +50,24 @@ def test_real_catalog_keeps_every_source_and_skips_dead_feeds(tmp_path, monkeypa
     assert by_id["mid"].telegram.username == "@MID_Russia"
     assert by_id["sputnik_ru"].status == "empty_feed"
 
+    from fast_parser.models import Source
+
     session = open_session(settings)
     try:
         stats = snapshot(session)
+        mash = session.get(Source, "tg_mash")
+        assert mash is not None
+        assert mash.role == "public"
+        assert mash.telegram_username == "@mash"
     finally:
         session.close()
-    assert stats.sources == 228
-    assert stats.federal_sources == 34
-    assert stats.regional_sources == 194
+    assert stats.sources == 342
+    assert stats.federal_sources == 68
+    assert stats.regional_sources == 274
     assert stats.regions_covered == 89
     assert stats.feeds_enabled == 57
-    assert stats.telegram >= 20
+    assert stats.telegram >= 200
     assert stats.vk >= 20
     assert stats.articles == 0
     assert by_id["tass"].vk is not None and by_id["tass"].vk.group_id == 26284064
+

@@ -154,6 +154,8 @@ def test_sources_regions_stats_and_pages(tmp_path):
     assert adygea["telegram"] == 1
     assert adygea["articles"] == 1
     assert adygea["rss_enabled"] == 0
+    assert adygea["vk"] == 0
+    assert "role_media" in adygea and "role_authority" in adygea and "role_public" in adygea
     missing = next(item for item in regions["items"] if item["region_code"] == "02")
     assert missing["covered"] is False
 

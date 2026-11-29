@@ -195,6 +195,7 @@ class AppSettings(BaseModel):
     sources_file: str = "sources.yaml"
     regional_sources_file: str | None = None
     vk_sources_file: str | None = None
+    tg_public_sources_file: str | None = None
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     http: HttpSettings = Field(default_factory=HttpSettings)
     collector: CollectorSettings = Field(default_factory=CollectorSettings)
@@ -209,6 +210,7 @@ class AppSettings(BaseModel):
     sources_path: Path = Path("config/sources.yaml")
     regional_sources_path: Path | None = None
     vk_sources_path: Path | None = None
+    tg_public_sources_path: Path | None = None
     categories_path: Path = Path("config/categories.yaml")
     config_path: Path = Path("config/settings.yaml")
 
@@ -274,6 +276,18 @@ def load_settings(path: Path | None = None) -> AppSettings:
         settings.vk_sources_path = vk_path
     else:
         settings.vk_sources_path = None
+
+    tg_pub_override = os.environ.get("FAST_PARSER_TG_PUBLIC_SOURCES")
+    if tg_pub_override:
+        settings.tg_public_sources_path = Path(tg_pub_override)
+    elif settings.tg_public_sources_file:
+        tg_path = Path(settings.tg_public_sources_file)
+        if not tg_path.is_absolute():
+            base = config_path.parent if config_path.exists() else Path.cwd()
+            tg_path = base / tg_path
+        settings.tg_public_sources_path = tg_path
+    else:
+        settings.tg_public_sources_path = None
 
     if url := os.environ.get("DATABASE_URL"):
         settings.database.url = url

@@ -6,6 +6,8 @@ sources_file: sources.yaml
 regional_sources_file: sources_regional.yaml
 # Дополнительные VK-сообщества (федеральные и региональные), проверенные без API.
 vk_sources_file: sources_vk.yaml
+# Публичные/анонимные и региональные Telegram-каналы (роль media/public), превью t.me/s.
+tg_public_sources_file: sources_tg_public.yaml
 
 database:
   # Меняется на PostgreSQL без правки кода: postgresql+psycopg://user:pass@localhost/fast_parser

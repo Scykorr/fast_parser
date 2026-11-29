@@ -68,6 +68,10 @@ class RegionCoverage(BaseModel):
     sources: int
     rss_enabled: int
     telegram: int
+    vk: int = 0
+    role_media: int = 0
+    role_authority: int = 0
+    role_public: int = 0
     articles: int
     covered: bool
 

@@ -1,0 +1,1953 @@
+generated_at: 2026-11-29 08:37 UTC
+verification_agent: t.me/s public preview; only channels with fresh posts; no invented handles
+sources:
+- id: tg_bazabazon
+  name: Baza
+  type: telegram_public
+  role: public
+  site: https://t.me/bazabazon
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@bazabazon'
+    title: Baza
+    check: ok
+    latest: '2026-11-29T08:31:09+00:00'
+    messages_on_preview: 14
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_bbbreaking
+  name: Раньше всех. Ну почти.
+  type: telegram_public
+  role: public
+  site: https://t.me/bbbreaking
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@bbbreaking'
+    title: Раньше всех. Ну почти.
+    check: ok
+    latest: '2026-11-29T08:20:15+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_boris_rozhin
+  name: Colonelcassad
+  type: telegram_public
+  role: public
+  site: https://t.me/boris_rozhin
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@boris_rozhin'
+    title: Colonelcassad
+    check: ok
+    latest: '2026-11-29T08:31:20+00:00'
+    messages_on_preview: 14
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_currenttime
+  name: Настоящее Время
+  type: федеральное_сми
+  role: media
+  site: https://t.me/currenttime
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@currenttime'
+    title: Настоящее Время
+    check: ok
+    latest: '2026-11-29T08:29:52+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_doxajournal
+  name: DOXA
+  type: федеральное_сми
+  role: media
+  site: https://t.me/doxajournal
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@doxajournal'
+    title: DOXA
+    check: ok
+    latest: '2026-11-28T17:01:52+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_dvachannel
+  name: Двач
+  type: telegram_public
+  role: public
+  site: https://t.me/dvachannel
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@dvachannel'
+    title: Двач
+    check: ok
+    latest: '2026-11-29T08:08:01+00:00'
+    messages_on_preview: 9
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_e1_news
+  name: E1.RU | Новости Екатеринбурга
+  type: федеральное_сми
+  role: media
+  site: https://t.me/e1_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@e1_news'
+    title: E1.RU | Новости Екатеринбурга
+    check: ok
+    latest: '2026-11-29T08:11:32+00:00'
+    messages_on_preview: 8
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_fontankaspb
+  name: Фонтанка SPB Online
+  type: федеральное_сми
+  role: media
+  site: https://t.me/fontankaspb
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@fontankaspb'
+    title: Фонтанка SPB Online
+    check: ok
+    latest: '2026-11-29T08:19:25+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_forbesrussia
+  name: Forbes Russia
+  type: федеральное_сми
+  role: media
+  site: https://t.me/forbesrussia
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@forbesrussia'
+    title: Forbes Russia
+    check: ok
+    latest: '2026-11-29T07:56:01+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_istories_media
+  name: Важные истории
+  type: федеральное_сми
+  role: media
+  site: https://t.me/istories_media
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@istories_media'
+    title: Важные истории
+    check: ok
+    latest: '2026-11-29T08:02:52+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_karaulny
+  name: Караульный Z
+  type: telegram_public
+  role: public
+  site: https://t.me/karaulny
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@karaulny'
+    title: Караульный Z
+    check: ok
+    latest: '2026-11-29T07:48:15+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_kommersant
+  name: Коммерсантъ
+  type: федеральное_сми
+  role: media
+  site: https://t.me/kommersant
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kommersant'
+    title: Коммерсантъ
+    check: ok
+    latest: '2026-11-29T07:41:48+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_mash
+  name: Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mash'
+    title: Mash
+    check: ok
+    latest: '2026-11-29T08:10:37+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_mashkomnata
+  name: Mash Room
+  type: telegram_public
+  role: public
+  site: https://t.me/mashkomnata
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mashkomnata'
+    title: Mash Room
+    check: ok
+    latest: '2026-11-28T14:01:17+00:00'
+    messages_on_preview: 10
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_meduzalive
+  name: Медуза — LIVE
+  type: федеральное_сми
+  role: media
+  site: https://t.me/meduzalive
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@meduzalive'
+    title: Медуза — LIVE
+    check: ok
+    latest: '2026-11-29T08:00:33+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_milinfolive
+  name: Военный Осведомитель
+  type: telegram_public
+  role: public
+  site: https://t.me/milinfolive
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@milinfolive'
+    title: Военный Осведомитель
+    check: ok
+    latest: '2026-11-29T08:28:58+00:00'
+    messages_on_preview: 8
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_moscowtimes_ru
+  name: The Moscow Times | Independent news from Russia since 1992
+  type: федеральное_сми
+  role: media
+  site: https://t.me/moscowtimes_ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@moscowtimes_ru'
+    title: The Moscow Times | Independent news from Russia since 1992
+    check: ok
+    latest: '2026-11-29T07:50:59+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_ngs_news
+  name: НГС — новости Новосибирска
+  type: федеральное_сми
+  role: media
+  site: https://t.me/ngs_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ngs_news'
+    title: НГС — новости Новосибирска
+    check: ok
+    latest: '2026-11-29T08:29:58+00:00'
+    messages_on_preview: 13
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_novosti_efir
+  name: Прямой Эфир • Новости
+  type: telegram_public
+  role: public
+  site: https://t.me/novosti_efir
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@novosti_efir'
+    title: Прямой Эфир • Новости
+    check: ok
+    latest: '2026-11-29T08:32:38+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_oldlentach
+  name: Лентач
+  type: telegram_public
+  role: public
+  site: https://t.me/oldlentach
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@oldlentach'
+    title: Лентач
+    check: ok
+    latest: '2026-11-29T08:00:01+00:00'
+    messages_on_preview: 16
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_opersvodki
+  name: Оперативные сводки
+  type: telegram_public
+  role: public
+  site: https://t.me/opersvodki
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@opersvodki'
+    title: Оперативные сводки
+    check: ok
+    latest: '2026-11-29T07:48:27+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_ostorozhno_novosti
+  name: Осторожно, новости
+  type: telegram_public
+  role: public
+  site: https://t.me/ostorozhno_novosti
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ostorozhno_novosti'
+    title: Осторожно, новости
+    check: ok
+    latest: '2026-11-29T08:23:05+00:00'
+    messages_on_preview: 8
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_ovdinfo
+  name: ОВД-Инфо
+  type: федеральное_сми
+  role: media
+  site: https://t.me/ovdinfo
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ovdinfo'
+    title: ОВД-Инфо
+    check: ok
+    latest: '2026-11-27T15:18:18+00:00'
+    messages_on_preview: 12
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_paperpaper_ru
+  name: 'Бумага: всё о Петербурге'
+  type: федеральное_сми
+  role: media
+  site: https://t.me/paperpaper_ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@paperpaper_ru'
+    title: 'Бумага: всё о Петербурге'
+    check: ok
+    latest: '2026-11-29T08:03:55+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_rbc_news
+  name: РБК. Новости. Главное
+  type: федеральное_сми
+  role: media
+  site: https://t.me/rbc_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@rbc_news'
+    title: РБК. Новости. Главное
+    check: ok
+    latest: '2026-11-29T08:20:29+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_readovkanews
+  name: Readovka
+  type: telegram_public
+  role: public
+  site: https://t.me/readovkanews
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@readovkanews'
+    title: Readovka
+    check: ok
+    latest: '2026-11-29T08:10:22+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_regionalny
+  name: Регионал
+  type: telegram_public
+  role: public
+  site: https://t.me/regionalny
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@regionalny'
+    title: Регионал
+    check: ok
+    latest: '2026-11-29T07:59:06+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_rybar
+  name: Рыбарь
+  type: telegram_public
+  role: public
+  site: https://t.me/rybar
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@rybar'
+    title: Рыбарь
+    check: ok
+    latest: '2026-11-29T08:01:58+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_shot_shot
+  name: SHOT
+  type: telegram_public
+  role: public
+  site: https://t.me/shot_shot
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@shot_shot'
+    title: SHOT
+    check: ok
+    latest: '2026-11-29T08:30:33+00:00'
+    messages_on_preview: 12
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_sotaproject
+  name: SOTA
+  type: telegram_public
+  role: public
+  site: https://t.me/sotaproject
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@sotaproject'
+    title: SOTA
+    check: ok
+    latest: '2026-11-29T08:25:21+00:00'
+    messages_on_preview: 16
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_theinsider
+  name: The Insider
+  type: федеральное_сми
+  role: media
+  site: https://t.me/theinsider
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@theinsider'
+    title: The Insider
+    check: ok
+    latest: '2026-11-29T08:18:16+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_tvrain
+  name: Дождь | Новости
+  type: федеральное_сми
+  role: media
+  site: https://t.me/tvrain
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@tvrain'
+    title: Дождь | Новости
+    check: ok
+    latest: '2026-11-29T08:05:30+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_vedomosti
+  name: ВЕДОМОСТИ
+  type: федеральное_сми
+  role: media
+  site: https://t.me/vedomosti
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@vedomosti'
+    title: ВЕДОМОСТИ
+    check: ok
+    latest: '2026-11-29T08:04:01+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_wargonzo
+  name: WarGonzo
+  type: telegram_public
+  role: public
+  site: https://t.me/wargonzo
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@wargonzo'
+    title: WarGonzo
+    check: ok
+    latest: '2026-11-29T07:21:23+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+- id: tg_maykop_news
+  name: Майкопские новости
+  type: telegram_public
+  role: public
+  site: https://t.me/maykop_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@maykop_news'
+    title: Майкопские новости
+    check: ok
+    latest: '2026-11-27T12:30:16+00:00'
+    messages_on_preview: 4
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Адыгея
+  federal_district: Южный
+  region_code: '01'
+- id: tg_mash_batash
+  name: Mash Batash
+  type: telegram_public
+  role: public
+  site: https://t.me/mash_batash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mash_batash'
+    title: Mash Batash
+    check: ok
+    latest: '2026-11-29T08:16:20+00:00'
+    messages_on_preview: 19
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Башкортостан
+  federal_district: Приволжский
+  region_code: '02'
+- id: tg_ufa1news
+  name: UFA1 | Новости Уфы и Башкортостана
+  type: региональное_сми
+  role: media
+  site: https://t.me/ufa1news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ufa1news'
+    title: UFA1 | Новости Уфы и Башкортостана
+    check: ok
+    latest: '2026-11-29T07:30:44+00:00'
+    messages_on_preview: 6
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Башкортостан
+  federal_district: Приволжский
+  region_code: '02'
+- id: tg_ulanude_news
+  name: Новости Улан-Удэ
+  type: telegram_public
+  role: public
+  site: https://t.me/ulanude_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ulanude_news'
+    title: Новости Улан-Удэ
+    check: ok
+    latest: '2026-11-29T06:17:35+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Бурятия
+  federal_district: Дальневосточный
+  region_code: '03'
+- id: tg_mash_gor
+  name: Mash Gor
+  type: telegram_public
+  role: public
+  site: https://t.me/mash_gor
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mash_gor'
+    title: Mash Gor
+    check: ok
+    latest: '2026-11-28T15:00:38+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Дагестан
+  federal_district: Северо-Кавказский
+  region_code: '05'
+- id: tg_bnkomi
+  name: БНК
+  type: региональное_сми
+  role: media
+  site: https://t.me/bnkomi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@bnkomi'
+    title: БНК
+    check: ok
+    latest: '2026-11-29T08:15:29+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Коми
+  federal_district: Северо-Западный
+  region_code: '11'
+- id: tg_komiinform
+  name: Комиинформ
+  type: региональное_сми
+  role: media
+  site: https://t.me/komiinform
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@komiinform'
+    title: Комиинформ
+    check: ok
+    latest: '2026-11-29T08:36:18+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Коми
+  federal_district: Северо-Западный
+  region_code: '11'
+- id: tg_izvmor
+  name: Известия Мордовии
+  type: региональное_сми
+  role: media
+  site: https://t.me/izvmor
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@izvmor'
+    title: Известия Мордовии
+    check: ok
+    latest: '2026-11-29T08:06:01+00:00'
+    messages_on_preview: 9
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Мордовия
+  federal_district: Приволжский
+  region_code: '13'
+- id: tg_mash_iptash
+  name: Mash Iptash
+  type: telegram_public
+  role: public
+  site: https://t.me/mash_iptash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mash_iptash'
+    title: Mash Iptash
+    check: ok
+    latest: '2026-11-28T21:45:02+00:00'
+    messages_on_preview: 19
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Татарстан
+  federal_district: Приволжский
+  region_code: '16'
+- id: tg_news116ru
+  name: 116.RU | Новости Казани и Татарстана
+  type: региональное_сми
+  role: media
+  site: https://t.me/news116ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news116ru'
+    title: 116.RU | Новости Казани и Татарстана
+    check: ok
+    latest: '2026-11-29T05:25:02+00:00'
+    messages_on_preview: 14
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Татарстан
+  federal_district: Приволжский
+  region_code: '16'
+- id: tg_kyzyl_news
+  name: Новости Кызыл
+  type: telegram_public
+  role: public
+  site: https://t.me/kyzyl_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kyzyl_news'
+    title: Новости Кызыл
+    check: ok
+    latest: '2026-11-28T12:55:26+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Тыва
+  federal_district: Сибирский
+  region_code: '17'
+- id: tg_udmurt_news
+  name: УДМУРТИЯ 18
+  type: telegram_public
+  role: public
+  site: https://t.me/udmurt_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@udmurt_news'
+    title: УДМУРТИЯ 18
+    check: ok
+    latest: '2026-11-26T15:06:31+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Удмуртская Республика
+  federal_district: Приволжский
+  region_code: '18'
+- id: tg_abakan_news
+  name: Новости ХАКАСИИ
+  type: telegram_public
+  role: public
+  site: https://t.me/abakan_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@abakan_news'
+    title: Новости ХАКАСИИ
+    check: ok
+    latest: '2026-11-29T06:17:16+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Хакасия
+  federal_district: Сибирский
+  region_code: '19'
+- id: tg_chechnyatoday
+  name: Чечня Сегодня
+  type: региональное_сми
+  role: media
+  site: https://t.me/chechnyatoday
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@chechnyatoday'
+    title: Чечня Сегодня
+    check: ok
+    latest: '2026-11-28T22:46:15+00:00'
+    messages_on_preview: 3
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Чеченская Республика
+  federal_district: Северо-Кавказский
+  region_code: '20'
+- id: tg_chuvashia_news
+  name: Новости Чувашии
+  type: telegram_public
+  role: public
+  site: https://t.me/chuvashia_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@chuvashia_news'
+    title: Новости Чувашии
+    check: ok
+    latest: '2026-11-03T10:08:27+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Чувашская Республика
+  federal_district: Приволжский
+  region_code: '21'
+- id: tg_ngs22ru_news
+  name: Новости Барнаула и Алтая | НГС22
+  type: региональное_сми
+  role: media
+  site: https://t.me/ngs22ru_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ngs22ru_news'
+    title: Новости Барнаула и Алтая | НГС22
+    check: ok
+    latest: '2026-11-29T07:55:13+00:00'
+    messages_on_preview: 8
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Алтайский край
+  federal_district: Сибирский
+  region_code: '22'
+- id: tg_kub_mash
+  name: Kub Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/kub_mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kub_mash'
+    title: Kub Mash
+    check: ok
+    latest: '2026-11-28T17:01:57+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Краснодарский край
+  federal_district: Южный
+  region_code: '23'
+- id: tg_news_93_ru
+  name: 93.RU | Новости Краснодара и края
+  type: региональное_сми
+  role: media
+  site: https://t.me/news_93_ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news_93_ru'
+    title: 93.RU | Новости Краснодара и края
+    check: ok
+    latest: '2026-11-29T07:59:03+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Краснодарский край
+  federal_district: Южный
+  region_code: '23'
+- id: tg_kras_mash
+  name: Kras Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/kras_mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kras_mash'
+    title: Kras Mash
+    check: ok
+    latest: '2026-11-29T08:24:41+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Красноярский край
+  federal_district: Сибирский
+  region_code: '24'
+- id: tg_ngs24_krsk
+  name: NGS24.RU — Новости Красноярска
+  type: региональное_сми
+  role: media
+  site: https://t.me/ngs24_krsk
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ngs24_krsk'
+    title: NGS24.RU — Новости Красноярска
+    check: ok
+    latest: '2026-11-29T08:05:01+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Красноярский край
+  federal_district: Сибирский
+  region_code: '24'
+- id: tg_primamedia
+  name: PrimaMedia.Приморье
+  type: региональное_сми
+  role: media
+  site: https://t.me/primamedia
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@primamedia'
+    title: PrimaMedia.Приморье
+    check: ok
+    latest: '2026-11-29T08:20:06+00:00'
+    messages_on_preview: 12
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Приморский край
+  federal_district: Дальневосточный
+  region_code: '25'
+- id: tg_bloknot_stavropol
+  name: Блокнот Ставрополь
+  type: telegram_public
+  role: public
+  site: https://t.me/bloknot_stavropol
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@bloknot_stavropol'
+    title: Блокнот Ставрополь
+    check: ok
+    latest: '2026-11-29T08:19:46+00:00'
+    messages_on_preview: 16
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ставропольский край
+  federal_district: Северо-Кавказский
+  region_code: '26'
+- id: tg_stavropol_smi
+  name: Новости Ставрополя и Края
+  type: telegram_public
+  role: public
+  site: https://t.me/stavropol_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@stavropol_smi'
+    title: Новости Ставрополя и Края
+    check: ok
+    latest: '2026-11-29T08:02:02+00:00'
+    messages_on_preview: 14
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ставропольский край
+  federal_district: Северо-Кавказский
+  region_code: '26'
+- id: tg_amur_mash
+  name: Amur Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/amur_mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@amur_mash'
+    title: Amur Mash
+    check: ok
+    latest: '2026-11-29T05:02:20+00:00'
+    messages_on_preview: 12
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Хабаровский край
+  federal_district: Дальневосточный
+  region_code: '27'
+- id: tg_habinfo
+  name: Хабинфо / habinfo.ru
+  type: региональное_сми
+  role: media
+  site: https://t.me/habinfo
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@habinfo'
+    title: Хабинфо / habinfo.ru
+    check: ok
+    latest: '2026-11-29T08:24:06+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Хабаровский край
+  federal_district: Дальневосточный
+  region_code: '27'
+- id: tg_arh_29ru
+  name: 29.RU | Новости Архангельска
+  type: региональное_сми
+  role: media
+  site: https://t.me/arh_29ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@arh_29ru'
+    title: 29.RU | Новости Архангельска
+    check: ok
+    latest: '2026-11-29T06:44:08+00:00'
+    messages_on_preview: 10
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Архангельская область
+  federal_district: Северо-Западный
+  region_code: '29'
+- id: tg_thenewsbelgorod
+  name: Белгород Новости
+  type: telegram_public
+  role: public
+  site: https://t.me/thenewsbelgorod
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@thenewsbelgorod'
+    title: Белгород Новости
+    check: ok
+    latest: '2026-11-29T07:23:03+00:00'
+    messages_on_preview: 19
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Белгородская область
+  federal_district: Центральный
+  region_code: '31'
+- id: tg_newsbryanskru
+  name: Новости Брянска
+  type: telegram_public
+  role: public
+  site: https://t.me/newsbryanskru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@newsbryanskru'
+    title: Новости Брянска
+    check: ok
+    latest: '2026-11-29T08:01:12+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Брянская область
+  federal_district: Центральный
+  region_code: '32'
+- id: tg_smi_vladimir
+  name: Новости Владимира и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/smi_vladimir
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@smi_vladimir'
+    title: Новости Владимира и Области
+    check: ok
+    latest: '2026-11-29T08:16:18+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Владимирская область
+  federal_district: Центральный
+  region_code: '33'
+- id: tg_newsv1
+  name: V1.RU | Новости Волгограда
+  type: региональное_сми
+  role: media
+  site: https://t.me/newsv1
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@newsv1'
+    title: V1.RU | Новости Волгограда
+    check: ok
+    latest: '2026-11-29T08:27:59+00:00'
+    messages_on_preview: 12
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Волгоградская область
+  federal_district: Южный
+  region_code: '34'
+- id: tg_moe_online
+  name: Моё! Online. Воронеж
+  type: региональное_сми
+  role: media
+  site: https://t.me/moe_online
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@moe_online'
+    title: Моё! Online. Воронеж
+    check: ok
+    latest: '2026-11-29T08:08:38+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Воронежская область
+  federal_district: Центральный
+  region_code: '36'
+- id: tg_voronezh1ru
+  name: Воронеж Сейчас
+  type: региональное_сми
+  role: media
+  site: https://t.me/voronezh1ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@voronezh1ru'
+    title: Воронеж Сейчас
+    check: ok
+    latest: '2026-11-29T08:03:42+00:00'
+    messages_on_preview: 8
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Воронежская область
+  federal_district: Центральный
+  region_code: '36'
+- id: tg_ivanovo_smi
+  name: Новости Иваново и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/ivanovo_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ivanovo_smi'
+    title: Новости Иваново и Области
+    check: ok
+    latest: '2026-11-29T08:02:44+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ивановская область
+  federal_district: Центральный
+  region_code: '37'
+- id: tg_babr_mash
+  name: Babr Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/babr_mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@babr_mash'
+    title: Babr Mash
+    check: ok
+    latest: '2026-11-29T07:02:09+00:00'
+    messages_on_preview: 14
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Иркутская область
+  federal_district: Сибирский
+  region_code: '38'
+- id: tg_ircity_ru
+  name: IrCity.ru | Новости Иркутска | Байкала | Ангарска | Братска
+  type: региональное_сми
+  role: media
+  site: https://t.me/ircity_ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ircity_ru'
+    title: IrCity.ru | Новости Иркутска | Байкала | Ангарска | Братска
+    check: ok
+    latest: '2026-11-29T08:09:58+00:00'
+    messages_on_preview: 7
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Иркутская область
+  federal_district: Сибирский
+  region_code: '38'
+- id: tg_amber_mash
+  name: Amber Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/amber_mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@amber_mash'
+    title: Amber Mash
+    check: ok
+    latest: '2026-11-28T16:49:27+00:00'
+    messages_on_preview: 12
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Калининградская область
+  federal_district: Северо-Западный
+  region_code: '39'
+- id: tg_rugrad
+  name: RUGRAD - Новости Калининграда, аналитика, видео
+  type: региональное_сми
+  role: media
+  site: https://t.me/rugrad
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@rugrad'
+    title: RUGRAD - Новости Калининграда, аналитика, видео
+    check: ok
+    latest: '2026-11-29T07:08:18+00:00'
+    messages_on_preview: 9
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Калининградская область
+  federal_district: Северо-Западный
+  region_code: '39'
+- id: tg_kaluga_smi
+  name: Новости Калуги и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/kaluga_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kaluga_smi'
+    title: Новости Калуги и Области
+    check: ok
+    latest: '2026-11-29T08:03:30+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Калужская область
+  federal_district: Центральный
+  region_code: '40'
+- id: tg_kamchatinfo
+  name: «КАМЧАТКА-ИНФОРМ»
+  type: региональное_сми
+  role: media
+  site: https://t.me/kamchatinfo
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kamchatinfo'
+    title: «КАМЧАТКА-ИНФОРМ»
+    check: ok
+    latest: '2026-11-29T08:20:02+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Камчатский край
+  federal_district: Дальневосточный
+  region_code: '41'
+- id: tg_kamchatka_smi
+  name: Новости Камчатки
+  type: telegram_public
+  role: public
+  site: https://t.me/kamchatka_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kamchatka_smi'
+    title: Новости Камчатки
+    check: ok
+    latest: '2026-11-29T08:02:48+00:00'
+    messages_on_preview: 13
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Камчатский край
+  federal_district: Дальневосточный
+  region_code: '41'
+- id: tg_ngs42
+  name: NGS42.RU | Новости Кузбасса и Кемерово
+  type: региональное_сми
+  role: media
+  site: https://t.me/ngs42
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ngs42'
+    title: NGS42.RU | Новости Кузбасса и Кемерово
+    check: ok
+    latest: '2026-11-29T07:38:39+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Кемеровская область — Кузбасс
+  federal_district: Сибирский
+  region_code: '42'
+- id: tg_kostroma_smi
+  name: Новости Костромы и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/kostroma_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kostroma_smi'
+    title: Новости Костромы и Области
+    check: ok
+    latest: '2026-11-29T08:04:02+00:00'
+    messages_on_preview: 16
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Костромская область
+  federal_district: Центральный
+  region_code: '44'
+- id: tg_kurgan_45_RU
+  name: 45.RU | Новости Кургана
+  type: региональное_сми
+  role: media
+  site: https://t.me/kurgan_45_RU
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@kurgan_45_RU'
+    title: 45.RU | Новости Кургана
+    check: ok
+    latest: '2026-11-29T08:25:13+00:00'
+    messages_on_preview: 6
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Курганская область
+  federal_district: Уральский
+  region_code: '45'
+- id: tg_lipetsk_smi
+  name: Новости Липецка и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/lipetsk_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@lipetsk_smi'
+    title: Новости Липецка и Области
+    check: ok
+    latest: '2026-11-29T08:01:21+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Липецкая область
+  federal_district: Центральный
+  region_code: '48'
+- id: tg_news_lipetsk
+  name: Липецк новости (и не только)
+  type: telegram_public
+  role: public
+  site: https://t.me/news_lipetsk
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news_lipetsk'
+    title: Липецк новости (и не только)
+    check: ok
+    latest: '2026-11-29T05:52:20+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Липецкая область
+  federal_district: Центральный
+  region_code: '48'
+- id: tg_magadanmedia
+  name: 📢MagadanMedia.ru
+  type: региональное_сми
+  role: media
+  site: https://t.me/magadanmedia
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@magadanmedia'
+    title: 📢MagadanMedia.ru
+    check: ok
+    latest: '2026-11-29T06:48:18+00:00'
+    messages_on_preview: 10
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Магаданская область
+  federal_district: Дальневосточный
+  region_code: '49'
+- id: tg_mosobl_news
+  name: В пределах и за МКАДом
+  type: telegram_public
+  role: public
+  site: https://t.me/mosobl_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mosobl_news'
+    title: В пределах и за МКАДом
+    check: ok
+    latest: '2026-11-26T15:15:05+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Московская область
+  federal_district: Центральный
+  region_code: '50'
+- id: tg_mash_nimash
+  name: Ni Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/mash_nimash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mash_nimash'
+    title: Ni Mash
+    check: ok
+    latest: '2026-11-29T08:21:11+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Нижегородская область
+  federal_district: Приволжский
+  region_code: '52'
+- id: tg_nn_ru
+  name: Новости Нижнего Новгорода | NN.RU
+  type: региональное_сми
+  role: media
+  site: https://t.me/nn_ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@nn_ru'
+    title: Новости Нижнего Новгорода | NN.RU
+    check: ok
+    latest: '2026-11-29T07:27:26+00:00'
+    messages_on_preview: 7
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Нижегородская область
+  federal_district: Приволжский
+  region_code: '52'
+- id: tg_mash_siberia
+  name: Mash Siberia
+  type: telegram_public
+  role: public
+  site: https://t.me/mash_siberia
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mash_siberia'
+    title: Mash Siberia
+    check: ok
+    latest: '2026-11-29T07:18:59+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Новосибирская область
+  federal_district: Сибирский
+  region_code: '54'
+- id: tg_ngs55news
+  name: Новости Омска | NGS55
+  type: региональное_сми
+  role: media
+  site: https://t.me/ngs55news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ngs55news'
+    title: Новости Омска | NGS55
+    check: ok
+    latest: '2026-11-29T08:32:06+00:00'
+    messages_on_preview: 10
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Омская область
+  federal_district: Сибирский
+  region_code: '55'
+- id: tg_orenburg_24_7
+  name: Оренбург 24/7 | Орск
+  type: региональное_сми
+  role: media
+  site: https://t.me/orenburg_24_7
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@orenburg_24_7'
+    title: Оренбург 24/7 | Орск
+    check: ok
+    latest: '2026-11-29T07:53:59+00:00'
+    messages_on_preview: 6
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Оренбургская область
+  federal_district: Приволжский
+  region_code: '56'
+- id: tg_orel_smi
+  name: Новости Орел и Область
+  type: telegram_public
+  role: public
+  site: https://t.me/orel_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@orel_smi'
+    title: Новости Орел и Область
+    check: ok
+    latest: '2026-11-29T08:01:44+00:00'
+    messages_on_preview: 16
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Орловская область
+  federal_district: Центральный
+  region_code: '57'
+- id: tg_news59ru
+  name: 59.RU | Новости Перми
+  type: региональное_сми
+  role: media
+  site: https://t.me/news59ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news59ru'
+    title: 59.RU | Новости Перми
+    check: ok
+    latest: '2026-11-29T07:41:37+00:00'
+    messages_on_preview: 8
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Пермский край
+  federal_district: Приволжский
+  region_code: '59'
+- id: tg_informpskov
+  name: Псковское Агентство Информации
+  type: региональное_сми
+  role: media
+  site: https://t.me/informpskov
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@informpskov'
+    title: Псковское Агентство Информации
+    check: ok
+    latest: '2026-11-28T20:03:15+00:00'
+    messages_on_preview: 7
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Псковская область
+  federal_district: Северо-Западный
+  region_code: '60'
+- id: tg_bloknot_rostov
+  name: Блокнот Ростов
+  type: telegram_public
+  role: public
+  site: https://t.me/bloknot_rostov
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@bloknot_rostov'
+    title: Блокнот Ростов
+    check: ok
+    latest: '2026-11-29T07:52:50+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ростовская область
+  federal_district: Южный
+  region_code: '61'
+- id: tg_don_mash
+  name: Don Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/don_mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@don_mash'
+    title: Don Mash
+    check: ok
+    latest: '2026-11-29T08:06:48+00:00'
+    messages_on_preview: 18
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ростовская область
+  federal_district: Южный
+  region_code: '61'
+- id: tg_news161ru
+  name: Новости Ростова | 161.RU
+  type: региональное_сми
+  role: media
+  site: https://t.me/news161ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news161ru'
+    title: Новости Ростова | 161.RU
+    check: ok
+    latest: '2026-11-29T08:25:28+00:00'
+    messages_on_preview: 9
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ростовская область
+  federal_district: Южный
+  region_code: '61'
+- id: tg_ya62ru
+  name: Новости Рязани YA62
+  type: региональное_сми
+  role: media
+  site: https://t.me/ya62ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ya62ru'
+    title: Новости Рязани YA62
+    check: ok
+    latest: '2026-11-29T08:20:37+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Рязанская область
+  federal_district: Центральный
+  region_code: '62'
+- id: tg_news63ru
+  name: 63.RU | НОВОСТИ САМАРЫ | ТОЛЬЯТТИ
+  type: региональное_сми
+  role: media
+  site: https://t.me/news63ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news63ru'
+    title: 63.RU | НОВОСТИ САМАРЫ | ТОЛЬЯТТИ
+    check: ok
+    latest: '2026-11-29T08:27:33+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Самарская область
+  federal_district: Приволжский
+  region_code: '63'
+- id: tg_url_mash
+  name: Ural Mash
+  type: telegram_public
+  role: public
+  site: https://t.me/url_mash
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@url_mash'
+    title: Ural Mash
+    check: ok
+    latest: '2026-11-29T07:51:10+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Свердловская область
+  federal_district: Уральский
+  region_code: '66'
+- id: tg_smolensk_smi
+  name: Новости Смоленска и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/smolensk_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@smolensk_smi'
+    title: Новости Смоленска и Области
+    check: ok
+    latest: '2026-11-29T07:31:37+00:00'
+    messages_on_preview: 10
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Смоленская область
+  federal_district: Центральный
+  region_code: '67'
+- id: tg_tambov_smi
+  name: Новости Тамбова и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/tambov_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@tambov_smi'
+    title: Новости Тамбова и Области
+    check: ok
+    latest: '2026-11-29T08:05:01+00:00'
+    messages_on_preview: 13
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Тамбовская область
+  federal_district: Центральный
+  region_code: '68'
+- id: tg_tver_smi
+  name: Новости Твери и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/tver_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@tver_smi'
+    title: Новости Твери и Области
+    check: ok
+    latest: '2026-11-29T08:04:10+00:00'
+    messages_on_preview: 10
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Тверская область
+  federal_district: Центральный
+  region_code: '69'
+- id: tg_tomsk_smi
+  name: Новости Томска и Области
+  type: telegram_public
+  role: public
+  site: https://t.me/tomsk_smi
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@tomsk_smi'
+    title: Новости Томска и Области
+    check: ok
+    latest: '2026-11-29T08:05:23+00:00'
+    messages_on_preview: 17
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Томская область
+  federal_district: Сибирский
+  region_code: '70'
+- id: tg_newstula
+  name: Тульские новости
+  type: telegram_public
+  role: public
+  site: https://t.me/newstula
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@newstula'
+    title: Тульские новости
+    check: ok
+    latest: '2026-11-29T08:31:24+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Тульская область
+  federal_district: Центральный
+  region_code: '71'
+- id: tg_news_72ru
+  name: Новости Тюмени | 72.RU
+  type: региональное_сми
+  role: media
+  site: https://t.me/news_72ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news_72ru'
+    title: Новости Тюмени | 72.RU
+    check: ok
+    latest: '2026-11-29T08:17:09+00:00'
+    messages_on_preview: 8
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Тюменская область
+  federal_district: Уральский
+  region_code: '72'
+- id: tg_ulpravda
+  name: Ulpravda.ru. Новости Ульяновска
+  type: региональное_сми
+  role: media
+  site: https://t.me/ulpravda
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@ulpravda'
+    title: Ulpravda.ru. Новости Ульяновска
+    check: ok
+    latest: '2026-11-29T07:20:07+00:00'
+    messages_on_preview: 11
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ульяновская область
+  federal_district: Приволжский
+  region_code: '73'
+- id: tg_news_74ru
+  name: 74.RU| Новости Челябинска
+  type: региональное_сми
+  role: media
+  site: https://t.me/news_74ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news_74ru'
+    title: 74.RU| Новости Челябинска
+    check: ok
+    latest: '2026-11-29T08:15:03+00:00'
+    messages_on_preview: 4
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Челябинская область
+  federal_district: Уральский
+  region_code: '74'
+- id: tg_chitaru75
+  name: Chita.Ru | Новости Читы
+  type: региональное_сми
+  role: media
+  site: https://t.me/chitaru75
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@chitaru75'
+    title: Chita.Ru | Новости Читы
+    check: ok
+    latest: '2026-11-29T08:23:01+00:00'
+    messages_on_preview: 13
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Забайкальский край
+  federal_district: Дальневосточный
+  region_code: '75'
+- id: tg_news76
+  name: 76.ru - Ярославль онлайн
+  type: региональное_сми
+  role: media
+  site: https://t.me/news76
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news76'
+    title: 76.ru - Ярославль онлайн
+    check: ok
+    latest: '2026-11-29T08:13:36+00:00'
+    messages_on_preview: 6
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ярославская область
+  federal_district: Центральный
+  region_code: '76'
+- id: tg_moslenta
+  name: Мосфид • Новости Москвы
+  type: telegram_public
+  role: public
+  site: https://t.me/moslenta
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@moslenta'
+    title: Мосфид • Новости Москвы
+    check: ok
+    latest: '2026-11-29T08:20:14+00:00'
+    messages_on_preview: 19
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: город Москва
+  federal_district: Центральный
+  region_code: '77'
+- id: tg_msk1_news
+  name: MSK1.RU | Новости Москвы | Россия
+  type: региональное_сми
+  role: media
+  site: https://t.me/msk1_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@msk1_news'
+    title: MSK1.RU | Новости Москвы | Россия
+    check: ok
+    latest: '2026-11-29T08:00:01+00:00'
+    messages_on_preview: 6
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: город Москва
+  federal_district: Центральный
+  region_code: '77'
+- id: tg_mashmoyka
+  name: Mash на Мойке
+  type: telegram_public
+  role: public
+  site: https://t.me/mashmoyka
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mashmoyka'
+    title: Mash на Мойке
+    check: ok
+    latest: '2026-11-28T15:00:29+00:00'
+    messages_on_preview: 16
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: город Санкт-Петербург
+  federal_district: Северо-Западный
+  region_code: '78'
+- id: tg_spb_online
+  name: Питер online | Санкт-Петербург
+  type: telegram_public
+  role: public
+  site: https://t.me/spb_online
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@spb_online'
+    title: Питер online | Санкт-Петербург
+    check: ok
+    latest: '2026-11-29T07:29:01+00:00'
+    messages_on_preview: 9
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: город Санкт-Петербург
+  federal_district: Северо-Западный
+  region_code: '78'
+- id: tg_eao_news
+  name: Автономия News
+  type: telegram_public
+  role: public
+  site: https://t.me/eao_news
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@eao_news'
+    title: Автономия News
+    check: ok
+    latest: '2026-11-28T09:28:25+00:00'
+    messages_on_preview: 4
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Еврейская автономная область
+  federal_district: Дальневосточный
+  region_code: '79'
+- id: tg_news_86ru
+  name: 86.RU Новости Югры | Ханты-Мансийск | ХМАО | Югра
+  type: региональное_сми
+  role: media
+  site: https://t.me/news_86ru
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@news_86ru'
+    title: 86.RU Новости Югры | Ханты-Мансийск | ХМАО | Югра
+    check: ok
+    latest: '2026-11-29T07:31:14+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Ханты-Мансийский автономный округ — Югра
+  federal_district: Уральский
+  region_code: '86'
+- id: tg_krymrealii
+  name: Крым.Реалии
+  type: региональное_сми
+  role: media
+  site: https://t.me/krymrealii
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@krymrealii'
+    title: Крым.Реалии
+    check: ok
+    latest: '2026-11-29T07:51:46+00:00'
+    messages_on_preview: 16
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Крым
+  federal_district: Южный
+  region_code: '91'
+- id: tg_mash_na_volne
+  name: Mash на волне
+  type: telegram_public
+  role: public
+  site: https://t.me/mash_na_volne
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@mash_na_volne'
+    title: Mash на волне
+    check: ok
+    latest: '2026-11-28T14:45:01+00:00'
+    messages_on_preview: 20
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: Республика Крым
+  federal_district: Южный
+  region_code: '91'
+- id: tg_forpost_sev
+  name: ForPost. Новости Севастополя
+  type: региональное_сми
+  role: media
+  site: https://t.me/forpost_sev
+  status: telegram_ok
+  rss: []
+  telegram:
+    username: '@forpost_sev'
+    title: ForPost. Новости Севастополя
+    check: ok
+    latest: '2026-11-29T07:31:24+00:00'
+    messages_on_preview: 15
+    note: Проверено публичным превью t.me/s (свежие посты).
+  notes: Добавлено в 0.10.1 для детектора вбросов / регионального покрытия.
+  region: город Севастополь
+  federal_district: Южный
+  region_code: '92'
