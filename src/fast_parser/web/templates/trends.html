@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Тренды — fast_parser{% endblock %}
+{% block head %}
+  <link rel="stylesheet" href="/static/uPlot.min.css">
+{% endblock %}
+{% block body %}
+<section class="panel" id="trends-page">
+  <h1>Тренды и графики</h1>
+  <p class="hint">
+    Агрегаты по {{ report.grain }} · статей {{ report.articles }} ·
+    {{ "%.2f"|format(report.elapsed_seconds) }} с ({{ report.engine }}).
+    Клик по точке графика или ячейке тепловой таблицы открывает ленту с теми же фильтрами.
+  </p>
+
+  <form method="get" action="/trends" class="filters trends-filters" id="trends-form">
+    <fieldset class="export-block">
+      <legend>Период</legend>
+      <div class="export-presets">
+        <button type="button" data-period="7d">7 дней</button>
+        <button type="button" data-period="30d">30 дней</button>
+        <button type="button" data-period="365d">Год</button>
+        <button type="button" data-period="all">Всё</button>
+      </div>
+      <label>Период
+        <select name="period" id="trends-period">
+          <option value="" {% if not filters.period %}selected{% endif %}>произвольный</option>
+          <option value="7d" {% if filters.period == '7d' %}selected{% endif %}>7 дней</option>
+          <option value="30d" {% if filters.period == '30d' %}selected{% endif %}>30 дней</option>
+          <option value="365d" {% if filters.period == '365d' %}selected{% endif %}>год</option>
+          <option value="all" {% if filters.period == 'all' %}selected{% endif %}>всё время</option>
+        </select>
+      </label>
+      <label>С даты <input type="date" name="date_from" id="trends-date-from" value="{{ filters.date_from or '' }}"></label>
+      <label>По дату <input type="date" name="date_to" id="trends-date-to" value="{{ filters.date_to or '' }}"></label>
+    </fieldset>
+
+    <fieldset class="export-block">
+      <legend>Разрезы</legend>
+      <label>Регион
+        <select name="region" multiple size="4">
+          {% for name in choices.region_names %}
+          <option value="{{ name }}" {% if name in filters.regions %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>ФО
+        <select name="federal_district" multiple size="4">
+          {% for name in choices.districts %}
+          <option value="{{ name }}" {% if name in filters.districts %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Рубрика
+        <select name="category" multiple size="4">
+          {% for name in choices.categories %}
+          <option value="{{ name }}" {% if name in filters.categories %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Тональность
+        <select name="sentiment" multiple size="3">
+          {% for name in ['positive','neutral','negative'] %}
+          <option value="{{ name }}" {% if name in filters.sentiments %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Риск
+        <select name="fake_view">
+          <option value="" {% if not filters.fake_view %}selected{% endif %}>все</option>
+          <option value="suspicious" {% if filters.fake_view == 'suspicious' %}selected{% endif %}>подозрительные</option>
+          <option value="only" {% if filters.fake_view == 'only' %}selected{% endif %}>возможно фейк</option>
+          <option value="review" {% if filters.fake_view == 'review' %}selected{% endif %}>требует проверки</option>
+        </select>
+      </label>
+      <label>Канал
+        <select name="channel" multiple size="3">
+          {% for name in ['rss','telegram','vk'] %}
+          <option value="{{ name }}" {% if name in filters.channels %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Роль
+        <select name="role" multiple size="3">
+          {% for name in ['media','authority','public'] %}
+          <option value="{{ name }}" {% if name in filters.roles %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </fieldset>
+
+    <div class="export-actions">
+      <button type="submit">Показать</button>
+      <a class="button secondary" href="/trends.csv?{{ request.url.query }}">CSV</a>
+      <a class="button secondary" href="/trends.xlsx?{{ request.url.query }}">Excel</a>
+      <a class="button secondary" href="/api/trends?{{ request.url.query }}">JSON</a>
+      <a class="button secondary" href="/">К ленте</a>
+    </div>
+  </form>
+
+  <div class="trends-kpis">
+    <span><strong>{{ report.totals.articles|int }}</strong> статей</span>
+    <span><strong>{{ report.totals.events|int }}</strong> событий</span>
+    <span><strong>{{ report.totals.multi_source_events|int }}</strong> с ≥2 ист.</span>
+    <span><strong>{{ report.totals.possible|int }}</strong> possible</span>
+    <span><strong>{{ report.totals.review|int }}</strong> review</span>
+    <span><strong>{{ report.totals.injections|int }}</strong> вбросы</span>
+    <span><strong>{{ report.totals.negative|int }}</strong> негатив</span>
+  </div>
+
+  <section class="trends-grid">
+    <article class="trends-card">
+      <h2>Тональность</h2>
+      <div id="chart-sentiment" class="chart"></div>
+    </article>
+    <article class="trends-card">
+      <h2>Рубрики</h2>
+      <div id="chart-category" class="chart"></div>
+    </article>
+    <article class="trends-card">
+      <h2>Подозрительные</h2>
+      <div id="chart-risk" class="chart"></div>
+    </article>
+    <article class="trends-card">
+      <h2>Вбросы (анонимные TG/VK)</h2>
+      <div id="chart-injection" class="chart"></div>
+    </article>
+    <article class="trends-card">
+      <h2>События</h2>
+      <div id="chart-events" class="chart"></div>
+    </article>
+  </section>
+
+  <section class="trends-card">
+    <h2>Топ регионов</h2>
+    {% if report.top_regions %}
+    <table class="trends-table">
+      <thead>
+        <tr>
+          <th>Регион</th><th>ФО</th><th>Статей</th><th>Негатив</th><th>Доля</th><th>Подозр.</th><th>Вбросы</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in report.top_regions %}
+        <tr>
+          <td><a href="/?region={{ row.region|urlencode }}{% if filters.date_from %}&amp;date_from={{ filters.date_from }}{% endif %}{% if filters.date_to %}&amp;date_to={{ filters.date_to }}{% endif %}">{{ row.region }}</a></td>
+          <td>{{ row.federal_district or "—" }}</td>
+          <td>{{ row.articles }}</td>
+          <td>{{ row.negative }}</td>
+          <td>{{ "%.0f"|format(100 * row.negative_share) }}%</td>
+          <td>{{ row.suspicious }}</td>
+          <td>{{ row.injections }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="hint">Нет региональных статей в выборке.</p>
+    {% endif %}
+  </section>
+
+  <section class="trends-card">
+    <h2>Тепловая таблица: регион × {{ 'неделя' if report.grain == 'week' else 'день' }}</h2>
+    <div class="heat-wrap">
+      <table class="heat-table" id="heat-table"></table>
+    </div>
+  </section>
+</section>
+
+<script type="application/json" id="trends-data" data-query="{{ query_string }}">{{ report_json | safe }}</script>
+<script src="/static/uPlot.iife.min.js"></script>
+<script src="/static/trends.js"></script>
+<script>
+(function () {
+  const form = document.getElementById("trends-form");
+  const period = document.getElementById("trends-period");
+  const from = document.getElementById("trends-date-from");
+  const to = document.getElementById("trends-date-to");
+  form.querySelectorAll("[data-period]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      period.value = btn.dataset.period;
+      from.value = "";
+      to.value = "";
+      form.submit();
+    });
+  });
+})();
+</script>
+{% endblock %}
