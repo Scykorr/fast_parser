@@ -181,7 +181,8 @@
     </div>
   </form>
   <p class="hint">
-    <a href="/export.csv?{{ request.url.query }}">CSV</a>
+    <a href="/export.xlsx?{{ request.url.query }}">Скачать Excel</a>
+    · <a href="/export.csv?{{ request.url.query }}">CSV</a>
     · <a href="/export.parquet?{{ request.url.query }}">Parquet</a>
     · <a href="/api/articles?{{ request.url.query }}">JSON</a>
     · <a href="/api/facets?{{ request.url.query }}">фасеты</a>
