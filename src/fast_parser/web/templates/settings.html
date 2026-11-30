@@ -74,6 +74,19 @@
     <button type="submit">Собрать сейчас</button>
   </form>
 
+  <h2>Полный текст</h2>
+  {% if ml and ml.without_fulltext is defined %}
+  <p class="hint">Статей без полного текста: <strong>{{ ml.without_fulltext }}</strong></p>
+  {% if ml.fulltext_by_source %}
+  <ul class="ml-status">
+    {% for row in ml.fulltext_by_source[:15] %}
+    <li>{{ row.name or row.source_id }}: {{ row.count }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p class="hint">Повтор: <code>fast-parser fulltext --retry-failed</code></p>
+  {% endif %}
+
   <h2 id="ml-models">ML-модели</h2>
   {% if ml %}
   <ul class="ml-status">

@@ -48,9 +48,13 @@ class CollectorSettings(BaseModel):
     fulltext_batch: int = 80
     # Empty means the global per-host limit. Large outlets can take more.
     host_concurrency: dict[str, int] = Field(default_factory=dict)
-    fulltext_max_attempts: int = 6
-    fulltext_retry_seconds: float = 120.0
-    fulltext_retry_cap_seconds: float = 6 * 60 * 60
+    # Progressive backoff: 15m → 1h → 6h → 24h; then status=failed.
+    fulltext_max_attempts: int = 5
+    fulltext_retry_seconds: float = 900.0
+    fulltext_retry_cap_seconds: float = 24 * 60 * 60
+    fulltext_retry_schedule: list[float] = Field(
+        default_factory=lambda: [15 * 60, 60 * 60, 6 * 60 * 60, 24 * 60 * 60, 24 * 60 * 60]
+    )
     breaker_failures: int = 3
     breaker_pause_seconds: float = 300.0
     breaker_pause_cap_seconds: float = 60 * 60

@@ -47,6 +47,8 @@ class DoctorReport:
     without_sentiment: int
     without_event_id: int
     hint: str
+    without_fulltext: int = 0
+    fulltext_by_source: list[dict] = field(default_factory=list)
     cache_hint: str | None = None
     cache_effective: str | None = None
     cache_ok: bool = True
@@ -66,7 +68,10 @@ class DoctorReport:
             f"модель тональности: {self.sentiment_model} — {'в кэше' if self.sentiment_cached else 'ещё не скачана'}",
             f"модель рубрик: {self.category_model} — {'в кэше' if self.category_cached else 'ещё не скачана'}",
             f"статей: {self.articles_total}, без тональности: {self.without_sentiment}, без event_id: {self.without_event_id}",
+            f"без полного текста: {self.without_fulltext}",
         ]
+        for row in self.fulltext_by_source[:12]:
+            rows.append(f"  {row.get('name') or row.get('source_id')}: {row.get('count')}")
         if self.cache_lines:
             rows.append("кэш моделей:")
             rows.extend(f"  {line}" for line in self.cache_lines)
@@ -164,9 +169,21 @@ def doctor(
 
         tr_ver = getattr(transformers, "__version__", "?")
 
-    articles_total = without_sentiment = without_event = 0
+    articles_total = without_sentiment = without_event = without_fulltext = 0
+    fulltext_by_source: list[dict] = []
     if settings is not None:
         articles_total, without_sentiment, without_event = _article_gaps(settings)
+        from fast_parser.rss.fulltext import fulltext_gaps_by_source
+        from fast_parser.service import open_session
+
+        session = open_session(settings)
+        try:
+            fulltext_by_source = fulltext_gaps_by_source(
+                session, min_chars=settings.collector.fulltext_min_chars
+            )
+            without_fulltext = sum(int(row["count"]) for row in fulltext_by_source)
+        finally:
+            session.close()
 
     cache_ok = not any(c.set_in_env and not c.ok for c in cache.checks)
     hint = _hint(
@@ -176,6 +193,11 @@ def doctor(
         category_cached=model_cached(cat),
         cache_ok=cache_ok,
     )
+    if without_fulltext and "полный текст" not in hint.casefold():
+        hint = (
+            f"{hint}; без полного текста: {without_fulltext} "
+            "(fast-parser fulltext --retry-failed)"
+        )
     return DoctorReport(
         python=sys.executable,
         version=__version__,
@@ -195,6 +217,8 @@ def doctor(
         articles_total=articles_total,
         without_sentiment=without_sentiment,
         without_event_id=without_event,
+        without_fulltext=without_fulltext,
+        fulltext_by_source=fulltext_by_source,
         hint=hint,
         cache_hint=cache.hint,
         cache_effective=cache.effective,

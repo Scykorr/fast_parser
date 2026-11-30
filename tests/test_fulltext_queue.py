@@ -127,6 +127,52 @@ def test_failed_page_waits_for_backoff_then_retries(tmp_path):
         session.close()
 
 
+def test_retry_failed_resets_next_at(tmp_path):
+    from datetime import timedelta
+
+    from fast_parser.rss.fulltext import _force_retry, drain_fulltext
+
+    settings = settings_for(tmp_path, CATALOG, fetch_fulltext=True)
+    settings.http.fulltext_retries = 0
+    settings.collector.fulltext_max_attempts = 5
+    session = open_session(settings)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/rss.xml":
+            return httpx.Response(200, content=_rss("короткий анонс"))
+        return httpx.Response(
+            200,
+            text="<html><body><p>Полный текст страницы. " + ("слово " * 80) + "</p></body></html>",
+        )
+
+    async def run():
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(transport=transport) as client:
+            await collect_enabled(settings, session, client=client)
+            article = session.query(Article).one()
+            article.fulltext_status = "failed"
+            article.fulltext_error = "антибот"
+            article.fulltext_attempts = 2
+            article.fulltext_next_at = utcnow() + timedelta(days=30)
+            session.commit()
+            # Without force, due-queue skips future next_at.
+            idle = await drain_fulltext(settings, session, client=client, extractor=_Keep())
+            assert idle.checked == 0
+            _force_retry(session, settings, include_failed=True, since=None, source_id=None, limit=None, article_ids=None)
+            session.commit()
+            return await drain_fulltext(settings, session, client=client, extractor=_Keep())
+
+    try:
+        report = asyncio.run(run())
+        article = session.query(Article).one()
+        assert report.ok == 1
+        assert article.fulltext_status == "ok"
+        assert article.content_origin == "extracted"
+        assert "Полный текст" in article.text
+    finally:
+        session.close()
+
+
 def test_extracted_text_clears_stale_category(tmp_path):
     settings = settings_for(tmp_path, CATALOG, fetch_fulltext=True)
     settings.http.fulltext_retries = 0
