@@ -3,37 +3,108 @@
 {% block body %}
 <section class="panel">
   <h1>Источники</h1>
+  {% if message %}<p class="ok">{{ message }}</p>{% endif %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if warning %}<p class="warn">{{ warning }}</p>{% endif %}
+  {% if coverage %}
+  <p class="meta">
+    Всего в сборе: {{ coverage.sources_total }}.
+    Субъекты со СМИ: {{ coverage.subjects_with_media }}/{{ coverage.subjects }}.
+    На регион: min {{ coverage.min_per_region }}, ср. {{ coverage.avg_per_region }}, max {{ coverage.max_per_region }}.
+  </p>
+  {% endif %}
+
+  <form class="source-add" method="post" action="/sources/preview" id="source-add-form">
+    <h2>Добавить по ссылке</h2>
+    <p class="meta">RSS/Atom, Telegram (t.me/… или @канал), VK, или сайт без RSS — тип определится сам.</p>
+    <label>URL или @канал
+      <input type="url" name="url" required placeholder="https://example.ru/news/ или @channel" value="{{ preview.url if preview else '' }}">
+    </label>
+    <button type="submit">Проверить</button>
+  </form>
+
+  {% if preview %}
+  <form class="source-add" method="post" action="/sources/add">
+    <input type="hidden" name="url" value="{{ preview.url }}">
+    <input type="hidden" name="detected_kind" value="{{ preview.kind }}">
+    <p><strong>Тип:</strong> {{ preview.kind }} · уверенность {{ '%.0f'|format(preview.confidence * 100) }}%</p>
+    {% if preview.notes %}<p class="meta">{{ preview.notes }}</p>{% endif %}
+    <label>Имя <input name="name" value="{{ preview.suggested_name }}" required></label>
+    <label>id <input name="source_id" value="{{ preview.suggested_id }}"></label>
+    <label>Тип СМИ
+      <select name="source_type">
+        {% for opt in ['сайт','газета','агентство','телеканал','орган_власти','городское','региональное','федеральное','официальное','telegram','vk'] %}
+        <option value="{{ opt }}" {% if opt == preview.suggested_type %}selected{% endif %}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Роль
+      <select name="role">
+        <option value="media" {% if preview.suggested_role == 'media' %}selected{% endif %}>СМИ</option>
+        <option value="authority" {% if preview.suggested_role == 'authority' %}selected{% endif %}>Официальный</option>
+        <option value="public" {% if preview.suggested_role == 'public' %}selected{% endif %}>Public</option>
+      </select>
+    </label>
+    <label>Регион <input name="region" value="{{ preview.region or '' }}" placeholder="название"></label>
+    <label>Код субъекта <input name="region_code" value="{{ preview.region_code or '' }}" placeholder="01"></label>
+    <label>ФО <input name="federal_district" value="{{ preview.federal_district or '' }}"></label>
+    <label><input type="checkbox" name="enable" value="1" checked> Включить сразу</label>
+    {% if preview.preview %}
+    <div class="preview-list">
+      <h3>Превью ({{ preview.preview|length }})</h3>
+      <ul>
+        {% for item in preview.preview %}
+        <li><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>{% if item.published_at %} · {{ item.published_at }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    <button type="submit">Сохранить источник</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>Каталог</h2>
   <table>
     <thead>
       <tr>
         <th>Источник</th>
         <th>Тип</th>
         <th>Регион</th>
-        <th>Ленты</th>
+        <th>Каналы</th>
         <th>Последний сбор</th>
+        <th>Статус</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
       {% for row in rows %}
       {% set source = row.source %}
-      <tr>
+      <tr class="{% if source.status == 'disabled' %}muted{% endif %}">
         <td>
           <strong>{{ source.name }}</strong>
-          <div class="meta">{{ source.id }}{% if source.telegram_username %} · {{ source.telegram_username }}{% endif %}{% if source.vk_screen_name %} · vk:{{ source.vk_screen_name }}{% endif %}</div>
+          <div class="meta">{{ source.id }}{% if source.telegram_username %} · {{ source.telegram_username }}{% endif %}{% if source.vk_screen_name %} · vk:{{ source.vk_screen_name }}{% endif %}{% if source.html_list_url %} · html{% endif %}{% if source.managed_by == 'user' %} · вручную{% endif %}</div>
         </td>
-        <td>{{ source.type }}</td>
+        <td>{{ source.type }}{% if source.role %} · {{ source.role }}{% endif %}</td>
         <td>{% if source.region_code %}{{ source.region_code }} {{ source.region }}{% else %}федеральный{% endif %}</td>
         <td>
           {% if row.feeds %}
             {% for feed in row.feeds %}
             <div>
-              {% if feed.enabled %}в сборе{% else %}выключена{% endif %}
+              {% if feed.enabled %}в сборе{% else %}выкл{% endif %}
               · {{ feed.check_status or "—" }}
               <div class="meta">{{ feed.url }}</div>
             </div>
             {% endfor %}
-          {% else %}
-            нет RSS
+          {% endif %}
+          {% if source.html_list_url %}
+            <div>HTML · {{ source.html_check or "—" }}
+              <div class="meta">{{ source.html_list_url }}</div>
+            </div>
+          {% endif %}
+          {% if not row.feeds and not source.html_list_url and not source.telegram_username and not source.vk_screen_name %}
+            нет каналов
           {% endif %}
         </td>
         <td>
@@ -46,6 +117,32 @@
             {% if feed.last_error %}<div class="error">{{ feed.last_error }}</div>{% endif %}
           </div>
           {% endfor %}
+        </td>
+        <td>{{ source.status }}</td>
+        <td class="actions">
+          {% if source.status == 'disabled' %}
+          <form method="post" action="/sources/{{ source.id }}/enable"><button type="submit">Включить</button></form>
+          {% else %}
+          <form method="post" action="/sources/{{ source.id }}/disable"><button type="submit" class="secondary">Выключить</button></form>
+          {% endif %}
+          <details>
+            <summary>Изменить</summary>
+            <form method="post" action="/sources/{{ source.id }}/edit" class="inline-edit">
+              <input name="name" value="{{ source.name }}" required>
+              <input name="region" value="{{ source.region or '' }}" placeholder="регион">
+              <input name="region_code" value="{{ source.region_code or '' }}" placeholder="код">
+              <select name="role">
+                <option value="media" {% if source.role == 'media' %}selected{% endif %}>СМИ</option>
+                <option value="authority" {% if source.role == 'authority' %}selected{% endif %}>офиц.</option>
+                <option value="public" {% if source.role == 'public' %}selected{% endif %}>public</option>
+              </select>
+              <button type="submit">Сохранить</button>
+            </form>
+          </details>
+          <form method="post" action="/sources/{{ source.id }}/remove" onsubmit="return confirm('Удалить источник {{ source.id }}? Он не вернётся из YAML.');">
+            <label class="meta"><input type="checkbox" name="delete_articles" value="1"> удалить статьи</label>
+            <button type="submit" class="danger">Удалить</button>
+          </form>
         </td>
       </tr>
       {% endfor %}

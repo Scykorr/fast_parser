@@ -572,3 +572,51 @@ tr.missing { background: var(--missing); }
 .button.secondary {
   background: #3a3530;
 }
+
+.source-add {
+  display: grid;
+  gap: 0.6rem;
+  margin: 1rem 0 1.5rem;
+  max-width: 42rem;
+}
+
+.source-add label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.preview-list ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.2rem;
+}
+
+td.actions {
+  white-space: nowrap;
+}
+
+td.actions form {
+  display: inline-block;
+  margin: 0.15rem 0.15rem 0.15rem 0;
+}
+
+td.actions .inline-edit {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+button.danger {
+  background: #7a2e2e;
+}
+
+tr.muted {
+  opacity: 0.65;
+}
+
+.ok {
+  color: #1f6b3a;
+}
+
+.warn {
+  color: #8a5a00;
+}

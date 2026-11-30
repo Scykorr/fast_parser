@@ -60,6 +60,16 @@ class VkCommunity(BaseModel):
     note: str | None = None
 
 
+class HtmlSite(BaseModel):
+    """News listing URL for sites without RSS."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    list_url: str
+    check: str | None = None
+    note: str | None = None
+
+
 class RssFeed(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -88,6 +98,7 @@ class SourceSpec(BaseModel):
     rss: list[RssFeed] = Field(default_factory=list)
     telegram: TelegramChannel | None = None
     vk: VkCommunity | None = None
+    html: HtmlSite | None = None
     notes: str | None = None
     role: str | None = None
 

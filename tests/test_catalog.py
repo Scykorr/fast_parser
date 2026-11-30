@@ -61,11 +61,13 @@ def test_real_catalog_keeps_every_source_and_skips_dead_feeds(tmp_path, monkeypa
         assert mash.telegram_username == "@mash"
     finally:
         session.close()
-    assert stats.sources == 342
+    assert stats.sources >= 342
+    assert stats.sources == 487
     assert stats.federal_sources == 68
-    assert stats.regional_sources == 274
+    assert stats.regional_sources == 419
     assert stats.regions_covered == 89
-    assert stats.feeds_enabled == 57
+    assert stats.feeds_enabled >= 57
+    assert stats.feeds_enabled == 78
     assert stats.telegram >= 200
     assert stats.vk >= 20
     assert stats.articles == 0

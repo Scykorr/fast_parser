@@ -422,6 +422,8 @@ def main(argv: list[str] | None = None) -> int:
                 path = write_digest(report, out_dir / digest_filename(report, fmt=fmt), fmt=fmt)
                 print(f"Сохранено: {path}", file=sys.stderr if not args.out else sys.stdout)
             return 0
+        if args.command == "sources":
+            return _sources_command(settings, args)
     except FileNotFoundError as exc:
         print(str(exc), file=sys.stderr)
         return 2
@@ -526,6 +528,12 @@ def format_run(stats: RunStats) -> str:
             f"  vk ({stats.vk_mode}): сообществ {stats.vk_communities}, "
             f"новых {stats.vk_new}, пропущено {stats.vk_skipped}, "
             f"дублей {stats.vk_duplicate}, ошибок {stats.vk_errors}"
+        )
+    if stats.html_sites or stats.html_new or stats.html_errors:
+        lines.append(
+            f"  html-сайты: {stats.html_sites}, новых {stats.html_new}, "
+            f"пропущено {stats.html_skipped}, дублей {stats.html_duplicate}, "
+            f"ошибок {stats.html_errors}"
         )
     if stats.errors:
         lines.append("  ошибки:")
@@ -766,6 +774,34 @@ def _parser() -> argparse.ArgumentParser:
     loop = sub.add_parser("loop", help="Повторять сбор, пока процесс запущен (устарело: см. schedule)")
     loop.add_argument("--interval", type=int, default=None, help="Секунды между прогонами")
     sub.add_parser("stats", help="Сводка по локальной базе")
+    sources_cmd = sub.add_parser("sources", help="Добавление и управление источниками")
+    sources_sub = sources_cmd.add_subparsers(dest="sources_command", required=True)
+    src_add = sources_sub.add_parser("add", help="Добавить источник по URL / @каналу")
+    src_add.add_argument("url", help="Ссылка на сайт, RSS, t.me/… или vk.com/…")
+    src_add.add_argument("--name", default=None)
+    src_add.add_argument("--type", dest="source_type", default=None)
+    src_add.add_argument("--role", choices=["media", "authority", "public"], default=None)
+    src_add.add_argument("--region", default=None)
+    src_add.add_argument("--region-code", default=None)
+    src_add.add_argument("--district", default=None)
+    src_add.add_argument("--id", dest="source_id", default=None)
+    src_add.add_argument("--disabled", action="store_true", help="Добавить выключенным")
+    src_add.add_argument("--preview-only", action="store_true", help="Только определить тип и показать превью")
+    sources_sub.add_parser("list", help="Список источников и покрытие регионов")
+    src_enable = sources_sub.add_parser("enable", help="Включить источник")
+    src_enable.add_argument("source_id")
+    src_disable = sources_sub.add_parser("disable", help="Выключить источник")
+    src_disable.add_argument("source_id")
+    src_disable.add_argument("--reason", default=None)
+    src_remove = sources_sub.add_parser("remove", help="Удалить источник (не возвращается из YAML)")
+    src_remove.add_argument("source_id")
+    src_remove.add_argument("--delete-articles", action="store_true")
+    src_discover = sources_sub.add_parser("discover", help="Полуавтопоиск кандидатов по порталам каталога")
+    src_discover.add_argument("--region", dest="region_code", default=None)
+    src_discover.add_argument("--limit", type=int, default=15)
+    src_discover.add_argument("--add", action="store_true", help="Добавить найденные (выключенными, если без --enable)")
+    src_discover.add_argument("--enable", action="store_true", help="Включить при --add")
+    sources_sub.add_parser("health", help="Отчёт о работоспособности источников")
     export = sub.add_parser("export", help="Выгрузить статьи в JSONL (текст и метаданные для будущего RAG)")
     export.add_argument("--out", type=Path, required=True, help="Файл .jsonl")
     export_xlsx = sub.add_parser(
@@ -965,3 +1001,161 @@ def _ml_installed() -> bool:
     from fast_parser.pipeline.ml_models import ml_available
 
     return ml_available()
+
+
+def _sources_command(settings: AppSettings, args) -> int:
+    from fast_parser.source_manage import (
+        add_source,
+        auto_disable_dead,
+        coverage_stats,
+        discover_candidates,
+        health_report,
+        preview_source,
+        remove_source,
+        set_enabled,
+    )
+
+    cmd = args.sources_command
+    if cmd == "add":
+        detected = preview_source(args.url, settings)
+        print(
+            f"Тип: {detected.kind}\n"
+            f"Имя: {detected.suggested_name}\n"
+            f"id: {detected.suggested_id}\n"
+            f"Сайт: {detected.site}"
+        )
+        if detected.feed_url:
+            print(f"RSS: {detected.feed_url}")
+        if detected.html_list_url:
+            print(f"HTML-лента: {detected.html_list_url}")
+        if detected.preview:
+            print("Превью:")
+            for item in detected.preview[:10]:
+                print(f"  - {item.title[:80]} · {item.url}")
+        if getattr(args, "preview_only", False):
+            return 0
+        session = open_session(settings)
+        try:
+            result = add_source(
+                session,
+                settings,
+                url=args.url,
+                name=args.name,
+                source_type=args.source_type,
+                role=args.role,
+                region=args.region,
+                region_code=args.region_code,
+                federal_district=args.district,
+                source_id=args.source_id,
+                enable=not bool(args.disabled),
+                detected=detected,
+            )
+        finally:
+            session.close()
+        print(f"Добавлен {result.source_id}")
+        if result.warning:
+            print(f"Внимание: {result.warning}", file=sys.stderr)
+        return 0
+    if cmd == "list":
+        session = open_session(settings)
+        try:
+            stats = coverage_stats(session)
+            from fast_parser.models import Source
+            from sqlalchemy import select
+
+            rows = list(session.scalars(select(Source).order_by(Source.id).limit(500)))
+        finally:
+            session.close()
+        print(
+            f"Источников (вкл.): {stats['sources_total']}, "
+            f"субъектов со СМИ {stats['subjects_with_media']}/{stats['subjects']}, "
+            f"на регион min/avg/max {stats['min_per_region']}/{stats['avg_per_region']}/{stats['max_per_region']}"
+        )
+        for row in rows[:50]:
+            print(f"  {row.id}: {row.name} [{row.status}] {row.region_code or 'fed'}")
+        if len(rows) > 50:
+            print(f"  … ещё {len(rows) - 50}")
+        return 0
+    if cmd == "enable":
+        session = open_session(settings)
+        try:
+            result = set_enabled(session, args.source_id, True)
+        finally:
+            session.close()
+        print(f"Включён {result.source_id}")
+        return 0
+    if cmd == "disable":
+        session = open_session(settings)
+        try:
+            result = set_enabled(session, args.source_id, False, reason=args.reason)
+        finally:
+            session.close()
+        print(f"Выключен {result.source_id}")
+        if result.warning:
+            print(f"Внимание: {result.warning}", file=sys.stderr)
+        return 0
+    if cmd == "remove":
+        session = open_session(settings)
+        try:
+            result = remove_source(
+                session,
+                args.source_id,
+                delete_articles=bool(args.delete_articles),
+            )
+        finally:
+            session.close()
+        print(f"Удалён {result.source_id}")
+        if result.warning:
+            print(f"Внимание: {result.warning}", file=sys.stderr)
+        return 0
+    if cmd == "discover":
+        found = discover_candidates(
+            settings,
+            region_code=getattr(args, "region_code", None),
+            limit=int(args.limit),
+        )
+        print(f"Кандидатов: {len(found)}")
+        for item in found:
+            print(
+                f"  [{item.kind}] {item.suggested_name} · {item.url} "
+                f"({item.region_code or '—'}, превью {len(item.preview)})"
+            )
+        if args.add and found:
+            session = open_session(settings)
+            try:
+                for item in found:
+                    try:
+                        result = add_source(
+                            session,
+                            settings,
+                            url=item.url,
+                            name=item.suggested_name,
+                            region=item.region,
+                            region_code=item.region_code,
+                            federal_district=item.federal_district,
+                            source_id=item.suggested_id,
+                            enable=bool(args.enable),
+                            detected=item,
+                        )
+                        print(f"  + {result.source_id}")
+                    except ValueError as exc:
+                        print(f"  skip: {exc}")
+            finally:
+                session.close()
+        return 0
+    if cmd == "health":
+        session = open_session(settings)
+        try:
+            rows = health_report(session)
+            dead = auto_disable_dead(session)
+        finally:
+            session.close()
+        bad = [r for r in rows if not r["ok"]]
+        print(f"Всего {len(rows)}, проблемных {len(bad)}, авто-выключено {len(dead)}")
+        for row in bad[:40]:
+            print(f"  ! {row['id']}: status={row['status']} feeds={row['feeds_enabled']}/{row['feeds']}")
+        for sid in dead:
+            print(f"  disabled: {sid}")
+        return 0
+    print(f"Неизвестная подкоманда sources: {cmd}", file=sys.stderr)
+    return 2

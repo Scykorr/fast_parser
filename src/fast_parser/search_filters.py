@@ -18,7 +18,7 @@ from fast_parser.models import Article, Source
 
 MOSCOW = ZoneInfo("Europe/Moscow")
 OFFICIAL_STATUSES = ("ok", "blocked_from_box_verified")
-CHANNELS = ("rss", "telegram", "vk", "x")
+CHANNELS = ("rss", "telegram", "vk", "html", "x")
 WEEKDAYS = ("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс")
 
 _LIST_FIELDS = {
@@ -595,7 +595,7 @@ def _channel_facet(session: Session, filters: ArticleFilters) -> list[dict]:
         channel = "rss" if origin in {None, "rss", "extracted"} else str(origin)
         if channel in counts:
             counts[channel] += int(count)
-    labels = {"rss": "RSS", "telegram": "Telegram", "vk": "VK", "x": "X"}
+    labels = {"rss": "RSS", "telegram": "Telegram", "vk": "VK", "html": "Сайт", "x": "X"}
     return [
         {
             "value": channel,

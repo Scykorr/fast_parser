@@ -1,0 +1,2004 @@
+generated_at: '2026-11-30'
+verification_agent: curated real domains + HTML /news/ from existing catalog portals
+sources:
+- id: media_ngs
+  name: НГС.Новости
+  type: сайт
+  role: media
+  site: https://ngs.ru
+  region: Новосибирская область
+  region_code: '54'
+  federal_district: Сибирский
+  rss:
+  - url: https://ngs.ru/text/rss.xml
+    check: ok
+    title: НГС RSS
+  status: ok
+- id: media_nn
+  name: NN.RU
+  type: сайт
+  role: media
+  site: https://www.nn.ru
+  region: Нижегородская область
+  region_code: '52'
+  federal_district: Приволжский
+  rss:
+  - url: https://www.nn.ru/text/rss.xml
+    check: ok
+    title: NN RSS
+  status: ok
+- id: media_v1
+  name: V1.RU
+  type: сайт
+  role: media
+  site: https://www.v1.ru
+  region: Волгоградская область
+  region_code: '34'
+  federal_district: Южный
+  rss:
+  - url: https://www.v1.ru/text/rss.xml
+    check: ok
+    title: V1 RSS
+  status: ok
+- id: media_fontanka
+  name: Фонтанка.ру
+  type: сайт
+  role: media
+  site: https://www.fontanka.ru
+  region: город Санкт-Петербург
+  region_code: '78'
+  federal_district: Северо-Западный
+  rss:
+  - url: https://www.fontanka.ru/fontanka.rss
+    check: ok
+    title: Fontanka RSS
+  status: ok
+- id: media_yuga
+  name: Юга.ру
+  type: сайт
+  role: media
+  site: https://www.yuga.ru
+  region: Краснодарский край
+  region_code: '23'
+  federal_district: Южный
+  html:
+    list_url: https://www.yuga.ru/news/
+    check: ok
+  status: ok
+- id: media_ircity
+  name: IRK.ru
+  type: сайт
+  role: media
+  site: https://www.irk.ru
+  region: Иркутская область
+  region_code: '38'
+  federal_district: Сибирский
+  html:
+    list_url: https://www.irk.ru/news/
+    check: ok
+  status: ok
+- id: media_chita
+  name: Chita.ru
+  type: сайт
+  role: media
+  site: https://www.chita.ru
+  region: Забайкальский край
+  region_code: '75'
+  federal_district: Дальневосточный
+  html:
+    list_url: https://www.chita.ru/text/
+    check: ok
+  status: ok
+- id: media_ufa1
+  name: UFA1.RU
+  type: сайт
+  role: media
+  site: https://ufa1.ru
+  region: Республика Башкортостан
+  region_code: '02'
+  federal_district: Приволжский
+  rss:
+  - url: https://ufa1.ru/text/rss.xml
+    check: ok
+    title: UFA1 RSS
+  status: ok
+- id: media_76ru
+  name: 76.RU
+  type: сайт
+  role: media
+  site: https://76.ru
+  region: Ярославская область
+  region_code: '76'
+  federal_district: Центральный
+  rss:
+  - url: https://76.ru/text/rss.xml
+    check: ok
+    title: 76.ru RSS
+  status: ok
+- id: media_59ru
+  name: 59.RU
+  type: сайт
+  role: media
+  site: https://59.ru
+  region: Пермский край
+  region_code: '59'
+  federal_district: Приволжский
+  rss:
+  - url: https://59.ru/text/rss.xml
+    check: ok
+    title: 59.ru RSS
+  status: ok
+- id: media_63ru
+  name: 63.RU
+  type: сайт
+  role: media
+  site: https://63.ru
+  region: Самарская область
+  region_code: '63'
+  federal_district: Приволжский
+  rss:
+  - url: https://63.ru/text/rss.xml
+    check: ok
+    title: 63.ru RSS
+  status: ok
+- id: media_161ru
+  name: 161.RU
+  type: сайт
+  role: media
+  site: https://161.ru
+  region: Ростовская область
+  region_code: '61'
+  federal_district: Южный
+  rss:
+  - url: https://161.ru/text/rss.xml
+    check: ok
+    title: 161.ru RSS
+  status: ok
+- id: media_116ru
+  name: 116.RU
+  type: сайт
+  role: media
+  site: https://116.ru
+  region: Республика Татарстан
+  region_code: '16'
+  federal_district: Приволжский
+  rss:
+  - url: https://116.ru/text/rss.xml
+    check: ok
+    title: 116.ru RSS
+  status: ok
+- id: media_14ru
+  name: 14.RU
+  type: сайт
+  role: media
+  site: https://14.ru
+  region: Республика Саха (Якутия)
+  region_code: '14'
+  federal_district: Дальневосточный
+  rss:
+  - url: https://14.ru/text/rss.xml
+    check: ok
+    title: 14.ru RSS
+  status: ok
+- id: media_93ru
+  name: 93.RU
+  type: сайт
+  role: media
+  site: https://93.ru
+  region: Краснодарский край
+  region_code: '23'
+  federal_district: Южный
+  rss:
+  - url: https://93.ru/text/rss.xml
+    check: ok
+    title: 93.ru RSS
+  status: ok
+- id: media_72ru
+  name: 72.RU
+  type: сайт
+  role: media
+  site: https://72.ru
+  region: Тюменская область
+  region_code: '72'
+  federal_district: Уральский
+  rss:
+  - url: https://72.ru/text/rss.xml
+    check: ok
+    title: 72.ru RSS
+  status: ok
+- id: media_45ru
+  name: 45.RU
+  type: сайт
+  role: media
+  site: https://45.ru
+  region: Курганская область
+  region_code: '45'
+  federal_district: Уральский
+  rss:
+  - url: https://45.ru/text/rss.xml
+    check: ok
+    title: 45.ru RSS
+  status: ok
+- id: media_26ru
+  name: 26.RU
+  type: сайт
+  role: media
+  site: https://26.ru
+  region: Ставропольский край
+  region_code: '26'
+  federal_district: Северо-Кавказский
+  rss:
+  - url: https://26.ru/text/rss.xml
+    check: ok
+    title: 26.ru RSS
+  status: ok
+- id: media_35ru
+  name: 35.RU
+  type: сайт
+  role: media
+  site: https://35.ru
+  region: Вологодская область
+  region_code: '35'
+  federal_district: Северо-Западный
+  rss:
+  - url: https://35.ru/text/rss.xml
+    check: ok
+    title: 35.ru RSS
+  status: ok
+- id: media_29ru
+  name: 29.RU
+  type: сайт
+  role: media
+  site: https://29.ru
+  region: Архангельская область
+  region_code: '29'
+  federal_district: Северо-Западный
+  rss:
+  - url: https://29.ru/text/rss.xml
+    check: ok
+    title: 29.ru RSS
+  status: ok
+- id: media_56ru
+  name: 56.RU
+  type: сайт
+  role: media
+  site: https://56.ru
+  region: Оренбургская область
+  region_code: '56'
+  federal_district: Приволжский
+  rss:
+  - url: https://56.ru/text/rss.xml
+    check: ok
+    title: 56.ru RSS
+  status: ok
+- id: media_68ru
+  name: 68.RU
+  type: сайт
+  role: media
+  site: https://68.ru
+  region: Тамбовская область
+  region_code: '68'
+  federal_district: Центральный
+  rss:
+  - url: https://68.ru/text/rss.xml
+    check: ok
+    title: 68.ru RSS
+  status: ok
+- id: media_62ru
+  name: 62.RU
+  type: сайт
+  role: media
+  site: https://62.ru
+  region: Рязанская область
+  region_code: '62'
+  federal_district: Центральный
+  rss:
+  - url: https://62.ru/text/rss.xml
+    check: ok
+    title: 62.ru RSS
+  status: ok
+- id: media_48ru
+  name: 48.RU
+  type: сайт
+  role: media
+  site: https://48.ru
+  region: Липецкая область
+  region_code: '48'
+  federal_district: Центральный
+  rss:
+  - url: https://48.ru/text/rss.xml
+    check: ok
+    title: 48.ru RSS
+  status: ok
+- id: media_chiru
+  name: Чита.Ру
+  type: сайт
+  role: media
+  site: https://www.chita.ru
+  region: Забайкальский край
+  region_code: '75'
+  federal_district: Дальневосточный
+  html:
+    list_url: https://www.chita.ru/text/
+    check: ok
+  status: ok
+- id: html_gov_adygea
+  name: Глава Республики Адыгея Мурат Кумпилов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.adygheya.ru
+  region: Республика Адыгея
+  region_code: '01'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://www.adygheya.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_bashkortostan
+  name: Глава Башкортостана Радий Хабиров (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.bashkortostan.ru
+  region: Республика Башкортостан
+  region_code: '02'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.bashkortostan.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_buryatia
+  name: Глава Бурятии Алексей Цыденов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://egov-buryatia.ru
+  region: Республика Бурятия
+  region_code: '03'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://egov-buryatia.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_altai_rep
+  name: Глава Республики Алтай Андрей Турчак (сайт)
+  type: орган_власти
+  role: authority
+  site: https://altai-republic.ru
+  region: Республика Алтай
+  region_code: '04'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://altai-republic.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_dagestan
+  name: Глава Дагестана Сергей Меликов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.e-dag.ru
+  region: Республика Дагестан
+  region_code: '05'
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://www.e-dag.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_ingushetia
+  name: Глава Ингушетии Махмуд-Али Калиматов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://ingushetia.ru
+  region: Республика Ингушетия
+  region_code: '06'
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://ingushetia.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kbr
+  name: Глава Кабардино-Балкарии Казбек Коков (сайт)
+  type: орган_власти
+  role: authority
+  site: https://pravitelstvo.kbr.ru
+  region: Кабардино-Балкарская Республика
+  region_code: '07'
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://pravitelstvo.kbr.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kalmykia
+  name: Глава Калмыкии Бату Хасиков (сайт)
+  type: орган_власти
+  role: authority
+  site: https://glava.region08.ru
+  region: Республика Калмыкия
+  region_code: 08
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://glava.region08.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kchr
+  name: Глава Карачаево-Черкесии Рашид Темрезов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.kchr.ru
+  region: Карачаево-Черкесская Республика
+  region_code: 09
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://www.kchr.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_karelia
+  name: Глава Карелии Артур Парфенчиков (сайт)
+  type: орган_власти
+  role: authority
+  site: https://gov.karelia.ru
+  region: Республика Карелия
+  region_code: '10'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://gov.karelia.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_mariel
+  name: Глава Марий Эл Юрий Зайцев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://mari-el.gov.ru
+  region: Республика Марий Эл
+  region_code: '12'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://mari-el.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_mordovia
+  name: Глава Мордовии Артём Здунов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.e-mordovia.ru
+  region: Республика Мордовия
+  region_code: '13'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.e-mordovia.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_sakha
+  name: Глава Якутии Айсен Николаев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.sakha.gov.ru
+  region: Республика Саха (Якутия)
+  region_code: '14'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://www.sakha.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_tatarstan
+  name: Раис Татарстана Рустам Минниханов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://tatarstan.ru
+  region: Республика Татарстан
+  region_code: '16'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://tatarstan.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_tyva
+  name: Глава Тывы Владислав Ховалыг (сайт)
+  type: орган_власти
+  role: authority
+  site: https://rtyva.ru
+  region: Республика Тыва
+  region_code: '17'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://rtyva.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_udmurtia
+  name: Глава Удмуртии Александр Бречалов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.udmurt.ru
+  region: Удмуртская Республика
+  region_code: '18'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.udmurt.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_khakasia
+  name: Глава Хакасии Валентин Коновалов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://r-19.ru
+  region: Республика Хакасия
+  region_code: '19'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://r-19.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_chechnya
+  name: Глава Чеченской Республики Рамзан Кадыров (сайт)
+  type: орган_власти
+  role: authority
+  site: https://chechnya.gov.ru
+  region: Чеченская Республика
+  region_code: '20'
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://chechnya.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_chuvashia
+  name: Глава Чувашии Олег Николаев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://cap.ru
+  region: Чувашская Республика
+  region_code: '21'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://cap.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_altai_krai
+  name: Губернатор Алтайского края Виктор Томенко (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.alregn.ru
+  region: Алтайский край
+  region_code: '22'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://www.alregn.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_krasnodar
+  name: Губернатор Краснодарского края Вениамин Кондратьев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://admkrai.krasnodar.ru
+  region: Краснодарский край
+  region_code: '23'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://admkrai.krasnodar.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_krasnoyarsk
+  name: Губернатор Красноярского края Михаил Котюков (сайт)
+  type: орган_власти
+  role: authority
+  site: https://krskstate.ru
+  region: Красноярский край
+  region_code: '24'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://krskstate.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_stavropol
+  name: Губернатор Ставропольского края Владимир Владимиров (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.stavregion.ru
+  region: Ставропольский край
+  region_code: '26'
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://www.stavregion.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_khabarovsk
+  name: Губернатор Хабаровского края Дмитрий Демешин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.khabkrai.ru
+  region: Хабаровский край
+  region_code: '27'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://www.khabkrai.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_amur
+  name: Губернатор Амурской области Василий Орлов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://amurobl.ru
+  region: Амурская область
+  region_code: '28'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://amurobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_arkhangelsk
+  name: Губернатор Архангельской области Александр Цыбульский (сайт)
+  type: орган_власти
+  role: authority
+  site: https://dvinaland.ru
+  region: Архангельская область
+  region_code: '29'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://dvinaland.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_astrakhan
+  name: Губернатор Астраханской области Игорь Бабушкин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.astrobl.ru
+  region: Астраханская область
+  region_code: '30'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://www.astrobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_belgorod
+  name: Губернатор Белгородской области Александр Шуваев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://belregion.ru
+  region: Белгородская область
+  region_code: '31'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://belregion.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_bryansk
+  name: Губернатор Брянской области Александр Богомаз (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.bryanskobl.ru
+  region: Брянская область
+  region_code: '32'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.bryanskobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_vladimir
+  name: Губернатор Владимирской области Александр Авдеев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://avo.ru
+  region: Владимирская область
+  region_code: '33'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://avo.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_vologda
+  name: Губернатор Вологодской области Георгий Филимонов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://vologda-oblast.ru
+  region: Вологодская область
+  region_code: '35'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://vologda-oblast.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_voronezh
+  name: Губернатор Воронежской области Александр Гусев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.govvrn.ru
+  region: Воронежская область
+  region_code: '36'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.govvrn.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_irkutsk
+  name: Губернатор Иркутской области Игорь Кобзев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://irkobl.ru
+  region: Иркутская область
+  region_code: '38'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://irkobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kaliningrad
+  name: Губернатор Калининградской области Алексей Беспрозванных (сайт)
+  type: орган_власти
+  role: authority
+  site: https://gov39.ru
+  region: Калининградская область
+  region_code: '39'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://gov39.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kaluga
+  name: Губернатор Калужской области Владислав Шапша (сайт)
+  type: орган_власти
+  role: authority
+  site: https://admoblkaluga.ru
+  region: Калужская область
+  region_code: '40'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://admoblkaluga.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kamchatka
+  name: Губернатор Камчатского края Владимир Солодов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.kamgov.ru
+  region: Камчатский край
+  region_code: '41'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://www.kamgov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kuzbass
+  name: Губернатор Кузбасса Илья Середюк (сайт)
+  type: орган_власти
+  role: authority
+  site: https://ako.ru
+  region: Кемеровская область — Кузбасс
+  region_code: '42'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://ako.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kirov
+  name: Губернатор Кировской области Александр Соколов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.kirovreg.ru
+  region: Кировская область
+  region_code: '43'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.kirovreg.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kostroma
+  name: Губернатор Костромской области Сергей Ситников (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.adm44.ru
+  region: Костромская область
+  region_code: '44'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.adm44.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kurgan
+  name: Губернатор Курганской области Вадим Шумков (сайт)
+  type: орган_власти
+  role: authority
+  site: https://kurganobl.ru
+  region: Курганская область
+  region_code: '45'
+  federal_district: Уральский
+  status: html
+  html:
+    list_url: https://kurganobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kursk
+  name: Губернатор Курской области Александр Хинштейн (сайт)
+  type: орган_власти
+  role: authority
+  site: https://kursk.ru
+  region: Курская область
+  region_code: '46'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://kursk.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_lenobl
+  name: Губернатор Ленинградской области Александр Дрозденко (сайт)
+  type: орган_власти
+  role: authority
+  site: https://lenobl.ru
+  region: Ленинградская область
+  region_code: '47'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://lenobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_lipetsk
+  name: Губернатор Липецкой области Игорь Артамонов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.lipetsk.ru
+  region: Липецкая область
+  region_code: '48'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.lipetsk.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_magadan
+  name: Губернатор Магаданской области Сергей Носов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.49gov.ru
+  region: Магаданская область
+  region_code: '49'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://www.49gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_mosobl
+  name: Губернатор Московской области Андрей Воробьёв (сайт)
+  type: орган_власти
+  role: authority
+  site: https://mosreg.ru
+  region: Московская область
+  region_code: '50'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://mosreg.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_murmansk
+  name: Губернатор Мурманской области Андрей Чибис (сайт)
+  type: орган_власти
+  role: authority
+  site: https://gov-murman.ru
+  region: Мурманская область
+  region_code: '51'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://gov-murman.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_nnov
+  name: Губернатор Нижегородской области Глеб Никитин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://nobl.ru
+  region: Нижегородская область
+  region_code: '52'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://nobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_novgorod
+  name: Губернатор Новгородской области Александр Дронов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.novreg.ru
+  region: Новгородская область
+  region_code: '53'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://www.novreg.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_novosibirsk
+  name: Губернатор Новосибирской области Андрей Травников (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.nso.ru
+  region: Новосибирская область
+  region_code: '54'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://www.nso.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_omsk
+  name: Губернатор Омской области Виталий Хоценко (сайт)
+  type: орган_власти
+  role: authority
+  site: https://omskportal.ru
+  region: Омская область
+  region_code: '55'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://omskportal.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_orenburg
+  name: Губернатор Оренбургской области Евгений Солнцев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.orb.ru
+  region: Оренбургская область
+  region_code: '56'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.orb.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_orel
+  name: Губернатор Орловской области Андрей Клычков (сайт)
+  type: орган_власти
+  role: authority
+  site: https://orel-region.ru
+  region: Орловская область
+  region_code: '57'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://orel-region.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_penza
+  name: Губернатор Пензенской области Олег Мельниченко (сайт)
+  type: орган_власти
+  role: authority
+  site: https://pnzreg.ru
+  region: Пензенская область
+  region_code: '58'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://pnzreg.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_perm
+  name: Губернатор Пермского края Дмитрий Махонин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.permkrai.ru
+  region: Пермский край
+  region_code: '59'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.permkrai.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_pskov
+  name: Губернатор Псковской области Михаил Ведерников (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.pskov.ru
+  region: Псковская область
+  region_code: '60'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://www.pskov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_rostov
+  name: Губернатор Ростовской области Юрий Слюсарь (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.donland.ru
+  region: Ростовская область
+  region_code: '61'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://www.donland.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_ryazan
+  name: Губернатор Рязанской области Павел Малков (сайт)
+  type: орган_власти
+  role: authority
+  site: https://ryazangov.ru
+  region: Рязанская область
+  region_code: '62'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://ryazangov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_samara
+  name: Губернатор Самарской области Вячеслав Федорищев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.samregion.ru
+  region: Самарская область
+  region_code: '63'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.samregion.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_saratov
+  name: Губернатор Саратовской области Роман Бусаргин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://saratov.gov.ru
+  region: Саратовская область
+  region_code: '64'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://saratov.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_sakhalin
+  name: Губернатор Сахалинской области Валерий Лимаренко (сайт)
+  type: орган_власти
+  role: authority
+  site: https://sakhalin.gov.ru
+  region: Сахалинская область
+  region_code: '65'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://sakhalin.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_smolensk
+  name: Губернатор Смоленской области Василий Анохин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.smolensk.ru
+  region: Смоленская область
+  region_code: '67'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.smolensk.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_tambov
+  name: Глава Тамбовской области Евгений Первышов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.tambov.gov.ru
+  region: Тамбовская область
+  region_code: '68'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.tambov.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_tula
+  name: Губернатор Тульской области Дмитрий Миляев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://tularegion.ru
+  region: Тульская область
+  region_code: '71'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://tularegion.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_tyumen
+  name: Губернатор Тюменской области Александр Моор (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.admtyumen.ru
+  region: Тюменская область
+  region_code: '72'
+  federal_district: Уральский
+  status: html
+  html:
+    list_url: https://www.admtyumen.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_ulyanovsk
+  name: Губернатор Ульяновской области Алексей Русских (сайт)
+  type: орган_власти
+  role: authority
+  site: https://ulgov.ru
+  region: Ульяновская область
+  region_code: '73'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://ulgov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_chelyabinsk
+  name: Губернатор Челябинской области Алексей Текслер (сайт)
+  type: орган_власти
+  role: authority
+  site: https://pravmin.gov74.ru
+  region: Челябинская область
+  region_code: '74'
+  federal_district: Уральский
+  status: html
+  html:
+    list_url: https://pravmin.gov74.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_zabaykal
+  name: Губернатор Забайкальского края Александр Осипов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://забкрай.рф
+  region: Забайкальский край
+  region_code: '75'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://забкрай.рф/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_yaroslavl
+  name: Губернатор Ярославской области Михаил Евраев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.yarregion.ru
+  region: Ярославская область
+  region_code: '76'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.yarregion.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_moscow_mayor
+  name: Мэр Москвы Сергей Собянин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.mos.ru
+  region: город Москва
+  region_code: '77'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.mos.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_spb
+  name: Губернатор Санкт-Петербурга Александр Беглов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.gov.spb.ru
+  region: город Санкт-Петербург
+  region_code: '78'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://www.gov.spb.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_eao
+  name: Губернатор ЕАО Мария Костюк (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.eao.ru
+  region: Еврейская автономная область
+  region_code: '79'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://www.eao.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_nenets
+  name: Губернатор Ненецкого АО Ирина Гехт (сайт)
+  type: орган_власти
+  role: authority
+  site: https://adm-nao.ru
+  region: Ненецкий автономный округ
+  region_code: '83'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://adm-nao.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_ugra
+  name: Губернатор Югры Руслан Кухарук (сайт)
+  type: орган_власти
+  role: authority
+  site: https://admhmao.ru
+  region: Ханты-Мансийский автономный округ — Югра
+  region_code: '86'
+  federal_district: Уральский
+  status: html
+  html:
+    list_url: https://admhmao.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_chukotka
+  name: Губернатор Чукотки Владислав Кузнецов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://чукотка.рф
+  region: Чукотский автономный округ
+  region_code: '87'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://чукотка.рф/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_yamal
+  name: Губернатор Ямала Дмитрий Артюхов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.yanao.ru
+  region: Ямало-Ненецкий автономный округ
+  region_code: '89'
+  federal_district: Уральский
+  status: html
+  html:
+    list_url: https://www.yanao.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_zaporozhye
+  name: Губернатор Запорожской области Евгений Балицкий (сайт)
+  type: орган_власти
+  role: authority
+  site: https://zo.gov.ru
+  region: Запорожская область
+  region_code: '90'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://zo.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_crimea
+  name: Глава Республики Крым Сергей Аксёнов (сайт)
+  type: орган_власти
+  role: authority
+  site: https://rk.gov.ru
+  region: Республика Крым
+  region_code: '91'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://rk.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_sevastopol
+  name: Губернатор Севастополя Михаил Развожаев (сайт)
+  type: орган_власти
+  role: authority
+  site: https://sev.gov.ru
+  region: город Севастополь
+  region_code: '92'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://sev.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_dnr
+  name: Глава ДНР Денис Пушилин (сайт)
+  type: орган_власти
+  role: authority
+  site: https://denis-pushilin.ru
+  region: Донецкая Народная Республика
+  region_code: '93'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://denis-pushilin.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_lnr
+  name: Глава ЛНР Леонид Пасечник (сайт)
+  type: орган_власти
+  role: authority
+  site: https://главалнр.рф
+  region: Луганская Народная Республика
+  region_code: '94'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://главалнр.рф/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gov_kherson
+  name: Губернатор Херсонской области Владимир Сальдо (сайт)
+  type: орган_власти
+  role: authority
+  site: https://khogov.ru
+  region: Херсонская область
+  region_code: '95'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://khogov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_govportal_moscow
+  name: Официальный канал сайта мэра Москвы (mos.ru) (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.mos.ru
+  region: город Москва
+  region_code: '77'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://www.mos.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_govportal_crimea
+  name: Правительство Республики Крым (сайт)
+  type: орган_власти
+  role: authority
+  site: https://rk.gov.ru
+  region: Республика Крым
+  region_code: '91'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://rk.gov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_govportal_primorye
+  name: Правительство Приморского края (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.primorsky.ru
+  region: Приморский край
+  region_code: '25'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://www.primorsky.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_govportal_sverdlovsk
+  name: Правительство Свердловской области (сайт)
+  type: орган_власти
+  role: authority
+  site: https://midural.ru
+  region: Свердловская область
+  region_code: '66'
+  federal_district: Уральский
+  status: html
+  html:
+    list_url: https://midural.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_govportal_ivanovo
+  name: Правительство Ивановской области (сайт)
+  type: орган_власти
+  role: authority
+  site: https://ivanovoobl.ru
+  region: Ивановская область
+  region_code: '37'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://ivanovoobl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_govportal_volgograd
+  name: Администрация Волгоградской области (сайт)
+  type: орган_власти
+  role: authority
+  site: https://www.volgograd.ru
+  region: Волгоградская область
+  region_code: '34'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://www.volgograd.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_govportal_krasnodar
+  name: Пресс-служба администрации Краснодарского края (сайт)
+  type: орган_власти
+  role: authority
+  site: https://admkrai.krasnodar.ru
+  region: Краснодарский край
+  region_code: '23'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://admkrai.krasnodar.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_ivanovo
+  name: ГТРК «Ивтелерадио» (Вести. Иваново) (сайт)
+  type: сайт
+  role: media
+  site: https://ivteleradio.ru
+  region: Ивановская область
+  region_code: '37'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://ivteleradio.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_perm
+  name: ГТРК «Пермь» (Вести Пермь) (сайт)
+  type: сайт
+  role: media
+  site: https://www.vesti-perm.ru
+  region: Пермский край
+  region_code: '59'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.vesti-perm.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_rostov
+  name: ГТРК «Дон-ТР» (Вести. Дон) (сайт)
+  type: сайт
+  role: media
+  site: https://dontr.ru
+  region: Ростовская область
+  region_code: '61'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://dontr.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_tula
+  name: ГТРК «Тула» (Вести-Тула) (сайт)
+  type: сайт
+  role: media
+  site: https://vestitula.ru
+  region: Тульская область
+  region_code: '71'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://vestitula.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_yaroslavl
+  name: ГТРК «Ярославия» (Вести Ярославль) (сайт)
+  type: сайт
+  role: media
+  site: https://vesti-yaroslavl.ru
+  region: Ярославская область
+  region_code: '76'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://vesti-yaroslavl.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_mariel
+  name: ГТРК «Марий Эл» (Вести. Марий Эл) (сайт)
+  type: сайт
+  role: media
+  site: https://gtrkmariel.ru
+  region: Республика Марий Эл
+  region_code: '12'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://gtrkmariel.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_mordovia
+  name: ГТРК «Мордовия» (Вести-Мордовия) (сайт)
+  type: сайт
+  role: media
+  site: https://www.e-mordovia.ru
+  region: Республика Мордовия
+  region_code: '13'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.e-mordovia.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_orenburg
+  name: ГТРК Оренбург (Вести Оренбуржья) (сайт)
+  type: сайт
+  role: media
+  site: https://www.gtrkorenburg.ru
+  region: Оренбургская область
+  region_code: '56'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://www.gtrkorenburg.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_saratov
+  name: ГТРК «Саратов» (сайт)
+  type: сайт
+  role: media
+  site: https://gtrk.saratov.ru
+  region: Саратовская область
+  region_code: '64'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://gtrk.saratov.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_tomsk
+  name: ГТРК «Томск» (Вести-Томск) (сайт)
+  type: сайт
+  role: media
+  site: https://www.tvtomsk.ru
+  region: Томская область
+  region_code: '70'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://www.tvtomsk.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_altai_rep
+  name: ГТРК «Горный Алтай» (Вести Эл Алтай) (сайт)
+  type: сайт
+  role: media
+  site: https://elaltay.ru
+  region: Республика Алтай
+  region_code: '04'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://elaltay.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_altai_krai
+  name: Вести Алтай (ГТРК «Алтай») (сайт)
+  type: сайт
+  role: media
+  site: https://vestialtai.ru
+  region: Алтайский край
+  region_code: '22'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://vestialtai.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_dagestan
+  name: ГТРК «Дагестан» (сайт)
+  type: сайт
+  role: media
+  site: https://www.gtrkdagestan.ru
+  region: Республика Дагестан
+  region_code: '05'
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://www.gtrkdagestan.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_gtrk_tver
+  name: Вести Тверь (ГТРК «Тверь») (сайт)
+  type: сайт
+  role: media
+  site: https://vesti-tver.ru
+  region: Тверская область
+  region_code: '69'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://vesti-tver.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_kuban24
+  name: Кубань 24 (сайт)
+  type: сайт
+  role: media
+  site: https://kuban24.tv
+  region: Краснодарский край
+  region_code: '23'
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://kuban24.tv/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vesti_buryatia
+  name: Вести Бурятия (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vesti_buryatia
+  region: Республика Бурятия
+  region_code: '03'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://t.me/vesti_buryatia/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vesti_kalmykia
+  name: Вести Калмыкия (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vesti_kalmykia
+  region: Республика Калмыкия
+  region_code: 08
+  federal_district: Южный
+  status: html
+  html:
+    list_url: https://t.me/vesti_kalmykia/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vestikchr
+  name: Вести Карачаево-Черкесия (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vestikchr
+  region: Карачаево-Черкесская Республика
+  region_code: 09
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://t.me/vestikchr/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_nvk_sakha
+  name: НВК Саха (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/nvk_sakha
+  region: Республика Саха (Якутия)
+  region_code: '14'
+  federal_district: Дальневосточный
+  status: html
+  html:
+    list_url: https://t.me/nvk_sakha/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_tuvaonline
+  name: Тува-онлайн (сайт)
+  type: сайт
+  role: media
+  site: https://www.tuvaonline.ru
+  region: Республика Тыва
+  region_code: '17'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://www.tuvaonline.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_udmtv
+  name: Вести. Удмуртия (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/udmtv
+  region: Удмуртская Республика
+  region_code: '18'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://t.me/udmtv/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vesti_khakasia
+  name: Вести-Хакасия (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vesti_khakasia
+  region: Республика Хакасия
+  region_code: '19'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://t.me/vesti_khakasia/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_gtrkvainah
+  name: ГТРК Вайнах (сайт)
+  type: сайт
+  role: media
+  site: https://gtrkvainah.tv/
+  region: Чеченская Республика
+  region_code: '20'
+  federal_district: Северо-Кавказский
+  status: html
+  html:
+    list_url: https://gtrkvainah.tv/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vesti_chuvashia
+  name: Вести Чувашия (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vesti_chuvashia
+  region: Чувашская Республика
+  region_code: '21'
+  federal_district: Приволжский
+  status: html
+  html:
+    list_url: https://t.me/vesti_chuvashia/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vesti_krsk
+  name: Вести. Красноярск (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vesti_krsk
+  region: Красноярский край
+  region_code: '24'
+  federal_district: Сибирский
+  status: html
+  html:
+    list_url: https://t.me/vesti_krsk/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_mirbelogorya
+  name: Мир Белогорья (сайт)
+  type: сайт
+  role: media
+  site: https://mirbelogorya.ru/
+  region: Белгородская область
+  region_code: '31'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://mirbelogorya.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_gtrkbryansk
+  name: ГТРК Брянск (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/gtrkbryansk
+  region: Брянская область
+  region_code: '32'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://t.me/gtrkbryansk/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vesti33
+  name: 33 Вести (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vesti33
+  region: Владимирская область
+  region_code: '33'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://t.me/vesti33/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vologda_vesti
+  name: Вологда Вести (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vologda_vesti
+  region: Вологодская область
+  region_code: '35'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://t.me/vologda_vesti/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_vesti_vrn
+  name: Вести-Воронеж (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/vesti_vrn
+  region: Воронежская область
+  region_code: '36'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://t.me/vesti_vrn/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_gtrk_kaliningrad
+  name: Вести. Калининград (сайт)
+  type: сайт
+  role: media
+  site: https://vesti-kaliningrad.ru/
+  region: Калининградская область
+  region_code: '39'
+  federal_district: Северо-Западный
+  status: html
+  html:
+    list_url: https://vesti-kaliningrad.ru/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS
+- id: html_media_gtrk_kaluga
+  name: ГТРК Калуга (сайт)
+  type: сайт
+  role: media
+  site: https://t.me/gtrk_kaluga
+  region: Калужская область
+  region_code: '40'
+  federal_district: Центральный
+  status: html
+  html:
+    list_url: https://t.me/gtrk_kaluga/news/
+    check: ok
+    note: Автодобавление ленты /news/ с портала каталога
+  notes: HTML-обход официального сайта без RSS

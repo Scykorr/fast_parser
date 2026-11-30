@@ -8,6 +8,10 @@ regional_sources_file: sources_regional.yaml
 vk_sources_file: sources_vk.yaml
 # Публичные/анонимные и региональные Telegram-каналы (роль media/public), превью t.me/s.
 tg_public_sources_file: sources_tg_public.yaml
+# Доп. региональные СМИ и HTML-ленты порталов без RSS.
+extra_sources_file: sources_extra.yaml
+# Источники, добавленные вручную (UI/CLI); не затираются YAML-каталогом.
+user_sources_file: sources_user.yaml
 
 database:
   # Меняется на PostgreSQL без правки кода: postgresql+psycopg://user:pass@localhost/fast_parser
