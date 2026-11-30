@@ -321,6 +321,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             peers = articles_for_event(session, article.event_id)
             event_peers = [(a, s) for a, s in peers if a.id != article.id][:12]
             event_source_n = event_source_counts(session, [article.event_id]).get(article.event_id, 0)
+        ready, status_label = _fulltext_card_state(article, settings)
         return _page(
             request,
             "article.html",
@@ -331,10 +332,29 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 "related": related,
                 "event_peers": event_peers,
                 "event_sources": event_source_n,
+                "fulltext_ready": ready,
+                "fulltext_status_label": status_label,
+                "message": request.query_params.get("saved"),
                 "version": __version__,
             },
             session,
         )
+
+    @app.post("/articles/{article_id}/fulltext")
+    def article_fulltext_retry(article_id: int, session: Session = Depends(db_session)):
+        found = article_with_source(session, article_id)
+        if found is None:
+            raise HTTPException(status_code=404, detail="Статья не найдена")
+        from fast_parser.rss.fulltext import run_fulltext
+
+        report = run_fulltext(settings, article_ids=[article_id], retry_failed=True)
+        if report.ok:
+            msg = "Текст догружен"
+        elif report.failed:
+            msg = "Не удалось догрузить текст"
+        else:
+            msg = "В очереди / пропущено"
+        return RedirectResponse(f"/articles/{article_id}?saved={msg}", status_code=303)
 
     @app.get("/events/{event_id}", response_class=HTMLResponse)
     def event_page(event_id: str, request: Request, session: Session = Depends(db_session)):
@@ -1047,6 +1067,29 @@ def _ml_job_fragment(request: Request, job) -> HTMLResponse:
         "ml_job.html",
         {"request": request, "job": job, "version": __version__},
     )
+
+
+def _fulltext_card_state(article, settings: AppSettings) -> tuple[bool, str | None]:
+    min_chars = settings.collector.fulltext_min_chars
+    text = article.text or ""
+    if article.fulltext_status == "ok" and len(text) >= min_chars:
+        return True, None
+    if article.content_origin in {"extracted", "telegram", "vk"} and len(text) >= min_chars:
+        return True, None
+    if article.fulltext_status == "failed":
+        reason = article.fulltext_error or "неизвестная причина"
+        return False, f"не удалось: {reason}"
+    if article.fulltext_next_at is not None:
+        moment = article.fulltext_next_at
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
+        local = moment.astimezone(ZoneInfo("Europe/Moscow")).strftime("%H:%M")
+        return False, f"ожидает повтора в {local} МСК"
+    if article.fulltext_status == "pending":
+        return False, "ожидает догрузки полного текста"
+    if len(text) < min_chars:
+        return False, "только анонс (rss) — полного текста нет офлайн"
+    return True, None
 
 
 def _page(request: Request, template: str, context: dict, session: Session):

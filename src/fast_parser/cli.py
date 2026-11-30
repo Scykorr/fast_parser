@@ -55,13 +55,31 @@ def main(argv: list[str] | None = None) -> int:
                 once=bool(getattr(args, "once", False)),
             )
         if args.command == "fulltext":
+            from datetime import date as date_cls
+            from datetime import datetime as datetime_cls
+
             from fast_parser.rss.fulltext import run_fulltext
 
-            report = run_fulltext(settings)
+            since = None
+            if getattr(args, "since", None):
+                raw = args.since
+                since = (
+                    datetime_cls.fromisoformat(raw)
+                    if "T" in raw
+                    else date_cls.fromisoformat(raw)
+                )
+            report = run_fulltext(
+                settings,
+                retry_failed=bool(getattr(args, "retry_failed", False)),
+                since=since,
+                source_id=getattr(args, "source", None),
+                limit=getattr(args, "limit", None),
+            )
             print(
                 "Полный текст\n"
                 f"  ок {report.ok}, ошибки {report.failed}, пропущено {report.skipped}, "
                 f"в очереди {report.remaining}, доменов на паузе {report.breaker_domains}"
+                + (f", переразмечено {report.reprocessed}" if report.reprocessed else "")
             )
             for domain in report.opened:
                 print(f"  пауза: {domain}")
@@ -720,7 +738,15 @@ def _parser() -> argparse.ArgumentParser:
     digest.add_argument("--ollama", action="store_true", help="Краткий пересказ через локальную Ollama")
     digest.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     digest.add_argument("--ollama-model", default="qwen3:8b")
-    sub.add_parser("fulltext", help="Догрузить полный текст статей, которые остались в очереди")
+    fulltext = sub.add_parser("fulltext", help="Догрузить полный текст статей, которые остались в очереди")
+    fulltext.add_argument(
+        "--retry-failed",
+        action="store_true",
+        help="Форсировать повтор для failed/pending (сбросить next_at)",
+    )
+    fulltext.add_argument("--since", help="YYYY-MM-DD или ISO — только статьи не раньше")
+    fulltext.add_argument("--source", help="Ограничить source_id")
+    fulltext.add_argument("--limit", type=int, default=None, help="Сколько статей взять за запуск")
     telegram = sub.add_parser("telegram", help="Чтение каналов каталога: вход и сбор")
     telegram_sub = telegram.add_subparsers(dest="telegram_command", required=True)
     telegram_sub.add_parser("login", help="Один раз войти в аккаунт и сохранить сессию")

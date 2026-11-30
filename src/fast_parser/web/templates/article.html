@@ -46,11 +46,28 @@
     {% endif %}
   </section>
   {% endif %}
+  {% if message %}<p class="hint">{{ message }}</p>{% endif %}
   {% if article.authors %}<p class="meta">Авторы: {{ article.authors | join(", ") }}</p>{% endif %}
   <p><a href="{{ article.canonical_url }}">Оригинал</a> · текст: {{ article.content_origin }}
+    {% if article.fulltext_status %} · догрузка: {{ article.fulltext_status }}{% endif %}
     {% if article.extra and article.extra.views is not none %} · просмотры {{ article.extra.views }}{% endif %}
     {% if article.extra and article.extra.forwards is not none %} · репосты {{ article.extra.forwards }}{% endif %}
   </p>
+
+  {% if fulltext_ready %}
   <div class="body-text">{{ article.text }}</div>
+  {% else %}
+  <div class="fulltext-status">
+    {% if article.text %}
+    <div class="body-text muted-body">{{ article.text }}</div>
+    {% endif %}
+    <p class="hint">
+      {% if fulltext_status_label %}{{ fulltext_status_label }}{% else %}Полный текст ещё не догружен.{% endif %}
+    </p>
+    <form method="post" action="/articles/{{ article.id }}/fulltext" class="collect">
+      <button type="submit">Догрузить текст</button>
+    </form>
+  </div>
+  {% endif %}
 </article>
 {% endblock %}

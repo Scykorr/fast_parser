@@ -58,9 +58,11 @@ collector:
     ria.ru: 4
     rg.ru: 4
     e1.ru: 4
-  fulltext_max_attempts: 6
-  fulltext_retry_seconds: 120
-  fulltext_retry_cap_seconds: 21600
+  fulltext_max_attempts: 5
+  fulltext_retry_seconds: 900
+  fulltext_retry_cap_seconds: 86400
+  # 15m → 1h → 6h → 24h
+  fulltext_retry_schedule: [900, 3600, 21600, 86400, 86400]
   # Сайт, который несколько раз не ответил, откладывается и не держит прогон.
   breaker_failures: 3
   breaker_pause_seconds: 300

@@ -182,6 +182,8 @@ a.button.secondary {
   border-radius: 6px;
 }
 .ml-job { margin-top: 0.8rem; }
+.fulltext-status { margin-top: 0.8rem; }
+.muted-body { opacity: 0.85; border-left: 3px solid var(--line); padding-left: 0.8rem; }
 
 .export-recent {
   list-style: none;

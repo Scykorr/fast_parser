@@ -242,6 +242,7 @@ def refresh_risk(
     threshold: float | None = None,
     threshold_review: float | None = None,
     only_unscored: bool = False,
+    article_ids: list[int] | None = None,
 ) -> int:
     """Rewrite fake_score / fake_label. Rows stay. Optionally only unscored rows."""
     cfg = weights or default_weights()
@@ -258,10 +259,12 @@ def refresh_risk(
             by_title[key].append(article)
         if article.event_id:
             by_event[article.event_id].append(article)
+    wanted = set(article_ids) if article_ids is not None else None
     articles = [
         article
         for article in all_articles
-        if not only_unscored or article.fake_score is None or article.fake_label is None
+        if (wanted is None or article.id in wanted)
+        and (not only_unscored or article.fake_score is None or article.fake_label is None)
     ]
     changed = 0
     for article in articles:
