@@ -21,11 +21,18 @@ _SENTIMENT_LABELS = {
 
 
 def ml_available() -> bool:
+    """True when torch and transformers import in this interpreter."""
     try:
-        import transformers  # noqa: F401
-    except ImportError:
-        return False
-    return True
+        from fast_parser.ml_setup import ml_packages_installed
+
+        return ml_packages_installed()
+    except Exception:
+        try:
+            import torch  # noqa: F401
+            import transformers  # noqa: F401
+        except ImportError:
+            return False
+        return True
 
 
 class RubertSentimentModel:

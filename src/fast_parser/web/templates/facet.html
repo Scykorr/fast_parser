@@ -2,7 +2,7 @@
 <fieldset class="facet{% if key == 'sentiment' %} facet-sentiment{% endif %}" data-facet="{{ key }}" id="facet-{{ key }}">
   <legend>{{ title }}</legend>
   {% if key == 'sentiment' and sentiment_missing %}
-  <p class="facet-note">Тональность не посчитана: установите pip install -e ".[ml]" и выполните fast-parser process</p>
+  <p class="facet-note">{{ sentiment_hint or 'Тональность не посчитана: fast-parser setup-ml --cpu --yes, затем process' }}</p>
   {% endif %}
   {% for item in rows if item.count or item.included or item.excluded or item.always %}
   <div class="facet-row">

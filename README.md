@@ -2,7 +2,7 @@
 
 Локальный сборщик новостей российских государственных СМИ. Это отдельный сервис на ноутбуке: он не обязан работать круглосуточно. При каждом запуске читает то, что сейчас отдают RSS-ленты, сверяет с уже сохранённым и дописывает только новое. Лента хранит последние N записей и историю не отдаёт, поэтому «догнать пропущенное» здесь значит забрать всё доступное окно и отбросить дубли.
 
-Сейчас это версия 0.14.0: сбор RSS, Telegram (в т.ч. публичные/анонимные и региональные каналы) и открытых сообществ VK, догрузка полного текста, региональный каталог, веб-интерфейс, рубрики, тональность, два уровня риска, склейка похожих новостей в события (`cluster` / `event_id`), страница трендов `/trends`, ежедневная сводка (`digest`), выгрузка в Excel (форма `/export`), экспорт RAG, checkpoint и расписание.
+Сейчас это версия 0.14.1: сбор RSS, Telegram (в т.ч. публичные/анонимные и региональные каналы) и открытых сообществ VK, догрузка полного текста, региональный каталог, веб-интерфейс, рубрики, тональность, два уровня риска, склейка похожих новостей в события (`cluster` / `event_id`), страница трендов `/trends`, ежедневная сводка (`digest`), выгрузка в Excel (форма `/export`), экспорт RAG, checkpoint и расписание. ML ставится командой `setup-ml` в текущий Python (`doctor` покажет окружение).
 
 ## Что умеет сейчас
 
@@ -40,14 +40,15 @@ fast-parser eval --risk eval/risk_labels.jsonl
 fast-parser eval
 ```
 
-Рубрики считаются по словам и полю RSS сразу. Тональность и эмбеддинги рубрик требуют extra `ml`. На Windows torch ставьте сборкой CPU, без CUDA: команды в разделе «Установка». На Linux и в WSL достаточно:
+Рубрики считаются по словам и полю RSS сразу. Тональность и эмбеддинги рубрик требуют extra `ml`. Ставьте их в тот же venv, из которого запускаете `fast-parser` (иначе будет WARNING с путём «чужого» Python):
 
 ```bash
-python -m pip install -e ".[ml]"
-fast-parser process
+fast-parser setup-ml --cpu --yes    # или --cuda при NVIDIA
+fast-parser doctor                  # проверить окружение и модели
+fast-parser process                 # если статьи уже собраны без тональности
 ```
 
-Модели: `seara/rubert-tiny2-russian-sentiment` и `cointegrated/rubert-tiny2`, они качаются при первом запуске и дальше берутся из кэша Hugging Face. Список рубрик — `config/categories.yaml`. Если уверенность ниже `pipeline.min_confidence`, можно спросить локальную модель: `pipeline.llm.enabled: true` и endpoint вроде `http://127.0.0.1:11434/v1` (Ollama, `qwen3:8b`). По умолчанию этот запасной путь выключен. Без extra `ml` команда `process` всё равно проставляет уверенные рубрики и не падает. Пока тональности нет, лента показывает блок «Тональность» с нулями и ту же подсказку, а `fast-parser run` пишет её в журнал.
+Модели: `seara/rubert-tiny2-russian-sentiment` и `cointegrated/rubert-tiny2`, они качаются при `setup-ml` / первом `process` и дальше берутся из кэша Hugging Face. Список рубрик — `config/categories.yaml`. Если уверенность ниже `pipeline.min_confidence`, можно спросить локальную модель: `pipeline.llm.enabled: true` и endpoint вроде `http://127.0.0.1:11434/v1` (Ollama, `qwen3:8b`). По умолчанию этот запасной путь выключен. Без extra `ml` команда `process` всё равно проставляет уверенные рубрики и не падает. Пока тональности нет, лента и `doctor` подскажут: либо пакеты не в этом Python, либо нужен `process`. В вебе — блок «ML-модели» в Настройках.
 
 ## Требования
 
@@ -69,7 +70,14 @@ python -m pip install -e ".[dev]"
 
 Если `py` не находится, поставьте Python 3.11+ с python.org и отметьте «Add python.exe to PATH».
 
-Тональность ставится отдельно, сборкой CPU, без CUDA. Сначала torch с индекса CPU, потом extra `ml`: так pip не подменит его колёсами с CUDA. Окружение уже должно быть включено (`.\.venv\Scripts\Activate.ps1`):
+Тональность — в тот же активированный venv (`.\.venv\Scripts\Activate.ps1`). Предпочтительно одной командой (она ставит torch с CPU-индекса, extra `[ml]`, качает модели и при необходимости запускает `process`):
+
+```powershell
+fast-parser setup-ml --cpu --yes
+fast-parser doctor
+```
+
+Эквивалент вручную (если нужен контроль шагов):
 
 ```powershell
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -78,22 +86,23 @@ python -c "import torch; print(torch.__version__); print('cuda', torch.cuda.is_a
 fast-parser process
 ```
 
-В версии torch должна быть пометка `+cpu`, а `cuda` — `False`. Если раньше уже стояла сборка с CUDA, перед этими командами уберите её: `python -m pip uninstall -y torch`.
+В версии torch должна быть пометка `+cpu`, а `cuda` — `False`. Если раньше уже стояла сборка с CUDA, перед этими командами уберите её: `python -m pip uninstall -y torch`. Если WARNING про тональность остаётся после установки — почти всегда другой Python: смотрите `fast-parser doctor` (строка Python / venv) и активируйте нужный `.venv`.
 
-Обновление уже стоящей копии (например `D:\programms\fast_parser_news`):
+Обновление уже стоящей копии (например `C:\Programms\fast_parser` или `D:\programms\fast_parser_news`):
 
 ```powershell
-cd D:\programms\fast_parser_news
+cd C:\Programms\fast_parser
 git pull
 .\.venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
-fast-parser collect --since 2024-01-01   # только при первом запуске на пустой базе
+fast-parser setup-ml --cpu --yes         # если ML ещё не в этом venv
+fast-parser collect --since 2026-11-28   # только при первом запуске / догоне
 fast-parser schedule --every 2h          # или держите открытым fast-parser web
 ```
 
 Новые пределы лежат в `config/settings.yaml` (таймауты, параллельность, пауза домена). Если файл у вас свой, эти ключи можно не копировать: в коде те же значения по умолчанию. Хвост полного текста: `fast-parser fulltext`.
 
-Один прогон сбора из этой папки: `.\run.bat` или `fast-parser run`. Пока тональность не посчитана, в окне прогона будет строка журнала с той же подсказкой, что и на сайте.
+Один прогон сбора из этой папки: `.\run.bat` или `fast-parser run`. Пока тональность не посчитана, в журнале будет подсказка с путём текущего Python или просьбой запустить `process`.
 
 ### PostgreSQL в WSL
 

@@ -156,6 +156,33 @@ a.button.secondary {
   background: #7a2424;
 }
 
+.ml-banner {
+  max-width: 1100px;
+  margin: 0.6rem auto 0;
+  padding: 0.7rem 1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff7f4;
+  border: 1px solid #7a2424;
+  border-radius: 8px;
+}
+.ml-banner p { margin: 0; }
+.ml-banner code { font-size: 0.85em; }
+.ml-status { list-style: none; padding: 0; margin: 0.4rem 0 0.8rem; }
+.ml-status li { margin: 0.25rem 0; }
+.ml-log {
+  max-height: 14rem;
+  overflow: auto;
+  background: #1b1b1b;
+  color: #e8e2d6;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.8rem;
+  border-radius: 6px;
+}
+.ml-job { margin-top: 0.8rem; }
+
 .export-recent {
   list-style: none;
   padding: 0;

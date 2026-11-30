@@ -1,0 +1,22 @@
+<section class="ml-job" id="ml-job"
+         {% if job.status in ['queued', 'running'] %}
+         hx-get="/settings/ml/jobs/{{ job.id }}" hx-trigger="every 1.5s" hx-swap="outerHTML"
+         {% endif %}>
+  <h3>Установка ML {{ job.id }}</h3>
+  <p>
+    Статус: <strong>{{ job.status }}</strong>
+    · режим {{ job.mode }}
+    · {{ job.progress }}%
+  </p>
+  <div class="export-progress"><div style="width: {{ job.progress }}%"></div></div>
+  {% if job.log %}
+  <pre class="ml-log">{{ job.log[-20:] | join('\n') }}</pre>
+  {% endif %}
+  {% if job.status == 'done' %}
+  <p class="hint">Готово. Тональность для новых статей посчитается после collect/process.</p>
+  {% elif job.status == 'error' %}
+  <p class="error">Ошибка: {{ job.error }}</p>
+  {% else %}
+  <p class="hint">Идёт установка в текущий Python веба…</p>
+  {% endif %}
+</section>

@@ -240,10 +240,8 @@ def test_sentiment_facet_stays_visible_without_labels(tmp_path):
     assert "Отрицательные" in page.text
     assert page.text.count('name="sentiment"') == 3
     assert page.text.count('class="count">0<') >= 3
-    assert (
-        'Тональность не посчитана: установите pip install -e ".[ml]" и выполните fast-parser process'
-        in page.text
-    )
+    assert "facet-note" in page.text
+    assert "setup-ml" in page.text or "process" in page.text
 
 
 def test_pages_keep_the_region_filter(tmp_path):
