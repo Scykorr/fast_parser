@@ -57,6 +57,12 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.mount("/static", StaticFiles(directory=str(_ROOT / "static")), name="static")
+    try:
+        from fast_parser.ml_cache import ensure_ml_cache
+
+        ensure_ml_cache(settings)
+    except Exception:
+        pass
     _start_web_scheduler(settings)
 
     @app.exception_handler(RequestValidationError)
@@ -759,6 +765,14 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         if request.headers.get("HX-Request"):
             return _ml_job_fragment(request, job)
         return RedirectResponse(f"/settings/ml/jobs/{job.id}", status_code=303)
+
+    @app.post("/settings/ml-cache")
+    def settings_ml_cache_fix():
+        from fast_parser.ml_cache import fix_project_cache
+
+        report = fix_project_cache(settings)
+        msg = report.hint or "Кэш исправлен"
+        return RedirectResponse(f"/settings?saved={msg}", status_code=303)
 
     @app.get("/settings/ml/jobs/{job_id}", response_class=HTMLResponse)
     def settings_ml_job(job_id: str, request: Request, session: Session = Depends(db_session)):

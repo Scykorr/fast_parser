@@ -158,8 +158,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "doctor":
             from fast_parser.ml_setup import doctor
 
-            print(doctor(settings).summary())
-            return 0
+            report = doctor(settings, fix=bool(getattr(args, "fix", False)))
+            print(report.summary())
+            return 0 if report.cache_ok or getattr(args, "fix", False) else 1
         if args.command == "setup-ml":
             from fast_parser.ml_setup import setup_ml
 
@@ -825,9 +826,14 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Не запускать process после установки",
     )
-    sub.add_parser(
+    doctor = sub.add_parser(
         "doctor",
-        help="Диагностика окружения: Python, ML-пакеты, модели, статьи без тональности",
+        help="Диагностика: Python, ML-пакеты, кэш HF/torch, модели, статьи без тональности",
+    )
+    doctor.add_argument(
+        "--fix",
+        action="store_true",
+        help="Прописать pipeline.ml_cache: data/hf_cache в конфиг (без смены системных переменных)",
     )
     cluster = sub.add_parser(
         "cluster",

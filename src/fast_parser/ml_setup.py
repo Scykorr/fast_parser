@@ -47,6 +47,10 @@ class DoctorReport:
     without_sentiment: int
     without_event_id: int
     hint: str
+    cache_hint: str | None = None
+    cache_effective: str | None = None
+    cache_ok: bool = True
+    cache_lines: list[str] = field(default_factory=list)
 
     def lines(self) -> list[str]:
         rows = [
@@ -62,8 +66,13 @@ class DoctorReport:
             f"модель тональности: {self.sentiment_model} — {'в кэше' if self.sentiment_cached else 'ещё не скачана'}",
             f"модель рубрик: {self.category_model} — {'в кэше' if self.category_cached else 'ещё не скачана'}",
             f"статей: {self.articles_total}, без тональности: {self.without_sentiment}, без event_id: {self.without_event_id}",
-            f"подсказка: {self.hint}",
         ]
+        if self.cache_lines:
+            rows.append("кэш моделей:")
+            rows.extend(f"  {line}" for line in self.cache_lines)
+        if self.cache_hint:
+            rows.append(f"кэш: {self.cache_hint}")
+        rows.append(f"подсказка: {self.hint}")
         return rows
 
     def summary(self) -> str:
@@ -125,8 +134,15 @@ def doctor(
     *,
     sentiment_model: str | None = None,
     category_model: str | None = None,
+    fix: bool = False,
 ) -> DoctorReport:
     from fast_parser import __version__
+    from fast_parser.ml_cache import ensure_ml_cache, fix_project_cache, inspect_caches
+
+    if fix and settings is not None:
+        cache = fix_project_cache(settings)
+    else:
+        cache = inspect_caches(settings)
 
     sent = sentiment_model or _sentiment_name(settings)
     cat = category_model or _category_name(settings)
@@ -152,11 +168,13 @@ def doctor(
     if settings is not None:
         articles_total, without_sentiment, without_event = _article_gaps(settings)
 
+    cache_ok = not any(c.set_in_env and not c.ok for c in cache.checks)
     hint = _hint(
         packages=torch_ok and tr_ok,
         without_sentiment=without_sentiment,
         sentiment_cached=model_cached(sent),
         category_cached=model_cached(cat),
+        cache_ok=cache_ok,
     )
     return DoctorReport(
         python=sys.executable,
@@ -178,6 +196,10 @@ def doctor(
         without_sentiment=without_sentiment,
         without_event_id=without_event,
         hint=hint,
+        cache_hint=cache.hint,
+        cache_effective=cache.effective,
+        cache_ok=cache_ok,
+        cache_lines=cache.lines(),
     )
 
 
@@ -208,6 +230,11 @@ def setup_ml(
             return report
 
     try:
+        from fast_parser.ml_cache import ensure_ml_cache
+
+        cache = ensure_ml_cache(settings)
+        if cache.applied_fallback:
+            emit(f"кэш моделей: {cache.effective}")
         _install_torch(chosen, emit)
         _install_ml_extras(emit)
         report.installed = True
@@ -227,8 +254,10 @@ def setup_ml(
 
 def warmup_models(settings=None, *, emit: LogFn | None = None) -> None:
     """Download/load sentiment + category encoders once."""
+    from fast_parser.ml_cache import ensure_ml_cache
     from fast_parser.pipeline.ml_models import category_encoder, sentiment_model
 
+    ensure_ml_cache(settings)
     sent = _sentiment_name(settings)
     cat = _category_name(settings)
     if emit:
@@ -241,22 +270,37 @@ def warmup_models(settings=None, *, emit: LogFn | None = None) -> None:
 
 def model_cached(model_id: str) -> bool:
     slug = "models--" + model_id.replace("/", "--")
-    roots = [
-        Path.home() / ".cache" / "huggingface" / "hub",
-        Path(os.environ["HF_HOME"]) / "hub" if os.environ.get("HF_HOME") else None,
-        Path(os.environ["TRANSFORMERS_CACHE"]) if os.environ.get("TRANSFORMERS_CACHE") else None,
-    ]
-    for root in roots:
-        if root is None:
+    roots: list[Path] = []
+    try:
+        from fast_parser.ml_cache import default_hf_home
+
+        roots.append(default_hf_home() / "hub")
+    except Exception:
+        roots.append(Path.home() / ".cache" / "huggingface" / "hub")
+    for key in ("HF_HOME", "HF_HUB_CACHE", "TRANSFORMERS_CACHE"):
+        raw = os.environ.get(key)
+        if not raw:
             continue
-        candidate = root / slug
-        if candidate.exists():
-            return True
-        # snapshots may appear under hub without exact folder yet — look for partial
-        if root.exists():
-            for path in root.glob(f"*{model_id.split('/')[-1]}*"):
-                if path.is_dir():
-                    return True
+        try:
+            path = Path(raw)
+            if key == "HF_HOME":
+                path = path / "hub"
+            # Skip roots on missing drives — exists() can raise on some platforms.
+            if path.exists():
+                roots.append(path)
+        except OSError:
+            continue
+    for root in roots:
+        try:
+            candidate = root / slug
+            if candidate.exists():
+                return True
+            if root.exists():
+                for path in root.glob(f"*{model_id.split('/')[-1]}*"):
+                    if path.is_dir():
+                        return True
+        except OSError:
+            continue
     return False
 
 
@@ -453,7 +497,19 @@ def _article_gaps(settings) -> tuple[int, int, int]:
         session.close()
 
 
-def _hint(*, packages: bool, without_sentiment: int, sentiment_cached: bool, category_cached: bool) -> str:
+def _hint(
+    *,
+    packages: bool,
+    without_sentiment: int,
+    sentiment_cached: bool,
+    category_cached: bool,
+    cache_ok: bool = True,
+) -> str:
+    if not cache_ok:
+        return (
+            "Кэш моделей недоступен (часто HF_HOME на несуществующий диск). "
+            "Запустите: fast-parser doctor --fix   или сбросьте HF_HOME в PowerShell"
+        )
     if not packages:
         return (
             f"ML не установлен в {sys.executable}. "

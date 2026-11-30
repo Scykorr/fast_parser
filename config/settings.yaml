@@ -86,6 +86,8 @@ pipeline:
   batch_size: 16
   min_confidence: 0.45
   categories_file: categories.yaml
+  # Локальный кэш HF/torch (если HF_HOME на битый диск). doctor --fix проставит data/hf_cache.
+  # ml_cache: data/hf_cache
   processors:
     - category
     - sentiment

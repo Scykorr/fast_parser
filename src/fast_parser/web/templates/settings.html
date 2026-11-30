@@ -81,11 +81,20 @@
     <li>venv: {{ ml.venv or "нет" }}</li>
     <li>torch: {% if ml.torch %}{{ ml.torch_version }}{% if ml.cuda %} (CUDA){% else %} (CPU){% endif %}{% else %}нет{% endif %}</li>
     <li>transformers: {% if ml.transformers %}{{ ml.transformers_version }}{% else %}нет{% endif %}</li>
+    <li>кэш моделей: {% if ml.cache_ok %}ok{% else %}<span class="error">проблема</span>{% endif %}
+      {% if ml.cache_effective %}<code>{{ ml.cache_effective }}</code>{% endif %}
+    </li>
+    {% if ml.cache_hint %}<li class="hint">{{ ml.cache_hint }}</li>{% endif %}
     <li>модель тональности: {% if ml.sentiment_cached %}в кэше{% else %}не скачана{% endif %}</li>
     <li>модель рубрик: {% if ml.category_cached %}в кэше{% else %}не скачана{% endif %}</li>
     <li>статей без тональности: {{ ml.without_sentiment }} / {{ ml.articles_total }}</li>
     <li class="hint">{{ ml.hint }}</li>
   </ul>
+  {% if not ml.cache_ok %}
+  <form method="post" action="/settings/ml-cache" class="collect">
+    <button type="submit">Исправить кэш (data/hf_cache)</button>
+  </form>
+  {% endif %}
   {% if not ml.torch or not ml.transformers %}
   <form method="post" action="/settings/ml"
         hx-post="/settings/ml" hx-target="#ml-job" hx-swap="outerHTML"

@@ -145,6 +145,8 @@ class PipelineSettings(BaseModel):
     batch_size: int = 16
     min_confidence: float = 0.45
     categories_file: str = "categories.yaml"
+    # Local HF/torch cache under the project (e.g. data/hf_cache). Avoids bad HF_HOME disks.
+    ml_cache: str | None = None
     llm: LlmSettings = Field(default_factory=LlmSettings)
     category: CategoryModelSettings = Field(default_factory=CategoryModelSettings)
     sentiment: SentimentModelSettings = Field(default_factory=SentimentModelSettings)
