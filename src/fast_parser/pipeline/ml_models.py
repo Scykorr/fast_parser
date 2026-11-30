@@ -35,6 +35,15 @@ def ml_available() -> bool:
         return True
 
 
+def _ensure_cache() -> None:
+    try:
+        from fast_parser.ml_cache import ensure_ml_cache
+
+        ensure_ml_cache()
+    except Exception:
+        log.debug("ml cache ensure skipped", exc_info=True)
+
+
 class RubertSentimentModel:
     def __init__(self, model_name: str) -> None:
         self.model_name = model_name
@@ -57,6 +66,7 @@ class RubertSentimentModel:
         if self._pipe is None:
             from transformers import pipeline
 
+            _ensure_cache()
             log.info("loading sentiment model %s", self.model_name)
             self._pipe = pipeline(
                 "text-classification",
@@ -105,6 +115,7 @@ class RubertCategoryEncoder:
         if self._model is None:
             from transformers import AutoModel, AutoTokenizer
 
+            _ensure_cache()
             log.info("loading category encoder %s", self.model_name)
             self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
             self._model = AutoModel.from_pretrained(self.model_name)

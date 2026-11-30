@@ -27,6 +27,12 @@ def process_pending(
     limit: int | None = None,
     all_articles: bool = False,
 ) -> ProcessStats:
+    try:
+        from fast_parser.ml_cache import ensure_ml_cache
+
+        ensure_ml_cache(settings)
+    except Exception:
+        pass
     session = open_session(settings)
     try:
         stmt = select(Article).order_by(Article.id)

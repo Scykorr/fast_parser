@@ -2,7 +2,7 @@
 
 Локальный сборщик новостей российских государственных СМИ. Это отдельный сервис на ноутбуке: он не обязан работать круглосуточно. При каждом запуске читает то, что сейчас отдают RSS-ленты, сверяет с уже сохранённым и дописывает только новое. Лента хранит последние N записей и историю не отдаёт, поэтому «догнать пропущенное» здесь значит забрать всё доступное окно и отбросить дубли.
 
-Сейчас это версия 0.14.1: сбор RSS, Telegram (в т.ч. публичные/анонимные и региональные каналы) и открытых сообществ VK, догрузка полного текста, региональный каталог, веб-интерфейс, рубрики, тональность, два уровня риска, склейка похожих новостей в события (`cluster` / `event_id`), страница трендов `/trends`, ежедневная сводка (`digest`), выгрузка в Excel (форма `/export`), экспорт RAG, checkpoint и расписание. ML ставится командой `setup-ml` в текущий Python (`doctor` покажет окружение).
+Сейчас это версия 0.14.2: сбор RSS, Telegram (в т.ч. публичные/анонимные и региональные каналы) и открытых сообществ VK, догрузка полного текста, региональный каталог, веб-интерфейс, рубрики, тональность, два уровня риска, склейка похожих новостей в события (`cluster` / `event_id`), страница трендов `/trends`, ежедневная сводка (`digest`), выгрузка в Excel (форма `/export`), экспорт RAG, checkpoint и расписание. ML ставится командой `setup-ml` в текущий Python; `doctor` проверяет окружение и кэш моделей (HF_HOME).
 
 ## Что умеет сейчас
 
@@ -87,6 +87,8 @@ fast-parser process
 ```
 
 В версии torch должна быть пометка `+cpu`, а `cuda` — `False`. Если раньше уже стояла сборка с CUDA, перед этими командами уберите её: `python -m pip uninstall -y torch`. Если WARNING про тональность остаётся после установки — почти всегда другой Python: смотрите `fast-parser doctor` (строка Python / venv) и активируйте нужный `.venv`.
+
+Если модели/тесты падают из‑за пути кэша (часто `HF_HOME` на несуществующий диск `D:`), см. раздел «Неполадки» ниже: `fast-parser doctor` и `doctor --fix`.
 
 Обновление уже стоящей копии (например `C:\Programms\fast_parser` или `D:\programms\fast_parser_news`):
 
@@ -411,6 +413,47 @@ fast-parser ask "Что пишут про бюджет?" --chunks data/rag/chunk
 На этапе 2 заглушка заменяется реализацией в `PROCESSOR_REGISTRY`, а в конфиге ставится `pipeline.enabled: true`. Если текст статьи потом изменился, категория, тональность и `fake_score` сбрасываются, статус снова `pending`.
 
 Допустимая тональность: `positive`, `neutral`, `negative`.
+
+## Неполадки (Windows)
+
+### HF_HOME / кэш моделей на несуществующий диск
+
+Симптом: `OSError`, ошибки Hugging Face / torch при `process`, `setup-ml` или в тестах; в пути фигурирует `D:\` (или другой отсутствующий диск).
+
+Проверка:
+
+```powershell
+fast-parser doctor
+```
+
+В блоке «кэш моделей» будут HF_HOME, TRANSFORMERS_CACHE и остальные. Если путь битый:
+
+**На текущую сессию PowerShell** (не трогает профиль навсегда):
+
+```powershell
+Remove-Item Env:HF_HOME -ErrorAction SilentlyContinue
+Remove-Item Env:HF_HUB_CACHE -ErrorAction SilentlyContinue
+Remove-Item Env:TRANSFORMERS_CACHE -ErrorAction SilentlyContinue
+Remove-Item Env:SENTENCE_TRANSFORMERS_HOME -ErrorAction SilentlyContinue
+Remove-Item Env:TORCH_HOME -ErrorAction SilentlyContinue
+```
+
+**Постоянно для пользователя** (новый терминал подхватит после перезапуска):
+
+```powershell
+[Environment]::SetEnvironmentVariable('HF_HOME', $null, 'User')
+[Environment]::SetEnvironmentVariable('TRANSFORMERS_CACHE', $null, 'User')
+# либо задать рабочий путь:
+# [Environment]::SetEnvironmentVariable('HF_HOME', 'C:\Caches\huggingface', 'User')
+```
+
+**Без правки системных переменных** — кэш внутри проекта:
+
+```powershell
+fast-parser doctor --fix
+```
+
+В `config/settings.yaml` появится `pipeline.ml_cache: data/hf_cache`. Приложение само переключится на этот каталог, если внешний кэш недоступен.
 
 ## Тесты
 

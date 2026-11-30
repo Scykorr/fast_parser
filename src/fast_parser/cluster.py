@@ -110,6 +110,13 @@ def run_clustering(
 ) -> ClusterReport:
     import time
 
+    try:
+        from fast_parser.ml_cache import ensure_ml_cache
+
+        ensure_ml_cache()
+    except Exception:
+        pass
+
     cfg = cfg or ClusterSettings()
     started = time.perf_counter()
     encoder = _build_encoder(cfg)
