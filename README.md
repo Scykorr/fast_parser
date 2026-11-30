@@ -23,7 +23,7 @@
 
 ## Что будет дальше
 
-Дальнейшие этапы, версии и статусы — в [ROADMAP.md](ROADMAP.md). Журнал — в [CHANGELOG.md](CHANGELOG.md). Сейчас версия 0.14.0. Дальше по плану — источники X (Twitter), 0.15.0.
+Дальнейшие этапы, версии и статусы — в [ROADMAP.md](ROADMAP.md). Журнал — в [CHANGELOG.md](CHANGELOG.md). Сейчас версия 0.14.4. Дальше по плану — источники X (Twitter), 0.15.0.
 
 Публичные Telegram-каналы для детектора вбросов лежат в `config/sources_tg_public.yaml` (роль `public` или `media`). На странице «Регионы» видны счётчики RSS / Telegram / VK и ролей СМИ / власть / public.
 
