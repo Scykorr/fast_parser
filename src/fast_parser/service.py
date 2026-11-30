@@ -4,6 +4,7 @@ import asyncio
 import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from pathlib import Path
 
 import httpx
 from sqlalchemy.orm import Session
@@ -53,6 +54,11 @@ class RunStats:
     vk_skipped: int = 0
     vk_duplicate: int = 0
     vk_errors: int = 0
+    html_sites: int = 0
+    html_new: int = 0
+    html_skipped: int = 0
+    html_duplicate: int = 0
+    html_errors: int = 0
     fulltext_ran: bool = False
     fulltext_ok: int = 0
     fulltext_failed: int = 0
@@ -69,6 +75,11 @@ def open_session(settings: AppSettings) -> Session:
         paths.append(settings.vk_sources_path)
     if getattr(settings, "tg_public_sources_path", None) is not None:
         paths.append(settings.tg_public_sources_path)
+    if getattr(settings, "extra_sources_path", None) is not None:
+        paths.append(settings.extra_sources_path)
+    user_path = getattr(settings, "user_sources_path", None)
+    if user_path is not None and Path(user_path).exists():
+        paths.append(user_path)
     catalog = load_merged_catalog(paths)
     factory = init_db(settings.database.url)
     session = factory()
@@ -173,6 +184,31 @@ def run_once(
                 stats.vk_duplicate = vk.duplicate
                 stats.vk_errors = vk.error
                 stats.errors.extend(vk.errors)
+        if track_progress:
+            from fast_parser.collect_progress import update_progress
+
+            update_progress(stage="html", message="Сайты без RSS…")
+        try:
+            from fast_parser.html_site.collect import collect_html_sites
+
+            html = collect_html_sites(settings, session, since=floor)
+        except Exception as exc:
+            log.exception("html collect failed")
+            stats.html_errors = 1
+            stats.errors.append(("html", str(exc)))
+        else:
+            stats.html_sites = html.sites
+            stats.html_new = html.new
+            stats.html_skipped = html.skipped
+            stats.html_duplicate = html.duplicate
+            stats.html_errors = html.error
+            stats.errors.extend(html.errors)
+            stats.items_new += html.new
+            stats.items_duplicate += html.duplicate
+            if track_progress:
+                from fast_parser.collect_progress import update_progress
+
+                update_progress(items_new=stats.items_new)
     finally:
         session.close()
     if process and settings.pipeline.enabled:

@@ -69,6 +69,10 @@ _SOURCE_COLUMN_UPGRADES = (
     ("vk_title", "VARCHAR(255)"),
     ("vk_check", "VARCHAR(32)"),
     ("vk_meta", "JSON"),
+    ("html_list_url", "VARCHAR(2048)"),
+    ("html_check", "VARCHAR(32)"),
+    ("html_meta", "JSON"),
+    ("managed_by", "VARCHAR(16)"),
 )
 _ARTICLE_COLUMN_UPGRADES = (
     ("source_nid", "INTEGER"),

@@ -422,12 +422,137 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     @app.get("/sources", response_class=HTMLResponse)
     def sources_page(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.source_manage import coverage_stats
+
         return _page(
             request,
             "sources.html",
-            {"request": request, "rows": source_statuses(session), "version": __version__},
+            {
+                "request": request,
+                "rows": source_statuses(session),
+                "coverage": coverage_stats(session),
+                "preview": None,
+                "message": request.query_params.get("saved"),
+                "error": request.query_params.get("error"),
+                "warning": request.query_params.get("warning"),
+                "version": __version__,
+            },
             session,
         )
+
+    @app.post("/sources/preview", response_class=HTMLResponse)
+    async def sources_preview(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.source_manage import coverage_stats, preview_source
+
+        form = await request.form()
+        url = str(form.get("url") or "").strip()
+        try:
+            preview = preview_source(url, settings)
+        except Exception as exc:
+            return RedirectResponse(f"/sources?error={exc}", status_code=303)
+        return _page(
+            request,
+            "sources.html",
+            {
+                "request": request,
+                "rows": source_statuses(session),
+                "coverage": coverage_stats(session),
+                "preview": preview,
+                "message": None,
+                "error": None,
+                "warning": None,
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.post("/sources/add")
+    async def sources_add(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.source_manage import add_source, preview_source
+
+        form = await request.form()
+        url = str(form.get("url") or "").strip()
+        try:
+            detected = preview_source(url, settings)
+            result = add_source(
+                session,
+                settings,
+                url=url,
+                name=str(form.get("name") or "").strip() or None,
+                source_type=str(form.get("source_type") or "").strip() or None,
+                role=str(form.get("role") or "").strip() or None,
+                region=str(form.get("region") or "").strip() or None,
+                region_code=str(form.get("region_code") or "").strip() or None,
+                federal_district=str(form.get("federal_district") or "").strip() or None,
+                source_id=str(form.get("source_id") or "").strip() or None,
+                enable=str(form.get("enable") or "") in {"1", "true", "on", "yes"},
+                detected=detected,
+            )
+        except Exception as exc:
+            return RedirectResponse(f"/sources?error={exc}", status_code=303)
+        q = f"saved=Добавлен+{result.source_id}"
+        if result.warning:
+            q += f"&warning={result.warning}"
+        return RedirectResponse(f"/sources?{q}", status_code=303)
+
+    @app.post("/sources/{source_id}/enable")
+    def sources_enable(source_id: str, session: Session = Depends(db_session)):
+        from fast_parser.source_manage import set_enabled
+
+        try:
+            set_enabled(session, source_id, True)
+        except Exception as exc:
+            return RedirectResponse(f"/sources?error={exc}", status_code=303)
+        return RedirectResponse(f"/sources?saved=Включён+{source_id}", status_code=303)
+
+    @app.post("/sources/{source_id}/disable")
+    def sources_disable(source_id: str, session: Session = Depends(db_session)):
+        from fast_parser.source_manage import set_enabled
+
+        try:
+            result = set_enabled(session, source_id, False)
+        except Exception as exc:
+            return RedirectResponse(f"/sources?error={exc}", status_code=303)
+        q = f"saved=Выключен+{source_id}"
+        if result.warning:
+            q += f"&warning={result.warning}"
+        return RedirectResponse(f"/sources?{q}", status_code=303)
+
+    @app.post("/sources/{source_id}/edit")
+    async def sources_edit(source_id: str, request: Request, session: Session = Depends(db_session)):
+        from fast_parser.source_manage import edit_source
+
+        form = await request.form()
+        try:
+            edit_source(
+                session,
+                source_id,
+                name=str(form.get("name") or "").strip() or None,
+                role=str(form.get("role") or "").strip() or None,
+                region=str(form.get("region") or "").strip() or None,
+                region_code=str(form.get("region_code") or "").strip() or None,
+            )
+        except Exception as exc:
+            return RedirectResponse(f"/sources?error={exc}", status_code=303)
+        return RedirectResponse(f"/sources?saved=Изменён+{source_id}", status_code=303)
+
+    @app.post("/sources/{source_id}/remove")
+    async def sources_remove(source_id: str, request: Request, session: Session = Depends(db_session)):
+        from fast_parser.source_manage import remove_source
+
+        form = await request.form()
+        try:
+            result = remove_source(
+                session,
+                source_id,
+                delete_articles=str(form.get("delete_articles") or "") in {"1", "true", "on"},
+            )
+        except Exception as exc:
+            return RedirectResponse(f"/sources?error={exc}", status_code=303)
+        q = f"saved=Удалён+{source_id}"
+        if result.warning:
+            q += f"&warning={result.warning}"
+        return RedirectResponse(f"/sources?{q}", status_code=303)
 
     @app.get("/regions", response_class=HTMLResponse)
     def regions_page(request: Request, session: Session = Depends(db_session)):

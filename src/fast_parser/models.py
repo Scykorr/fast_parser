@@ -91,6 +91,41 @@ class VkCursor(Base):
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
 
+class HtmlCursor(Base):
+    """Checkpoint for HTML-site listing collect (ETag + newest URL)."""
+
+    __tablename__ = "html_cursors"
+
+    source_id: Mapped[str] = mapped_column(ForeignKey("sources.id"), primary_key=True)
+    list_url: Mapped[str] = mapped_column(String(2048), default="")
+    etag: Mapped[str | None] = mapped_column(String(512))
+    last_modified: Mapped[str | None] = mapped_column(String(128))
+    newest_url: Mapped[str | None] = mapped_column(String(2048))
+    last_success_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
+class SourceOverride(Base):
+    """Manual enable/disable/delete/edit that survives YAML catalog reload."""
+
+    __tablename__ = "source_overrides"
+
+    source_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    origin: Mapped[str] = mapped_column(String(16), default="catalog")  # catalog | user
+    enabled: Mapped[bool | None] = mapped_column(Boolean)
+    deleted: Mapped[bool] = mapped_column(Boolean, default=False)
+    delete_articles: Mapped[bool] = mapped_column(Boolean, default=False)
+    name: Mapped[str | None] = mapped_column(String(255))
+    type: Mapped[str | None] = mapped_column(String(64))
+    role: Mapped[str | None] = mapped_column(String(16))
+    region: Mapped[str | None] = mapped_column(String(128))
+    region_code: Mapped[str | None] = mapped_column(String(8))
+    federal_district: Mapped[str | None] = mapped_column(String(64))
+    notes: Mapped[str | None] = mapped_column(Text)
+    disabled_reason: Mapped[str | None] = mapped_column(Text)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
+
+
 class ScheduleState(Base):
     """Singleton row: user schedule, since-date and last/next run status."""
 
@@ -149,6 +184,10 @@ class Source(Base):
     vk_title: Mapped[str | None] = mapped_column(String(255))
     vk_check: Mapped[str | None] = mapped_column(String(32))
     vk_meta: Mapped[dict | None] = mapped_column(JSON)
+    html_list_url: Mapped[str | None] = mapped_column(String(2048))
+    html_check: Mapped[str | None] = mapped_column(String(32))
+    html_meta: Mapped[dict | None] = mapped_column(JSON)
+    managed_by: Mapped[str | None] = mapped_column(String(16), default="catalog")
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime)
 
     feeds: Mapped[list["Feed"]] = relationship(back_populates="source")

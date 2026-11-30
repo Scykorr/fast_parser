@@ -223,6 +223,8 @@ class AppSettings(BaseModel):
     regional_sources_file: str | None = None
     vk_sources_file: str | None = None
     tg_public_sources_file: str | None = None
+    extra_sources_file: str | None = "sources_extra.yaml"
+    user_sources_file: str | None = "sources_user.yaml"
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
     http: HttpSettings = Field(default_factory=HttpSettings)
     collector: CollectorSettings = Field(default_factory=CollectorSettings)
@@ -238,6 +240,8 @@ class AppSettings(BaseModel):
     regional_sources_path: Path | None = None
     vk_sources_path: Path | None = None
     tg_public_sources_path: Path | None = None
+    extra_sources_path: Path | None = None
+    user_sources_path: Path | None = None
     categories_path: Path = Path("config/categories.yaml")
     config_path: Path = Path("config/settings.yaml")
 
@@ -315,6 +319,30 @@ def load_settings(path: Path | None = None) -> AppSettings:
         settings.tg_public_sources_path = tg_path
     else:
         settings.tg_public_sources_path = None
+
+    def _resolve_optional(file_value: str | None, env_name: str) -> Path | None:
+        env = os.environ.get(env_name)
+        if env:
+            return Path(env)
+        if not file_value:
+            return None
+        path = Path(file_value)
+        if not path.is_absolute():
+            base = config_path.parent if config_path.exists() else Path.cwd()
+            path = base / path
+        return path if path.exists() or file_value.endswith("_user.yaml") else (path if path.exists() else path)
+
+    settings.extra_sources_path = _resolve_optional(settings.extra_sources_file, "FAST_PARSER_EXTRA_SOURCES")
+    if settings.extra_sources_path is not None and not settings.extra_sources_path.exists():
+        settings.extra_sources_path = None
+    settings.user_sources_path = _resolve_optional(settings.user_sources_file, "FAST_PARSER_USER_SOURCES")
+    # Always keep a concrete path for appends even if the file does not exist yet.
+    if settings.user_sources_path is None and settings.user_sources_file:
+        user_path = Path(settings.user_sources_file)
+        if not user_path.is_absolute():
+            base = config_path.parent if config_path.exists() else Path.cwd()
+            user_path = base / user_path
+        settings.user_sources_path = user_path
 
     if url := os.environ.get("DATABASE_URL"):
         settings.database.url = url

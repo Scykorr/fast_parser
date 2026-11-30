@@ -15,6 +15,7 @@ from fast_parser.models import (
     FetchLog,
     Region,
     Source,
+    SourceOverride,
 )
 from fast_parser.rss.parser import ParsedItem
 from fast_parser.textutil import content_hash
@@ -86,19 +87,36 @@ def sync_catalog(
     skip_source_ids: set[str],
 ) -> None:
     now = utcnow()
+    overrides = {
+        row.source_id: row
+        for row in session.scalars(select(SourceOverride)).all()
+    }
     next_nid = (session.scalar(select(func.max(Source.nid))) or 0) + 1
     for spec in catalog.sources:
+        override = overrides.get(spec.id)
+        if override is not None and override.deleted:
+            # Tombstone: do not resurrect a removed catalog source.
+            existing = session.get(Source, spec.id)
+            if existing is not None:
+                existing.status = "disabled"
+                for feed in session.scalars(select(Feed).where(Feed.source_id == spec.id)):
+                    feed.enabled = False
+            continue
         row = session.get(Source, spec.id)
         if row is None:
-            row = Source(id=spec.id, updated_at=now, nid=next_nid)
+            row = Source(id=spec.id, updated_at=now, nid=next_nid, managed_by="catalog")
             next_nid += 1
             session.add(row)
         elif row.nid is None:
             row.nid = next_nid
             next_nid += 1
+        if row.managed_by is None:
+            row.managed_by = "catalog"
         _apply_source(row, spec, now)
-        _ensure_place(session, spec.region, spec.region_code, spec.federal_district)
+        _apply_override_fields(row, override)
+        _ensure_place(session, row.region, row.region_code, row.federal_district)
         seen: set[str] = set()
+        disabled = _source_disabled(spec.id, override, skip_source_ids)
         for feed in spec.rss:
             seen.add(feed.url)
             feed_row = session.scalar(select(Feed).where(Feed.url == feed.url))
@@ -116,7 +134,7 @@ def sync_catalog(
                 "latest": feed.latest,
                 "median_desc_chars": feed.median_desc_chars,
             }
-            feed_row.enabled = feed_is_collected(
+            feed_row.enabled = (not disabled) and feed_is_collected(
                 feed,
                 source_id=spec.id,
                 skip_feed_urls=skip_feed_urls,
@@ -126,6 +144,37 @@ def sync_catalog(
         for existing in session.scalars(select(Feed).where(Feed.source_id == spec.id)):
             if existing.url not in seen:
                 existing.enabled = False
+            elif disabled:
+                existing.enabled = False
+        if disabled and row.html_check == "ok":
+            row.html_check = "disabled"
+        elif (
+            not disabled
+            and override is not None
+            and override.enabled is True
+            and row.html_list_url
+            and row.html_check == "disabled"
+        ):
+            row.html_check = "ok"
+    # Re-apply enable/disable for user-managed sources not in YAML.
+    for source_id, override in overrides.items():
+        if override.deleted:
+            continue
+        row = session.get(Source, source_id)
+        if row is None:
+            continue
+        if override.enabled is False:
+            for feed in session.scalars(select(Feed).where(Feed.source_id == source_id)):
+                feed.enabled = False
+            if row.html_check == "ok":
+                row.html_check = "disabled"
+        elif override.enabled is True and row.managed_by == "user":
+            for feed in session.scalars(select(Feed).where(Feed.source_id == source_id)):
+                if feed.check_status in {"ok", "blocked_from_box_verified", None}:
+                    if feed.url not in skip_feed_urls:
+                        feed.enabled = True
+            if row.html_list_url and row.html_check in {None, "disabled"}:
+                row.html_check = "ok"
     session.commit()
 
 
@@ -164,6 +213,52 @@ def _apply_source(row: Source, spec: SourceSpec, now) -> None:
         row.vk_title = vk.title
         row.vk_check = vk.check
         row.vk_meta = vk.model_dump(exclude_none=True)
+    html = getattr(spec, "html", None)
+    if html is None:
+        # Keep user-set HTML channels; clear only for pure catalog rows without html.
+        if row.managed_by != "user":
+            row.html_list_url = None
+            row.html_check = None
+            row.html_meta = None
+    else:
+        row.html_list_url = html.list_url
+        row.html_check = html.check or "ok"
+        row.html_meta = html.model_dump(exclude_none=True)
+
+
+def _apply_override_fields(row: Source, override: SourceOverride | None) -> None:
+    if override is None:
+        return
+    if override.name:
+        row.name = override.name
+    if override.type:
+        row.type = override.type
+    if override.role:
+        row.role = override.role
+    if override.region is not None:
+        row.region = override.region
+    if override.region_code is not None:
+        row.region_code = override.region_code
+    if override.federal_district is not None:
+        row.federal_district = override.federal_district
+    if override.notes is not None:
+        row.notes = override.notes
+    if override.enabled is False:
+        row.status = "disabled"
+
+
+def _source_disabled(
+    source_id: str,
+    override: SourceOverride | None,
+    skip_source_ids: set[str],
+) -> bool:
+    if source_id in skip_source_ids:
+        return True
+    if override is not None and override.deleted:
+        return True
+    if override is not None and override.enabled is False:
+        return True
+    return False
 
 
 def _article_extra(item) -> dict | None:
