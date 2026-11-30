@@ -54,6 +54,7 @@ _LIST_FIELDS = {
     "fake_labels_not": "fake_label_not",
     "roles": "role",
     "roles_not": "role_not",
+    "event_ids": "event_id",
 }
 
 
@@ -92,6 +93,7 @@ class ArticleFilters:
     fake_labels_not: list[str] = field(default_factory=list)
     roles: list[str] = field(default_factory=list)
     roles_not: list[str] = field(default_factory=list)
+    event_ids: list[str] = field(default_factory=list)
     weekdays: list[int] = field(default_factory=list)
     hours: list[int] = field(default_factory=list)
     url_contains: str | None = None
@@ -321,6 +323,7 @@ def parse_filters(raw, *, limit: int = 50, offset: int = 0) -> ArticleFilters:
         fake_labels_not=many("fake_label_not", commas=False),
         roles=[item for item in many("role") if item in {"media", "authority", "public"}],
         roles_not=[item for item in many("role_not") if item in {"media", "authority", "public"}],
+        event_ids=many("event_id"),
         weekdays=integers,
         hours=hours,
         url_contains=scalar("url"),
@@ -389,6 +392,8 @@ def apply_article_filters(session: Session, stmt, filters: ArticleFilters):
     stmt = _categorical(stmt, Article.pipeline_status, filters.pipeline_statuses, filters.pipeline_statuses_not)
     stmt = _categorical(stmt, Article.domain, filters.domains, filters.domains_not)
     stmt = _categorical(stmt, Article.fake_label, filters.fake_labels, filters.fake_labels_not)
+    if filters.event_ids:
+        stmt = stmt.where(Article.event_id.in_(filters.event_ids))
     if filters.official is True:
         stmt = stmt.where(Source.status.in_(OFFICIAL_STATUSES))
     elif filters.official is False:

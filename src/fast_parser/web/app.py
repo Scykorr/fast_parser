@@ -63,6 +63,12 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         ensure_ml_cache(settings)
     except Exception:
         pass
+    import os
+
+    if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("FAST_PARSER_DISABLE_SCHEDULER"):
+        from fast_parser.collect_progress import reset_progress
+
+        reset_progress()
     _start_web_scheduler(settings)
 
     @app.exception_handler(RequestValidationError)
@@ -123,6 +129,7 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         fake_label_not: list[str] = Query(default_factory=list),
         role: list[str] = Query(default_factory=list, description="media / authority / public"),
         role_not: list[str] = Query(default_factory=list),
+        event_id: list[str] = Query(default_factory=list, description="ID события (кластер)"),
         weekday: list[int] = Query(default_factory=list, description="День недели публикации, 1=понедельник … 7=воскресенье, Москва"),
         hour: list[int] = Query(default_factory=list, description="Час публикации, 0–23, Москва"),
         url: str | None = None,
@@ -215,8 +222,42 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         return StatsReport.model_validate(dashboard(session))
 
     @app.post("/api/collect", response_model=CollectResult)
-    def api_collect():
-        return _collect_result()
+    def api_collect(since: str | None = None):
+        from fast_parser.collect_jobs import collect_status, start_collect_job
+
+        progress = start_collect_job(settings, since=since)
+        if progress.status == "running":
+            return CollectResult(
+                feeds_total=progress.sources_total,
+                feeds_ok=0,
+                feeds_not_modified=0,
+                feeds_empty=0,
+                feeds_error=progress.items_errors,
+                items_fetched=0,
+                items_new=progress.items_new,
+                items_duplicate=progress.items_duplicate,
+                items_updated=0,
+                errors=[progress.message or "идёт сбор"] if progress.external else [],
+            )
+        # Rare: finished instantly
+        return CollectResult(
+            feeds_total=progress.sources_total,
+            feeds_ok=0,
+            feeds_not_modified=0,
+            feeds_empty=0,
+            feeds_error=progress.items_errors,
+            items_fetched=0,
+            items_new=progress.items_new,
+            items_duplicate=progress.items_duplicate,
+            items_updated=0,
+            errors=[progress.error] if progress.error else [],
+        )
+
+    @app.get("/api/collect/status")
+    def api_collect_status():
+        from fast_parser.collect_jobs import collect_status
+
+        return collect_status(settings).to_public()
 
     @app.get("/", response_class=HTMLResponse)
     def feed_page(
@@ -878,6 +919,8 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     @app.post("/collect")
     async def collect_page(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.collect_jobs import start_collect_job
+
         since = None
         if request.headers.get("content-type", "").startswith("application/x-www-form-urlencoded") or (
             request.headers.get("content-type", "").startswith("multipart/")
@@ -890,38 +933,18 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
             state = get_schedule_state(session)
             since = state.since_date
         try:
-            result = _collect_result(since=since)
-        except (ValueError, RuntimeError) as exc:
+            start_collect_job(settings, since=since)
+        except ValueError as exc:
             if request.headers.get("HX-Request"):
                 return HTMLResponse(f"<p class='error'>{exc}</p>")
             return RedirectResponse(f"/settings?error={exc}", status_code=303)
         if request.headers.get("HX-Request"):
-            return _page(
-                request,
-                "collect_status.html",
-                {"request": request, "result": result, "version": __version__},
-                session,
-            )
-        query = f"/?collected=1&new={result.items_new}&errors={result.feeds_error}"
-        return RedirectResponse(query, status_code=303)
+            return _collect_progress_fragment(request, session)
+        return RedirectResponse("/?collecting=1", status_code=303)
 
-    def _collect_result(since: str | None = None) -> CollectResult:
-        from fast_parser.collect_run import collect
-
-        report = collect(settings, since=since, interactive=False, use_lock=True)
-        stats = report.stats
-        return CollectResult(
-            feeds_total=stats.feeds_total,
-            feeds_ok=stats.feeds_ok,
-            feeds_not_modified=stats.feeds_not_modified,
-            feeds_empty=stats.feeds_empty,
-            feeds_error=stats.feeds_error,
-            items_fetched=stats.items_fetched,
-            items_new=stats.items_new,
-            items_duplicate=stats.items_duplicate,
-            items_updated=stats.items_updated,
-            errors=[f"{url}: {error}" for url, error in stats.errors],
-        )
+    @app.get("/collect/progress", response_class=HTMLResponse)
+    def collect_progress_fragment(request: Request, session: Session = Depends(db_session)):
+        return _collect_progress_fragment(request, session)
 
     return app
 
@@ -958,9 +981,44 @@ def _start_web_scheduler(settings: AppSettings) -> None:
                     session.close()
                 if enabled:
                     try:
-                        collect(settings, since=since, interactive=False, use_lock=True)
-                    except Exception:
-                        pass
+                        from fast_parser.collect_progress import (
+                            begin_progress,
+                            finish_progress,
+                            is_running,
+                            update_progress,
+                        )
+
+                        if not is_running():
+                            begin_progress(message="Расписание: сбор…")
+                        report = collect(
+                            settings,
+                            since=since,
+                            interactive=False,
+                            use_lock=True,
+                            track_progress=True,
+                        )
+                        update_progress(
+                            items_new=report.stats.items_new,
+                            items_errors=report.stats.feeds_error,
+                            sources_total=report.stats.feeds_total,
+                            sources_done=report.stats.feeds_total,
+                        )
+                        finish_progress(
+                            ok=True,
+                            message=f"Готово: новых {report.stats.items_new}, ошибок {report.stats.feeds_error}",
+                        )
+                    except RuntimeError as exc:
+                        # Overlap with manual/CLI collect — UI already shows running.
+                        log = __import__("logging").getLogger(__name__)
+                        log.info("расписание: %s", exc)
+                    except Exception as exc:
+                        try:
+                            from fast_parser.collect_progress import finish_progress, is_running
+
+                            if is_running():
+                                finish_progress(ok=False, error=str(exc))
+                        except Exception:
+                            pass
                 try:
                     from fast_parser.digest import maybe_run_scheduled_digests
 
@@ -1092,12 +1150,38 @@ def _fulltext_card_state(article, settings: AppSettings) -> tuple[bool, str | No
     return True, None
 
 
+def _collect_progress_fragment(request: Request, session: Session):
+    from fast_parser.collect_jobs import collect_status
+
+    progress = collect_status(request.app.state.settings)
+    public = progress.to_public()
+    return TEMPLATES.TemplateResponse(
+        request,
+        "collect_progress.html",
+        {
+            "request": request,
+            "progress": progress,
+            "progress_pct": public["progress_pct"],
+            "version": __version__,
+            "last_collect": _last_collect(session),
+            "collect_busy": progress.status == "running",
+            "oob_button": True,
+        },
+    )
+
+
 def _page(request: Request, template: str, context: dict, session: Session):
     context = dict(context)
     context.setdefault("version", __version__)
     context["last_collect"] = _last_collect(session)
+    from fast_parser.collect_jobs import collect_status
     from fast_parser.ml_setup import ml_packages_installed
 
+    progress = collect_status(request.app.state.settings)
+    context.setdefault("progress", progress)
+    context.setdefault("progress_pct", progress.to_public()["progress_pct"])
+    context.setdefault("collect_busy", progress.status == "running")
+    context.setdefault("oob_button", False)
     show_banner = not ml_packages_installed()
     dismiss = request.cookies.get("ml_banner_dismiss") == "1"
     context.setdefault("ml_banner", show_banner and not dismiss)

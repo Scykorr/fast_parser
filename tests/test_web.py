@@ -203,8 +203,8 @@ def test_header_and_russian_sentiment_facet(tmp_path):
     session.close()
     page = client.get("/")
     assert page.status_code == 200
-    assert "Сайт показывает собранное" in page.text
-    assert "run.bat" in page.text
+    assert 'id="collect-status"' in page.text
+    assert "Собрать сейчас" in page.text or "Идёт сбор" in page.text
     assert "Сбор идёт только по кнопке" not in page.text
     assert "Последний проход: 22.11.2026 18:30 МСК" in page.text
     assert "Полный текст" in page.text
@@ -347,4 +347,7 @@ def test_collect_endpoint_runs_without_enabled_feeds(tmp_path):
     assert body["items_new"] == 0
     page = client.post("/collect", follow_redirects=False)
     assert page.status_code == 303
-    assert "collected=1" in page.headers["location"]
+    assert "collecting=1" in page.headers["location"] or "collected=1" in page.headers["location"]
+    status = client.get("/api/collect/status")
+    assert status.status_code == 200
+    assert status.json()["status"] in {"running", "done", "error", "idle"}

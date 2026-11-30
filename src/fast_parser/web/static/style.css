@@ -212,6 +212,46 @@ a.button.secondary {
   font-size: 0.9rem;
 }
 
+.collect-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.collect-meta { opacity: 0.9; }
+.collect-detail { margin: 0.35rem 0 0; opacity: 0.92; font-size: 0.85rem; }
+.collect-idle { margin: 0; }
+.collect-link { color: #fff3d8; }
+.collect-bar {
+  height: 0.45rem;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.45rem 0 0;
+}
+.collect-bar > div {
+  height: 100%;
+  background: #f0d7a4;
+  transition: width 0.3s ease;
+}
+.collect-spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #f0d7a4;
+  border-radius: 50%;
+  display: inline-block;
+  animation: collect-spin 0.8s linear infinite;
+}
+@keyframes collect-spin {
+  to { transform: rotate(360deg); }
+}
+.collect button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.mast .collect-progress .error { color: #ffd0c8; }
+
 main {
   max-width: 1100px;
   margin: 0 auto;

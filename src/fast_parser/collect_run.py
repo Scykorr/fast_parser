@@ -42,6 +42,7 @@ def collect(
     use_lock: bool = True,
     process: bool = True,
     export_rag: bool | None = None,
+    track_progress: bool = False,
 ) -> CollectReport:
     """Incremental collect from checkpoints, with an optional date floor."""
     session = open_session(settings)
@@ -63,6 +64,13 @@ def collect(
     if lock is not None and not lock.acquire():
         raise RuntimeError(f"Сбор уже идёт (лок {lock.path})")
 
+    if track_progress:
+        from fast_parser.collect_progress import begin_progress, is_running, update_progress
+
+        if not is_running():
+            begin_progress(message="Сбор…")
+        update_progress(stage="feeds", message="Сбор лент…")
+
     session = open_session(settings)
     try:
         state = get_schedule_state(session)
@@ -72,10 +80,14 @@ def collect(
         session.close()
 
     try:
-        stats = run_once(settings, since=day, process=process)
+        stats = run_once(settings, since=day, process=process, track_progress=track_progress)
         chunks = 0
         do_export = state_export_rag(settings, export_rag)
         if do_export:
+            if track_progress:
+                from fast_parser.collect_progress import update_progress
+
+                update_progress(stage="export", current_source="", message="Экспорт RAG…")
             chunks = _export_rag(settings)
         session = open_session(settings)
         try:

@@ -1,0 +1,46 @@
+{% if oob_button %}
+<button id="collect-btn" type="submit" hx-swap-oob="true"
+        {% if progress.status == 'running' %}disabled{% endif %}>
+  {% if progress.status == 'running' %}Идёт сбор…{% else %}Собрать сейчас{% endif %}
+</button>
+{% endif %}
+<section id="collect-status" class="collect-status collect-progress status-{{ progress.status }}"
+  {% if progress.status == 'running' %}
+  hx-get="/collect/progress" hx-trigger="every 1s" hx-swap="outerHTML"
+  {% endif %}>
+  {% if progress.status == 'running' %}
+  <div class="collect-progress-row">
+    <span class="collect-spinner" aria-hidden="true"></span>
+    <strong>Идёт сбор…</strong>
+    <span class="collect-meta">
+      {% if progress.sources_total %}
+      {{ progress.sources_done }} из {{ progress.sources_total }} источников
+      {% endif %}
+      {% if progress.elapsed_seconds %} · {{ '%.0f'|format(progress.elapsed_seconds) }} с{% endif %}
+    </span>
+  </div>
+  <div class="collect-bar"><div style="width: {{ progress_pct }}%"></div></div>
+  <p class="collect-detail">
+    {% if progress.stage %}этап: {{ progress.stage }}{% endif %}
+    {% if progress.current_source %} · сейчас: {{ progress.current_source }}{% endif %}
+    · новых {{ progress.items_new }} · ошибок {{ progress.items_errors }}
+    {% if progress.message %} · {{ progress.message }}{% endif %}
+  </p>
+  {% elif progress.status == 'done' %}
+  <p>
+    <strong>Сбор завершён.</strong>
+    Новых {{ progress.items_new }}, ошибок {{ progress.items_errors }}{% if progress.items_duplicate %}, дублей {{ progress.items_duplicate }}{% endif %}.
+    {% if progress.elapsed_seconds %} · {{ '%.0f'|format(progress.elapsed_seconds) }} с{% endif %}
+    {% if progress.items_new %}
+    · <a class="collect-link" href="/?order=date&amp;collected=1">показать новые</a>
+    {% endif %}
+  </p>
+  {% elif progress.status == 'error' %}
+  <p class="error"><strong>Ошибка сбора.</strong> {{ progress.error or progress.message or 'неизвестно' }}</p>
+  {% else %}
+  <p class="collect-idle">
+    Версия {{ version }}. Сайт показывает собранное. Сбор: кнопка «Собрать сейчас» / run.bat / fast-parser run.
+    {% if last_collect %} Последний проход: {{ last_collect }}.{% endif %}
+  </p>
+  {% endif %}
+</section>
