@@ -73,5 +73,42 @@
     <input type="hidden" name="since" value="{{ state.since_date or '' }}">
     <button type="submit">Собрать сейчас</button>
   </form>
+
+  <h2 id="ml-models">ML-модели</h2>
+  {% if ml %}
+  <ul class="ml-status">
+    <li>Python: <code>{{ ml.python }}</code></li>
+    <li>venv: {{ ml.venv or "нет" }}</li>
+    <li>torch: {% if ml.torch %}{{ ml.torch_version }}{% if ml.cuda %} (CUDA){% else %} (CPU){% endif %}{% else %}нет{% endif %}</li>
+    <li>transformers: {% if ml.transformers %}{{ ml.transformers_version }}{% else %}нет{% endif %}</li>
+    <li>модель тональности: {% if ml.sentiment_cached %}в кэше{% else %}не скачана{% endif %}</li>
+    <li>модель рубрик: {% if ml.category_cached %}в кэше{% else %}не скачана{% endif %}</li>
+    <li>статей без тональности: {{ ml.without_sentiment }} / {{ ml.articles_total }}</li>
+    <li class="hint">{{ ml.hint }}</li>
+  </ul>
+  {% if not ml.torch or not ml.transformers %}
+  <form method="post" action="/settings/ml"
+        hx-post="/settings/ml" hx-target="#ml-job" hx-swap="outerHTML"
+        class="collect">
+    <label>
+      Режим
+      <select name="mode">
+        <option value="cpu" selected>CPU</option>
+        <option value="cuda">CUDA</option>
+      </select>
+    </label>
+    <button type="submit">Установить</button>
+  </form>
+  {% else %}
+  <p class="hint">Пакеты на месте. Если тональность пустая — <code>fast-parser process</code> или кнопка «Собрать сейчас».</p>
+  {% endif %}
+  {% endif %}
+  <div id="ml-job-slot">
+    {% if ml_job is defined and ml_job %}
+      {% with job=ml_job %}{% include "ml_job.html" %}{% endwith %}
+    {% else %}
+      <div id="ml-job"></div>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

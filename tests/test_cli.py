@@ -1,17 +1,49 @@
 from fast_parser.cli import main
+from fast_parser.models import Article
+from fast_parser.service import open_session
+from fast_parser.timeutil import utcnow
 
 from conftest import settings_for
 
+CATALOG = """
+sources:
+  - id: demo
+    name: Демо
+    type: газета
+    site: https://example.com
+    status: ok
+    rss: []
+"""
 
-def test_run_logs_the_sentiment_hint_when_nothing_is_labelled(tmp_path, capsys):
-    settings_for(tmp_path, "sources: []\n")
+
+def test_run_logs_the_sentiment_hint_when_nothing_is_labelled(tmp_path, capsys, monkeypatch):
+    settings = settings_for(tmp_path, CATALOG)
+    now = utcnow()
+    session = open_session(settings)
+    try:
+        session.add(
+            Article(
+                source_id="demo",
+                feed_id=None,
+                url="https://example.com/demo",
+                canonical_url="https://example.com/demo",
+                content_hash="hash-demo",
+                title="Демо",
+                published_at=now,
+                fetched_at=now,
+                updated_at=now,
+            )
+        )
+        session.commit()
+    finally:
+        session.close()
+
+    monkeypatch.setattr("fast_parser.ml_setup.ml_packages_installed", lambda: False)
     assert main(["--config", str(tmp_path / "settings.yaml"), "run"]) == 0
     captured = capsys.readouterr()
     assert "Прогон завершён" in captured.out
-    assert (
-        'Тональность не посчитана: установите pip install -e ".[ml]" и выполните fast-parser process'
-        in captured.err
-    )
+    assert "пакеты ML не установлены" in captured.err
+    assert "setup-ml" in captured.err
 
 
 def test_stats_run_and_export_on_empty_catalog(tmp_path, capsys):

@@ -155,6 +155,27 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "web":
             return run_web(settings, host=args.host, port=args.port)
+        if args.command == "doctor":
+            from fast_parser.ml_setup import doctor
+
+            print(doctor(settings).summary())
+            return 0
+        if args.command == "setup-ml":
+            from fast_parser.ml_setup import setup_ml
+
+            mode = None
+            if getattr(args, "cuda", False):
+                mode = "cuda"
+            elif getattr(args, "cpu", False):
+                mode = "cpu"
+            report = setup_ml(
+                settings,
+                mode=mode,
+                yes=bool(getattr(args, "yes", False)),
+                run_process=not bool(getattr(args, "no_process", False)),
+            )
+            print(report.summary())
+            return 0 if not report.error else 2
         if args.command == "cluster":
             from datetime import date as date_cls
             from datetime import datetime as datetime_cls
@@ -221,9 +242,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"с тональностью {result.with_sentiment}, готовы {result.completed}"
             )
             if not _ml_installed():
-                from fast_parser.sentiment_hint import SENTIMENT_HINT
+                from fast_parser.sentiment_hint import sentiment_hint_text
 
-                print(f"  {SENTIMENT_HINT}")
+                print(f"  {sentiment_hint_text()}")
             from fast_parser.cluster import run_clustering, settings_from_app
 
             cluster_cfg = settings_from_app(settings)
@@ -791,6 +812,22 @@ def _parser() -> argparse.ArgumentParser:
         type=float,
         default=None,
         help="Порог «требует проверки» (по умолчанию pipeline.risk.threshold_review)",
+    )
+    setup_ml = sub.add_parser(
+        "setup-ml",
+        help="Установить extra [ml] в текущий Python, скачать модели, проверить",
+    )
+    setup_ml.add_argument("--cpu", action="store_true", help="Torch CPU (по умолчанию без NVIDIA)")
+    setup_ml.add_argument("--cuda", action="store_true", help="Torch с CUDA (индекс cu124)")
+    setup_ml.add_argument("--yes", "-y", action="store_true", help="Без подтверждения")
+    setup_ml.add_argument(
+        "--no-process",
+        action="store_true",
+        help="Не запускать process после установки",
+    )
+    sub.add_parser(
+        "doctor",
+        help="Диагностика окружения: Python, ML-пакеты, модели, статьи без тональности",
     )
     cluster = sub.add_parser(
         "cluster",

@@ -244,9 +244,10 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         ready, total_articles = fulltext_totals(session)
         context["fulltext_ready"] = ready
         context["fulltext_total"] = total_articles
-        from fast_parser.sentiment_hint import sentiment_uncomputed
+        from fast_parser.sentiment_hint import sentiment_hint_text, sentiment_uncomputed
 
         context["sentiment_missing"] = sentiment_uncomputed(session)
+        context["sentiment_hint"] = sentiment_hint_text(session) if context["sentiment_missing"] else None
         from fast_parser.models import Article
 
         levels = risk_level_counts(session)
@@ -727,9 +728,11 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     @app.get("/settings", response_class=HTMLResponse)
     def settings_page(request: Request, session: Session = Depends(db_session)):
+        from fast_parser.ml_setup import doctor
         from fast_parser.schedule_util import apply_schedule_defaults
 
         state = apply_schedule_defaults(session, settings)
+        report = doctor(settings)
         return _page(
             request,
             "settings.html",
@@ -738,10 +741,73 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
                 "state": state,
                 "message": request.query_params.get("saved"),
                 "error": request.query_params.get("error"),
+                "ml": report,
                 "version": __version__,
             },
             session,
         )
+
+    @app.post("/settings/ml")
+    async def settings_ml_install(request: Request):
+        from fast_parser.ml_setup import start_ml_job
+
+        form = await request.form()
+        mode = str(form.get("mode") or "cpu").strip().lower()
+        if mode not in {"cpu", "cuda"}:
+            mode = "cpu"
+        job = start_ml_job(settings, mode=mode)
+        if request.headers.get("HX-Request"):
+            return _ml_job_fragment(request, job)
+        return RedirectResponse(f"/settings/ml/jobs/{job.id}", status_code=303)
+
+    @app.get("/settings/ml/jobs/{job_id}", response_class=HTMLResponse)
+    def settings_ml_job(job_id: str, request: Request, session: Session = Depends(db_session)):
+        from fast_parser.ml_setup import doctor, get_ml_job
+        from fast_parser.schedule_util import apply_schedule_defaults
+
+        job = get_ml_job(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Задача не найдена")
+        if request.headers.get("HX-Request"):
+            return _ml_job_fragment(request, job)
+        state = apply_schedule_defaults(session, settings)
+        return _page(
+            request,
+            "settings.html",
+            {
+                "request": request,
+                "state": state,
+                "ml_job": job,
+                "ml": doctor(settings),
+                "message": None,
+                "error": None,
+                "version": __version__,
+            },
+            session,
+        )
+
+    @app.get("/api/ml/status")
+    def api_ml_status():
+        from fast_parser.ml_setup import doctor
+
+        return doctor(settings).to_public()
+
+    @app.post("/api/ml/install")
+    def api_ml_install(mode: str = Query(default="cpu")):
+        from fast_parser.ml_setup import start_ml_job
+
+        chosen = mode if mode in {"cpu", "cuda"} else "cpu"
+        job = start_ml_job(settings, mode=chosen)
+        return job.to_public()
+
+    @app.get("/api/ml/jobs/{job_id}")
+    def api_ml_job(job_id: str):
+        from fast_parser.ml_setup import get_ml_job
+
+        job = get_ml_job(job_id)
+        if job is None:
+            raise HTTPException(status_code=404, detail="Задача не найдена")
+        return job.to_public()
 
     @app.post("/settings")
     async def settings_save(request: Request, session: Session = Depends(db_session)):
@@ -961,10 +1027,23 @@ def _pager(request: Request, filters: ArticleFilters, total: int) -> dict:
     }
 
 
+def _ml_job_fragment(request: Request, job) -> HTMLResponse:
+    return TEMPLATES.TemplateResponse(
+        request,
+        "ml_job.html",
+        {"request": request, "job": job, "version": __version__},
+    )
+
+
 def _page(request: Request, template: str, context: dict, session: Session):
     context = dict(context)
     context.setdefault("version", __version__)
     context["last_collect"] = _last_collect(session)
+    from fast_parser.ml_setup import ml_packages_installed
+
+    show_banner = not ml_packages_installed()
+    dismiss = request.cookies.get("ml_banner_dismiss") == "1"
+    context.setdefault("ml_banner", show_banner and not dismiss)
     return TEMPLATES.TemplateResponse(request, template, context)
 
 

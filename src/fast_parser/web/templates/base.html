@@ -32,6 +32,16 @@
     </div>
     <p id="collect-status" class="collect-status">Версия {{ version }}. Сайт показывает собранное. Сбор: run.bat / fast-parser run или кнопка.{% if last_collect %} Последний проход: {{ last_collect }}.{% endif %}</p>
   </header>
+  {% if ml_banner %}
+  <aside class="ml-banner" id="ml-banner">
+    <p>
+      ML-модели (тональность) ещё не установлены в этом окружении.
+      <a href="/settings#ml-models">Установить на странице Настройки</a>
+      или в терминале: <code>fast-parser setup-ml --cpu --yes</code>
+    </p>
+    <button type="button" class="secondary" onclick="document.cookie='ml_banner_dismiss=1;path=/;max-age=2592000';document.getElementById('ml-banner').remove()">Скрыть</button>
+  </aside>
+  {% endif %}
   <main>
     {% block body %}{% endblock %}
   </main>
