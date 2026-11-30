@@ -26,11 +26,17 @@
         <a href="/stats">Статистика</a>
         <a href="/docs">API</a>
       </nav>
-      <form class="collect" method="post" action="/collect" hx-post="/collect" hx-target="#collect-status" hx-swap="innerHTML">
-        <button type="submit">Собрать сейчас</button>
+      <form class="collect" method="post" action="/collect"
+            hx-post="/collect"
+            hx-target="#collect-status"
+            hx-swap="outerHTML"
+            hx-disabled-elt="#collect-btn">
+        <button id="collect-btn" type="submit" {% if collect_busy %}disabled{% endif %}>
+          {% if collect_busy %}Идёт сбор…{% else %}Собрать сейчас{% endif %}
+        </button>
       </form>
     </div>
-    <p id="collect-status" class="collect-status">Версия {{ version }}. Сайт показывает собранное. Сбор: run.bat / fast-parser run или кнопка.{% if last_collect %} Последний проход: {{ last_collect }}.{% endif %}</p>
+    {% include "collect_progress.html" %}
   </header>
   {% if ml_banner %}
   <aside class="ml-banner" id="ml-banner">

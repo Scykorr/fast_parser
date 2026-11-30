@@ -86,6 +86,7 @@ def run_once(
     *,
     since: date | None = None,
     process: bool = True,
+    track_progress: bool = False,
 ) -> RunStats:
     floor = since_datetime(since)
     session = open_session(settings)
@@ -96,13 +97,22 @@ def run_once(
 
         async def _pass() -> RunStats:
             async with open_client(settings) as client:
+                if track_progress:
+                    from fast_parser.collect_progress import update_progress
+
+                    update_progress(stage="feeds", message="Сбор лент…")
                 stats = await collect_enabled(
                     settings,
                     session,
                     client=client,
                     since=floor,
+                    track_progress=track_progress,
                 )
                 if settings.collector.fetch_fulltext:
+                    if track_progress:
+                        from fast_parser.collect_progress import update_progress
+
+                        update_progress(stage="fulltext", current_source="", message="Догрузка полного текста…")
                     from fast_parser.rss.fulltext import drain_fulltext
 
                     report = await drain_fulltext(settings, session, client=client)
@@ -116,6 +126,10 @@ def run_once(
 
         stats = _asyncio_run(_pass())
         if settings.telegram.enabled:
+            if track_progress:
+                from fast_parser.collect_progress import update_progress
+
+                update_progress(stage="telegram", message="Telegram…")
             from fast_parser.telegram.collect import collect_telegram
 
             try:
@@ -133,7 +147,15 @@ def run_once(
                 stats.telegram_duplicate = telegram.duplicate
                 stats.telegram_errors = telegram.error
                 stats.errors.extend(telegram.errors)
+                if track_progress:
+                    from fast_parser.collect_progress import update_progress
+
+                    update_progress(items_new=stats.items_new + telegram.new)
         if settings.vk.enabled:
+            if track_progress:
+                from fast_parser.collect_progress import update_progress
+
+                update_progress(stage="vk", message="VK…")
             from fast_parser.vk.collect import collect_vk
 
             try:
@@ -154,6 +176,10 @@ def run_once(
     finally:
         session.close()
     if process and settings.pipeline.enabled:
+        if track_progress:
+            from fast_parser.collect_progress import update_progress
+
+            update_progress(stage="process", current_source="", message="Обработка (рубрики/тональность)…")
         from fast_parser.process import process_pending
 
         process_pending(settings)
@@ -162,6 +188,10 @@ def run_once(
 
         cluster_cfg = settings_from_app(settings)
         if cluster_cfg.enabled:
+            if track_progress:
+                from fast_parser.collect_progress import update_progress
+
+                update_progress(stage="cluster", message="Кластеризация…")
             session = open_session(settings)
             try:
                 run_clustering(session, cfg=cluster_cfg, only_missing=True)
@@ -185,6 +215,7 @@ async def collect_enabled(
     client: httpx.AsyncClient | None = None,
     extractor: TextExtractor | None = None,
     since: datetime | None = None,
+    track_progress: bool = False,
 ) -> RunStats:
     cursors = _cursors(session)
     log.info("collecting %s feeds", len(cursors))
@@ -192,11 +223,19 @@ async def collect_enabled(
     # cannot stall the HTTP phase. `extractor` is accepted for callers that used
     # to enrich pages inside the feed fetch.
     del extractor
+    if track_progress:
+        from fast_parser.collect_progress import update_progress
+
+        update_progress(sources_total=len(cursors), sources_done=0, stage="feeds", message="Сбор лент…")
     semaphore = asyncio.Semaphore(max(settings.http.max_concurrency, 1))
     locks = host_locks(settings.http.per_host_concurrency)
 
     async def _run(http: httpx.AsyncClient) -> RunStats:
         async def one(cursor: FeedCursor) -> _FeedTally:
+            if track_progress:
+                from fast_parser.collect_progress import update_progress
+
+                update_progress(current_source=cursor.source_id or cursor.url)
             outcome = await fetch_feed(
                 http,
                 cursor,
@@ -204,12 +243,22 @@ async def collect_enabled(
                 semaphore=semaphore,
                 host_locks=locks,
             )
-            return _persist(
+            tally = _persist(
                 session,
                 outcome,
                 settings.collector.fulltext_min_chars,
                 since=since,
             )
+            if track_progress:
+                from fast_parser.collect_progress import bump_source_done
+
+                bump_source_done(
+                    current=cursor.source_id or cursor.url,
+                    new=tally.new,
+                    errors=1 if tally.error else 0,
+                    duplicate=tally.duplicate,
+                )
+            return tally
 
         tallies = await asyncio.gather(*(one(cursor) for cursor in cursors))
         return _combine(tallies)

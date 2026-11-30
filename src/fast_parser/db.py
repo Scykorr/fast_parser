@@ -10,21 +10,42 @@ from sqlalchemy.pool import StaticPool
 from fast_parser.models import Base
 
 
+# SQLite waits this long (ms) when another connection holds a write lock.
+_SQLITE_BUSY_TIMEOUT_MS = 15_000
+
+
 def make_engine(url: str) -> Engine:
+    """Build an engine tuned for concurrent web reads during background collect.
+
+    SQLite: WAL so readers do not wait for writers; busy_timeout for short lock waits.
+    PostgreSQL: dedicated QueuePool (separate from HTTP client pools).
+    """
     connect_args: dict = {}
     kwargs: dict = {"future": True}
     if url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
+        connect_args["timeout"] = _SQLITE_BUSY_TIMEOUT_MS / 1000.0
         _ensure_sqlite_parent(url)
         if ":memory:" in url:
             kwargs["poolclass"] = StaticPool
+    elif url.startswith("postgresql"):
+        # Own pool for app/DB sessions; web requests and collect share the engine.
+        kwargs["pool_size"] = 5
+        kwargs["max_overflow"] = 10
+        kwargs["pool_pre_ping"] = True
+        kwargs["pool_recycle"] = 1800
     engine = create_engine(url, connect_args=connect_args, **kwargs)
     if url.startswith("sqlite"):
 
         @event.listens_for(engine, "connect")
-        def _enable_fk(dbapi_conn, _connection_record) -> None:
+        def _sqlite_on_connect(dbapi_conn, _connection_record) -> None:
             cursor = dbapi_conn.cursor()
             cursor.execute("PRAGMA foreign_keys=ON")
+            cursor.execute(f"PRAGMA busy_timeout={_SQLITE_BUSY_TIMEOUT_MS}")
+            # WAL: concurrent readers during collect writes. Skip for :memory:.
+            if ":memory:" not in (url or ""):
+                cursor.execute("PRAGMA journal_mode=WAL")
+                cursor.execute("PRAGMA synchronous=NORMAL")
             cursor.close()
             dbapi_conn.create_function(
                 "py_lower",
@@ -155,14 +176,35 @@ def _upgrade_schema(engine: Engine) -> None:
                 if name not in schedule_cols:
                     conn.execute(text(f"ALTER TABLE schedule_state ADD COLUMN {name} {ddl}"))
         conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sources_region_code ON sources (region_code)"))
-        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_fulltext_status ON articles (fulltext_status)"))
-        conn.execute(text("CREATE INDEX IF NOT EXISTS ix_articles_event_id ON articles (event_id)"))
         conn.execute(
             text(
                 "CREATE INDEX IF NOT EXISTS ix_sources_federal_district "
                 "ON sources (federal_district)"
             )
         )
+        # Filter / feed indexes (create_all skips indexes on already-existing tables).
+        for statement in _SQLITE_FILTER_INDEXES:
+            conn.execute(text(statement))
+
+
+_SQLITE_FILTER_INDEXES = (
+    "CREATE INDEX IF NOT EXISTS ix_articles_published_at ON articles (published_at)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_fetched_at ON articles (fetched_at)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_source_id ON articles (source_id)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_source_nid ON articles (source_nid)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_region_id ON articles (region_id)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_district_id ON articles (district_id)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_category_id ON articles (category_id)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_category ON articles (category)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_sentiment ON articles (sentiment)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_fake_label ON articles (fake_label)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_event_id ON articles (event_id)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_fulltext_status ON articles (fulltext_status)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_pipeline_status ON articles (pipeline_status)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_domain ON articles (domain)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_language ON articles (language)",
+    "CREATE INDEX IF NOT EXISTS ix_articles_content_origin ON articles (content_origin)",
+)
 
 
 def _ensure_sqlite_parent(url: str) -> None:
