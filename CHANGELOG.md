@@ -11,6 +11,13 @@
 
 ### Исправлено
 
+## [0.15.3] - 2026-12-01
+
+### Исправлено
+
+- Windows/Chrome: браузер открывается только после `GET /api/health` → 200 (не по голому TCP-listen), один раз на процесс (`FAST_PARSER_WEB_BROWSER_OPENED`), с логом `Открываю браузер: … (1 раз) pid=…` в консоль и `logs/browser_open.log`.
+- Selector event loop на Windows, `reload=False`; CI job `windows-latest` проверяет, что open вызывается после health.
+
 ## [0.15.2] - 2026-12-01
 
 ### Исправлено
