@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import os
+import time
+from contextlib import asynccontextmanager
 from datetime import date, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -39,37 +42,68 @@ from fast_parser.web.schemas import (
     SourceStatus,
     StatsReport,
 )
+from fast_parser.web_startup import (
+    fail_startup,
+    get_startup,
+    mark_timing,
+    reset_startup,
+    set_ml_loading,
+    set_stage,
+)
 
 _ROOT = Path(__file__).resolve().parent
 TEMPLATES = Jinja2Templates(directory=str(_ROOT / "templates"))
 
 
-def create_app(settings: AppSettings | None = None) -> FastAPI:
+def create_app(settings: AppSettings | None = None, *, eager: bool | None = None) -> FastAPI:
+    """Build the web app.
+
+    ``eager=True`` (tests / default under pytest): sync catalog immediately.
+    ``eager=False`` (``fast-parser web``): listen first, bootstrap in lifespan so
+    the splash / loading page never hits ERR_CONNECTION_REFUSED.
+    """
     settings = settings or load_settings()
-    synced = open_session(settings)
-    synced.close()
-    factory = init_db(settings.database.url)
+    if eager is None:
+        eager = bool(os.environ.get("PYTEST_CURRENT_TEST"))
+
+    if eager:
+        reset_startup()
+        set_stage("ready", "Готово")
+        get_startup().ready = True
+    else:
+        reset_startup()
+        set_stage("server", "Запуск сервера…")
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        if not eager:
+            try:
+                await _bootstrap_app(app)
+            except Exception as exc:
+                fail_startup(
+                    str(exc),
+                    hint="Проверьте порт и конфиг: <code>fast-parser doctor</code>",
+                )
+                raise
+        yield
 
     app = FastAPI(
         title="fast_parser",
         version=__version__,
         description="Локальный сборщик российских государственных СМИ: лента, источники и сводка.",
+        lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.factory = None
     app.mount("/static", StaticFiles(directory=str(_ROOT / "static")), name="static")
-    try:
-        from fast_parser.ml_cache import ensure_ml_cache
-
-        ensure_ml_cache(settings)
-    except Exception:
-        pass
-    import os
 
     if os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("FAST_PARSER_DISABLE_SCHEDULER"):
         from fast_parser.collect_progress import reset_progress
 
         reset_progress()
-    _start_web_scheduler(settings)
+
+    if eager:
+        _bootstrap_sync(app, settings)
 
     @app.exception_handler(RequestValidationError)
     async def show_validation_error(request: Request, exc: RequestValidationError):
@@ -89,6 +123,9 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         return JSONResponse(status_code=422, content={"detail": exc.errors()})
 
     def db_session():
+        factory = app.state.factory
+        if factory is None:
+            raise HTTPException(status_code=503, detail="Сервер ещё запускается")
         session = factory()
         try:
             yield session
@@ -163,7 +200,27 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
 
     @app.get("/api/health")
     def health() -> dict:
-        return {"status": "ok", "version": __version__}
+        state = get_startup()
+        return {
+            "status": "ok" if state.ready else "starting",
+            "version": __version__,
+            "ready": state.ready,
+        }
+
+    @app.get("/api/startup")
+    def api_startup() -> dict:
+        return get_startup().to_public()
+
+    @app.get("/loading", response_class=HTMLResponse)
+    def loading_page(request: Request):
+        state = get_startup()
+        if state.ready:
+            return RedirectResponse("/", status_code=303)
+        return TEMPLATES.TemplateResponse(
+            request,
+            "loading.html",
+            {"request": request, "progress": state.to_public(), "version": __version__},
+        )
 
     @app.get("/api/facets")
     def api_facets(filters: ArticleFilters = Depends(_filters), session: Session = Depends(db_session)):
@@ -258,6 +315,26 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
         from fast_parser.collect_jobs import collect_status
 
         return collect_status(settings).to_public()
+
+    @app.middleware("http")
+    async def startup_gate(request: Request, call_next):
+        path = request.url.path
+        allowed = path.startswith(
+            ("/api/startup", "/api/health", "/static", "/loading", "/docs", "/openapi", "/redoc")
+        )
+        if not allowed and not get_startup().ready:
+            accept = request.headers.get("accept", "")
+            if "text/html" in accept or path == "/":
+                return TEMPLATES.TemplateResponse(
+                    request,
+                    "loading.html",
+                    {"request": request, "progress": get_startup().to_public(), "version": __version__},
+                )
+            return JSONResponse(
+                status_code=503,
+                content={"detail": "Сервер ещё запускается", **get_startup().to_public()},
+            )
+        return await call_next(request)
 
     @app.get("/", response_class=HTMLResponse)
     def feed_page(
@@ -1074,6 +1151,49 @@ def create_app(settings: AppSettings | None = None) -> FastAPI:
     return app
 
 
+async def _bootstrap_app(app: FastAPI) -> None:
+    import asyncio
+
+    await asyncio.to_thread(_bootstrap_sync, app, app.state.settings)
+
+
+def _bootstrap_sync(app: FastAPI, settings: AppSettings) -> None:
+    """DB, catalog, light ML cache check, scheduler. Heavy torch load stays lazy."""
+    t0 = time.perf_counter()
+    set_stage("database", "БД и миграции…")
+    factory = init_db(settings.database.url)
+    mark_timing("database", (time.perf_counter() - t0) * 1000)
+
+    t1 = time.perf_counter()
+    set_stage("catalog", "Каталог источников…")
+    synced = open_session(settings)
+    synced.close()
+    app.state.factory = factory
+    mark_timing("catalog", (time.perf_counter() - t1) * 1000)
+
+    t2 = time.perf_counter()
+    set_stage("ml", "Проверка ML-кэша…")
+    set_ml_loading(True)
+    try:
+        from fast_parser.ml_cache import ensure_ml_cache
+
+        ensure_ml_cache(settings)
+    except Exception:
+        pass
+    # Do not import torch / warm models here — first process/request loads them.
+    set_ml_loading(False, ready=True)
+    mark_timing("ml", (time.perf_counter() - t2) * 1000)
+
+    t3 = time.perf_counter()
+    set_stage("scheduler", "Планировщик…")
+    _start_web_scheduler(settings)
+    mark_timing("scheduler", (time.perf_counter() - t3) * 1000)
+
+    set_stage("ready", "Готово")
+    get_startup().ready = True
+    mark_timing("total", (time.perf_counter() - t0) * 1000)
+
+
 _scheduler_started = False
 
 
@@ -1310,6 +1430,8 @@ def _page(request: Request, template: str, context: dict, session: Session):
     show_banner = not ml_packages_installed()
     dismiss = request.cookies.get("ml_banner_dismiss") == "1"
     context.setdefault("ml_banner", show_banner and not dismiss)
+    startup = get_startup()
+    context.setdefault("ml_loading", bool(startup.ml_loading))
     return TEMPLATES.TemplateResponse(request, template, context)
 
 
