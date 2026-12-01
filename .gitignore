@@ -19,3 +19,4 @@ data/
 .ruff_cache/
 .idea/
 .vscode/
+logs/
