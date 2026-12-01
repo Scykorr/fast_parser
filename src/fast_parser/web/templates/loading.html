@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Загрузка — fast_parser</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    .boot {
+      min-height: 70vh;
+      display: grid;
+      place-items: center;
+      padding: 2rem 1rem;
+    }
+    .boot-card {
+      width: min(28rem, 100%);
+      padding: 1.5rem;
+      border: 1px solid var(--line, #3d3830);
+      border-radius: 12px;
+      background: rgba(26,24,20,0.85);
+    }
+    .boot-card h1 { margin: 0 0 0.4rem; font-size: 1.35rem; }
+    .boot-sub { color: var(--muted, #a89f90); margin: 0 0 1rem; }
+    .boot-bar {
+      height: 0.55rem; background: #3a3530; border-radius: 999px; overflow: hidden;
+    }
+    .boot-fill {
+      height: 100%; width: {{ progress.progress_pct }}%;
+      background: linear-gradient(90deg, #8a7040, #c4a35a);
+      transition: width 0.35s ease;
+    }
+    .boot-meta { display: flex; justify-content: space-between; color: #a89f90; font-size: 0.85rem; margin-top: 0.45rem; }
+    .boot-stages { margin: 1rem 0 0; padding-left: 1.2rem; color: #a89f90; }
+    .boot-stages .current { color: inherit; font-weight: 600; }
+    .boot-stages .done { color: #8fbf8a; }
+    .boot-error { color: #e07070; margin-top: 1rem; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <main class="boot">
+    <div class="boot-card">
+      <h1>fast_parser</h1>
+      <p class="boot-sub" id="message">{{ progress.message }}</p>
+      <div class="boot-bar"><div class="boot-fill" id="fill" style="width: {{ progress.progress_pct }}%"></div></div>
+      <div class="boot-meta"><span id="pct">{{ progress.progress_pct }}%</span><span id="elapsed">{{ progress.elapsed_seconds }} с</span></div>
+      <ol class="boot-stages" id="stages">
+        {% for s in progress.stages %}
+        <li class="{% if s.done %}done{% elif s.current %}current{% endif %}">{{ s.label }}</li>
+        {% endfor %}
+      </ol>
+      {% if progress.error %}
+      <div class="boot-error" id="error">{{ progress.error }}</div>
+      {% if progress.hint %}<p class="boot-sub">{{ progress.hint|safe }}</p>{% endif %}
+      {% else %}
+      <div class="boot-error" id="error" hidden></div>
+      <p class="boot-sub" id="hint" hidden></p>
+      {% endif %}
+    </div>
+  </main>
+  <script>
+    const started = Date.now() - ({{ progress.elapsed_seconds }} * 1000);
+    async function poll() {
+      try {
+        const res = await fetch("/api/startup", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        document.getElementById("message").textContent = data.message || "Загрузка…";
+        document.getElementById("fill").style.width = (data.progress_pct || 0) + "%";
+        document.getElementById("pct").textContent = (data.progress_pct || 0) + "%";
+        document.getElementById("elapsed").textContent = Math.floor((Date.now() - started) / 1000) + " с";
+        if (data.stages) {
+          document.getElementById("stages").innerHTML = data.stages.map(function (s) {
+            var cls = s.done ? "done" : (s.current ? "current" : "");
+            return "<li class=\"" + cls + "\">" + s.label + "</li>";
+          }).join("");
+        }
+        if (data.error) {
+          var err = document.getElementById("error");
+          err.hidden = false;
+          err.textContent = data.error;
+          return;
+        }
+        if (data.ready) {
+          location.replace("/");
+          return;
+        }
+      } catch (e) {}
+      setTimeout(poll, 400);
+    }
+    poll();
+  </script>
+</body>
+</html>

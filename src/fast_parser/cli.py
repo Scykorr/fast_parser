@@ -460,15 +460,132 @@ def run_loop(settings: AppSettings, interval: int) -> int:
 
 
 def run_web(settings: AppSettings, *, host: str | None, port: int | None) -> int:
+    """Start the UI: splash first, bind ASAP, heavy catalog sync after listen."""
+    import threading
+    import webbrowser
+
     import uvicorn
 
     from fast_parser.web.app import create_app
+    from fast_parser.web_startup import (
+        fail_startup,
+        get_startup,
+        reset_startup,
+        set_stage,
+        write_splash_file,
+    )
 
     bind_host = host or settings.web.host
     bind_port = port if port is not None else settings.web.port
-    print(f"Веб-интерфейс: http://{bind_host}:{bind_port}")
-    uvicorn.run(create_app(settings), host=bind_host, port=bind_port, log_level="info")
-    return 0
+    url = f"http://{bind_host}:{bind_port}/"
+
+    if _probe_our_web(bind_host, bind_port):
+        print(f"Уже запущен: {url} — открываю браузер.")
+        webbrowser.open(url)
+        return 0
+
+    if _port_busy(bind_host, bind_port):
+        print(
+            f"Порт {bind_port} занят другим процессом.\n"
+            f"Смените web.port в config/settings.yaml или остановите процесс.\n"
+            f"Подсказка: fast-parser doctor",
+            file=sys.stderr,
+        )
+        return 2
+
+    reset_startup()
+    set_stage("server", "Запуск сервера…")
+
+    # Offline splash (file://) while the process still prepares to bind.
+    splash_dir = Path(settings.config_path).resolve().parent.parent / "data"
+    try:
+        splash = write_splash_file(bind_host, bind_port, directory=splash_dir)
+        webbrowser.open(splash.resolve().as_uri())
+        print(f"Экран загрузки: {splash}")
+    except Exception as exc:
+        print(f"Не удалось открыть splash: {exc}", file=sys.stderr)
+
+    print(f"Веб-интерфейс: {url}")
+
+    app = create_app(settings, eager=False)
+    config = uvicorn.Config(app, host=bind_host, port=bind_port, log_level="info")
+    server = uvicorn.Server(config)
+
+    thread = threading.Thread(target=server.run, name="uvicorn", daemon=True)
+    thread.start()
+
+    if not _wait_port(bind_host, bind_port, timeout=45.0):
+        fail_startup(
+            f"Сервер не начал слушать {bind_host}:{bind_port}",
+            hint="Проверьте firewall и <code>fast-parser doctor</code>",
+        )
+        server.should_exit = True
+        return 2
+
+    set_stage("server", "Сервер слушает порт…")
+    # Ensure browser hits the live loading page even if file:// CORS blocked polling.
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+    try:
+        while thread.is_alive():
+            thread.join(0.5)
+            if get_startup().error and not get_startup().ready:
+                # Keep process up so splash can show the error; user Ctrl+C to stop.
+                pass
+    except KeyboardInterrupt:
+        print("\nОстановлено")
+        server.should_exit = True
+        thread.join(timeout=5)
+        return 130
+    return 0 if server.started else 1
+
+
+def _probe_our_web(host: str, port: int) -> bool:
+    """True if an already-running fast_parser answers /api/health."""
+    from urllib.error import URLError
+    from urllib.request import urlopen
+
+    try:
+        with urlopen(f"http://{host}:{port}/api/health", timeout=1.5) as response:
+            if response.status != 200:
+                return False
+            import json
+
+            body = json.loads(response.read().decode("utf-8"))
+            return body.get("version") is not None and body.get("status") in {"ok", "starting"}
+    except (URLError, TimeoutError, OSError, ValueError):
+        return False
+
+
+def _port_busy(host: str, port: int) -> bool:
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.5)
+        try:
+            return sock.connect_ex((host if host != "0.0.0.0" else "127.0.0.1", port)) == 0
+        except OSError:
+            return False
+
+
+def _wait_port(host: str, port: int, *, timeout: float) -> bool:
+    import socket
+
+    target = host if host != "0.0.0.0" else "127.0.0.1"
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.settimeout(0.4)
+            try:
+                if sock.connect_ex((target, port)) == 0:
+                    return True
+            except OSError:
+                pass
+        time.sleep(0.15)
+    return False
 
 
 def export_jsonl(settings: AppSettings, path: Path) -> int:

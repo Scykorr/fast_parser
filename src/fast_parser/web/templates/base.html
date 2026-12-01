@@ -38,6 +38,11 @@
     </div>
     {% include "collect_progress.html" %}
   </header>
+  {% if ml_loading %}
+  <aside class="ml-banner" id="ml-loading-banner">
+    <p>ML-модели загружаются в фоне — интерфейс уже доступен.</p>
+  </aside>
+  {% endif %}
   {% if ml_banner %}
   <aside class="ml-banner" id="ml-banner">
     <p>
