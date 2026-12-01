@@ -15,6 +15,7 @@ rem Read port from settings.yaml when possible.
 for /f "delims=" %%p in ('.venv\Scripts\python.exe -c "from fast_parser.config import load_settings; print(load_settings().web.port)"') do set "PORT=%%p"
 
 echo Web UI: http://127.0.0.1:%PORT%
+echo Browser is opened once by fast-parser web (loading screen). Do not start http:// here.
 echo If already running, the same instance is opened. Close this window or Ctrl+C to stop a new server.
 echo.
 

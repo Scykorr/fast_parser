@@ -172,7 +172,12 @@ def main(argv: list[str] | None = None) -> int:
             print(result.summary())
             return 0
         if args.command == "web":
-            return run_web(settings, host=args.host, port=args.port)
+            return run_web(
+                settings,
+                host=args.host,
+                port=args.port,
+                open_browser=not bool(getattr(args, "no_browser", False)),
+            )
         if args.command == "doctor":
             from fast_parser.ml_setup import doctor
 
@@ -459,10 +464,23 @@ def run_loop(settings: AppSettings, interval: int) -> int:
                 return 130
 
 
-def run_web(settings: AppSettings, *, host: str | None, port: int | None) -> int:
-    """Start the UI: splash first, bind ASAP, heavy catalog sync after listen."""
-    import threading
+def open_browser(url: str) -> bool:
+    """Single entry point for opening the UI in a browser (patchable in tests)."""
     import webbrowser
+
+    return bool(webbrowser.open(url))
+
+
+def run_web(
+    settings: AppSettings,
+    *,
+    host: str | None,
+    port: int | None,
+    open_browser: bool = True,
+    browser_opener=None,
+) -> int:
+    """Start the UI: bind first, then open /loading once; splash redirects in-tab."""
+    import threading
 
     import uvicorn
 
@@ -475,13 +493,17 @@ def run_web(settings: AppSettings, *, host: str | None, port: int | None) -> int
         write_splash_file,
     )
 
+    opener = browser_opener or globals()["open_browser"]
     bind_host = host or settings.web.host
     bind_port = port if port is not None else settings.web.port
-    url = f"http://{bind_host}:{bind_port}/"
+    display_host = "127.0.0.1" if bind_host in {"0.0.0.0", "::"} else bind_host
+    url = f"http://{display_host}:{bind_port}/"
+    loading_url = f"http://{display_host}:{bind_port}/loading"
 
     if _probe_our_web(bind_host, bind_port):
-        print(f"Уже запущен: {url} — открываю браузер.")
-        webbrowser.open(url)
+        print(f"Уже запущен: {url}" + (" — открываю браузер." if open_browser else "."))
+        if open_browser:
+            opener(url)
         return 0
 
     if _port_busy(bind_host, bind_port):
@@ -496,14 +518,14 @@ def run_web(settings: AppSettings, *, host: str | None, port: int | None) -> int
     reset_startup()
     set_stage("server", "Запуск сервера…")
 
-    # Offline splash (file://) while the process still prepares to bind.
+    # Keep offline splash on disk for manual open / debugging — do not auto-open it
+    # (Chrome blocks file:// → localhost fetch; a second http open caused extra tabs).
     splash_dir = Path(settings.config_path).resolve().parent.parent / "data"
     try:
-        splash = write_splash_file(bind_host, bind_port, directory=splash_dir)
-        webbrowser.open(splash.resolve().as_uri())
-        print(f"Экран загрузки: {splash}")
+        splash = write_splash_file(display_host, bind_port, directory=splash_dir)
+        print(f"Splash-файл (не открывается сам): {splash}")
     except Exception as exc:
-        print(f"Не удалось открыть splash: {exc}", file=sys.stderr)
+        print(f"Не удалось записать splash: {exc}", file=sys.stderr)
 
     print(f"Веб-интерфейс: {url}")
 
@@ -523,17 +545,18 @@ def run_web(settings: AppSettings, *, host: str | None, port: int | None) -> int
         return 2
 
     set_stage("server", "Сервер слушает порт…")
-    # Ensure browser hits the live loading page even if file:// CORS blocked polling.
-    try:
-        webbrowser.open(url)
-    except Exception:
-        pass
+    # Exactly one browser open per cold start: same-origin /loading → location.replace(/).
+    if open_browser:
+        try:
+            opener(loading_url)
+        except Exception as exc:
+            print(f"Не удалось открыть браузер: {exc}", file=sys.stderr)
 
     try:
         while thread.is_alive():
             thread.join(0.5)
             if get_startup().error and not get_startup().ready:
-                # Keep process up so splash can show the error; user Ctrl+C to stop.
+                # Keep process up so /loading can show the error; user Ctrl+C to stop.
                 pass
     except KeyboardInterrupt:
         print("\nОстановлено")
@@ -978,6 +1001,16 @@ def _parser() -> argparse.ArgumentParser:
     web = sub.add_parser("web", help="Локальный веб-интерфейс и JSON API")
     web.add_argument("--host", default=None, help="Адрес, по умолчанию 127.0.0.1")
     web.add_argument("--port", type=int, default=None, help="Порт, по умолчанию 8080")
+    web.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Не открывать браузер (только слушать порт)",
+    )
+    run.add_argument(
+        "--no-browser",
+        action="store_true",
+        help="Зарезервировано: run не открывает браузер (флаг для единообразия скриптов)",
+    )
     process = sub.add_parser("process", help="Разметить статьи без рубрики или тональности")
     process.add_argument("--limit", type=int, default=None, help="Сколько статей взять за запуск")
     process.add_argument("--all", action="store_true", help="Пересчитать даже уже размеченные статьи")

@@ -76,16 +76,32 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        # Yield first so uvicorn binds the port before heavy catalog sync.
+        # /loading and /api/startup stay reachable while bootstrap runs in background.
+        bootstrap_task = None
         if not eager:
-            try:
-                await _bootstrap_app(app)
-            except Exception as exc:
-                fail_startup(
-                    str(exc),
-                    hint="Проверьте порт и конфиг: <code>fast-parser doctor</code>",
-                )
-                raise
+            import asyncio
+
+            async def _bg() -> None:
+                try:
+                    await _bootstrap_app(app)
+                except Exception as exc:
+                    fail_startup(
+                        str(exc),
+                        hint="Проверьте порт и конфиг: <code>fast-parser doctor</code>",
+                    )
+
+            bootstrap_task = asyncio.create_task(_bg())
         yield
+        if bootstrap_task is not None:
+            import asyncio
+
+            if not bootstrap_task.done():
+                bootstrap_task.cancel()
+                try:
+                    await bootstrap_task
+                except (asyncio.CancelledError, Exception):
+                    pass
 
     app = FastAPI(
         title="fast_parser",
