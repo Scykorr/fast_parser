@@ -35,4 +35,5 @@
 | Источники по ссылке и сайты без RSS | 0.15.0 | сделано | Add-by-URL, HTML-обход, управление источниками, расширенный каталог, discover/health |
 | Экран загрузки web | 0.15.1 | сделано | Splash/прогресс старта, bind до тяжёлого sync, без ERR_CONNECTION_REFUSED |
 | Одна вкладка при старте web | 0.15.2 | сделано | Один open на `/loading`, без ERR_CONNECTION_REFUSED и лишних вкладок |
+| Windows: браузер после health | 0.15.3 | сделано | Open только после /api/health=200, once-guard, лог pid, CI windows-latest |
 | X (Twitter) | 0.16.0 | запланировано | Источники X. Состав и способ доступа уточняются ближе к этапу |

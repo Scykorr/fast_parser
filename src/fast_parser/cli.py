@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -466,9 +467,9 @@ def run_loop(settings: AppSettings, interval: int) -> int:
 
 def open_browser(url: str) -> bool:
     """Single entry point for opening the UI in a browser (patchable in tests)."""
-    import webbrowser
+    from fast_parser.browser_open import default_webbrowser_open
 
-    return bool(webbrowser.open(url))
+    return default_webbrowser_open(url)
 
 
 def run_web(
@@ -479,11 +480,17 @@ def run_web(
     open_browser: bool = True,
     browser_opener=None,
 ) -> int:
-    """Start the UI: bind first, then open /loading once; splash redirects in-tab."""
+    """Start the UI: wait until /api/health is 200, then open the browser once."""
     import threading
 
     import uvicorn
 
+    from fast_parser.browser_open import (
+        health_status,
+        mark_listen,
+        open_browser_once,
+        wait_http_ready,
+    )
     from fast_parser.web.app import create_app
     from fast_parser.web_startup import (
         fail_startup,
@@ -493,17 +500,31 @@ def run_web(
         write_splash_file,
     )
 
-    opener = browser_opener or globals()["open_browser"]
+    # Windows ProactorEventLoop has historically raced listen vs accept; prefer Selector.
+    if sys.platform == "win32":
+        try:
+            import asyncio
+
+            asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())  # type: ignore[attr-defined]
+        except Exception:
+            pass
+
     bind_host = host or settings.web.host
     bind_port = port if port is not None else settings.web.port
     display_host = "127.0.0.1" if bind_host in {"0.0.0.0", "::"} else bind_host
     url = f"http://{display_host}:{bind_port}/"
     loading_url = f"http://{display_host}:{bind_port}/loading"
+    config_path = Path(settings.config_path)
 
     if _probe_our_web(bind_host, bind_port):
-        print(f"Уже запущен: {url}" + (" — открываю браузер." if open_browser else "."))
+        print(f"Уже запущен: {url}" + (" — открою одну вкладку." if open_browser else "."), flush=True)
         if open_browser:
-            opener(url)
+            open_browser_once(
+                url,
+                opener=browser_opener,
+                config_path=config_path,
+                reason="reuse",
+            )
         return 0
 
     if _port_busy(bind_host, bind_port):
@@ -518,19 +539,28 @@ def run_web(
     reset_startup()
     set_stage("server", "Запуск сервера…")
 
-    # Keep offline splash on disk for manual open / debugging — do not auto-open it
-    # (Chrome blocks file:// → localhost fetch; a second http open caused extra tabs).
-    splash_dir = Path(settings.config_path).resolve().parent.parent / "data"
+    # Splash file for manual debugging only — never auto-open (CORS + extra tabs).
+    splash_dir = config_path.resolve().parent.parent / "data"
     try:
         splash = write_splash_file(display_host, bind_port, directory=splash_dir)
-        print(f"Splash-файл (не открывается сам): {splash}")
+        print(f"Splash-файл (не открывается сам): {splash}", flush=True)
     except Exception as exc:
         print(f"Не удалось записать splash: {exc}", file=sys.stderr)
 
-    print(f"Веб-интерфейс: {url}")
+    print(f"Веб-интерфейс: {url}", flush=True)
+    print(f"pid={os.getpid()} — браузер откроется один раз после /api/health=200", flush=True)
 
     app = create_app(settings, eager=False)
-    config = uvicorn.Config(app, host=bind_host, port=bind_port, log_level="info")
+    # Explicitly no reload / no workers — those would re-run startup and open again.
+    config = uvicorn.Config(
+        app,
+        host=bind_host,
+        port=bind_port,
+        log_level="info",
+        reload=False,
+        workers=1,
+        loop="asyncio",
+    )
     server = uvicorn.Server(config)
 
     thread = threading.Thread(target=server.run, name="uvicorn", daemon=True)
@@ -543,12 +573,28 @@ def run_web(
         )
         server.should_exit = True
         return 2
-
+    mark_listen()
     set_stage("server", "Сервер слушает порт…")
-    # Exactly one browser open per cold start: same-origin /loading → location.replace(/).
+
+    # TCP accept ≠ HTTP ready (Windows/Chrome race). Wait for real /api/health.
+    if not wait_http_ready(display_host, bind_port, timeout=45.0):
+        fail_startup(
+            f"Сервер слушает {bind_host}:{bind_port}, но /api/health не ответил 200",
+            hint="Проверьте логи и <code>fast-parser doctor</code>",
+        )
+        server.should_exit = True
+        return 2
+
     if open_browser:
+        status = health_status(display_host, bind_port)
+        target = url if status == "ok" else loading_url
         try:
-            opener(loading_url)
+            open_browser_once(
+                target,
+                opener=browser_opener,
+                config_path=config_path,
+                reason="cold-start",
+            )
         except Exception as exc:
             print(f"Не удалось открыть браузер: {exc}", file=sys.stderr)
 
@@ -556,7 +602,6 @@ def run_web(
         while thread.is_alive():
             thread.join(0.5)
             if get_startup().error and not get_startup().ready:
-                # Keep process up so /loading can show the error; user Ctrl+C to stop.
                 pass
     except KeyboardInterrupt:
         print("\nОстановлено")
@@ -567,20 +612,11 @@ def run_web(
 
 
 def _probe_our_web(host: str, port: int) -> bool:
-    """True if an already-running fast_parser answers /api/health."""
-    from urllib.error import URLError
-    from urllib.request import urlopen
+    """True if an already-running fast_parser answers /api/health (single attempt)."""
+    from fast_parser.browser_open import health_status
 
-    try:
-        with urlopen(f"http://{host}:{port}/api/health", timeout=1.5) as response:
-            if response.status != 200:
-                return False
-            import json
-
-            body = json.loads(response.read().decode("utf-8"))
-            return body.get("version") is not None and body.get("status") in {"ok", "starting"}
-    except (URLError, TimeoutError, OSError, ValueError):
-        return False
+    target = "127.0.0.1" if host in {"0.0.0.0", "::"} else host
+    return health_status(target, port) in {"ok", "starting"}
 
 
 def _port_busy(host: str, port: int) -> bool:
