@@ -472,6 +472,34 @@ def open_browser(url: str) -> bool:
     return default_webbrowser_open(url)
 
 
+def _safe_print(*args, **kwargs) -> None:
+    """Print that survives Windows consoles without UTF-8 (cp1252)."""
+    try:
+        print(*args, **kwargs)
+    except UnicodeEncodeError:
+        stream = kwargs.get("file", sys.stdout)
+        text = " ".join(str(a) for a in args) + kwargs.get("end", "\n")
+        encoding = getattr(stream, "encoding", None) or "utf-8"
+        raw = text.encode(encoding, errors="replace")
+        buf = getattr(stream, "buffer", None)
+        if buf is not None:
+            buf.write(raw)
+            if kwargs.get("flush"):
+                buf.flush()
+        else:
+            stream.write(raw.decode(encoding, errors="replace"))
+
+
+def _configure_stdio_utf8() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def run_web(
     settings: AppSettings,
     *,
@@ -500,6 +528,8 @@ def run_web(
         write_splash_file,
     )
 
+    _configure_stdio_utf8()
+
     # Windows ProactorEventLoop has historically raced listen vs accept; prefer Selector.
     if sys.platform == "win32":
         try:
@@ -517,7 +547,10 @@ def run_web(
     config_path = Path(settings.config_path)
 
     if _probe_our_web(bind_host, bind_port):
-        print(f"Уже запущен: {url}" + (" — открою одну вкладку." if open_browser else "."), flush=True)
+        _safe_print(
+            f"Уже запущен: {url}" + (" — открою одну вкладку." if open_browser else "."),
+            flush=True,
+        )
         if open_browser:
             open_browser_once(
                 url,
@@ -528,7 +561,7 @@ def run_web(
         return 0
 
     if _port_busy(bind_host, bind_port):
-        print(
+        _safe_print(
             f"Порт {bind_port} занят другим процессом.\n"
             f"Смените web.port в config/settings.yaml или остановите процесс.\n"
             f"Подсказка: fast-parser doctor",
@@ -543,12 +576,12 @@ def run_web(
     splash_dir = config_path.resolve().parent.parent / "data"
     try:
         splash = write_splash_file(display_host, bind_port, directory=splash_dir)
-        print(f"Splash-файл (не открывается сам): {splash}", flush=True)
+        _safe_print(f"Splash-файл (не открывается сам): {splash}", flush=True)
     except Exception as exc:
-        print(f"Не удалось записать splash: {exc}", file=sys.stderr)
+        _safe_print(f"Не удалось записать splash: {exc}", file=sys.stderr)
 
-    print(f"Веб-интерфейс: {url}", flush=True)
-    print(f"pid={os.getpid()} — браузер откроется один раз после /api/health=200", flush=True)
+    _safe_print(f"Веб-интерфейс: {url}", flush=True)
+    _safe_print(f"pid={os.getpid()} — браузер откроется один раз после /api/health=200", flush=True)
 
     app = create_app(settings, eager=False)
     # Explicitly no reload / no workers — those would re-run startup and open again.
@@ -596,7 +629,7 @@ def run_web(
                 reason="cold-start",
             )
         except Exception as exc:
-            print(f"Не удалось открыть браузер: {exc}", file=sys.stderr)
+            _safe_print(f"Не удалось открыть браузер: {exc}", file=sys.stderr)
 
     try:
         while thread.is_alive():
@@ -604,7 +637,7 @@ def run_web(
             if get_startup().error and not get_startup().ready:
                 pass
     except KeyboardInterrupt:
-        print("\nОстановлено")
+        _safe_print("\nОстановлено")
         server.should_exit = True
         thread.join(timeout=5)
         return 130

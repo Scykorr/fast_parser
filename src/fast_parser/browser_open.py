@@ -57,8 +57,23 @@ def _logs_dir(settings_config: Path | None = None) -> Path:
     return Path.cwd() / "logs"
 
 
+def _safe_console(line: str, *, file=None) -> None:
+    stream = file or sys.stdout
+    try:
+        print(line, file=stream, flush=True)
+    except UnicodeEncodeError:
+        encoding = getattr(stream, "encoding", None) or "utf-8"
+        raw = (line + "\n").encode(encoding, errors="replace")
+        buf = getattr(stream, "buffer", None)
+        if buf is not None:
+            buf.write(raw)
+            buf.flush()
+        else:
+            stream.write(raw.decode(encoding, errors="replace"))
+
+
 def _write_log(line: str, *, config_path: Path | None = None) -> None:
-    print(line, flush=True)
+    _safe_console(line)
     try:
         directory = _logs_dir(config_path)
         directory.mkdir(parents=True, exist_ok=True)
@@ -66,7 +81,7 @@ def _write_log(line: str, *, config_path: Path | None = None) -> None:
         with path.open("a", encoding="utf-8") as handle:
             handle.write(line + "\n")
     except OSError as exc:
-        print(f"Не удалось писать logs/browser_open.log: {exc}", file=sys.stderr, flush=True)
+        _safe_console(f"Не удалось писать logs/browser_open.log: {exc}", file=sys.stderr)
 
 
 def wait_http_ready(host: str, port: int, *, timeout: float = 45.0) -> bool:
