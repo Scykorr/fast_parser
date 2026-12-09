@@ -107,10 +107,14 @@ def test_export_page_preview_and_download(tmp_path):
     page = client.get("/export?region=Город%20Москва")
     assert page.status_code == 200
     assert "Скачать Excel" in page.text
+    assert "Количество новостей" in page.text
+    assert "По фильтрам найдено" in page.text
     assert "Будет выгружено" in page.text
     preview = client.get("/export/preview?region=Город%20Москва&limit=2")
     assert preview.status_code == 200
-    assert "2" in preview.text
+    assert "По фильтрам найдено" in preview.text
+    assert "Будет выгружено" in preview.text
+    assert "лимит 2" in preview.text
 
     # Feed button points to /export
     feed = client.get("/")
@@ -129,6 +133,34 @@ def test_export_page_preview_and_download(tmp_path):
     assert response.status_code == 200
     assert "spreadsheetml" in response.headers.get("content-type", "")
     assert list_recent_exports(settings)
+
+
+def test_export_limit_validation_and_oversize(tmp_path):
+    settings = settings_for(tmp_path, CATALOG)
+    _seed(settings, n=6)
+    client = TestClient(create_app(settings))
+
+    bad = client.post(
+        "/export/run",
+        data={"limit": "abc", "format": "xlsx", "include_text": "yes", "sort": "date"},
+    )
+    assert bad.status_code == 422
+    assert "целым числом" in bad.text
+
+    zero = client.post(
+        "/export/run",
+        data={"limit": "0", "format": "xlsx", "include_text": "yes", "sort": "date"},
+    )
+    assert zero.status_code == 422
+    assert "больше нуля" in zero.text
+
+    # Limit larger than matched → export all matched, no error.
+    oversized = client.post(
+        "/export/run",
+        data={"limit": "5000", "format": "xlsx", "include_text": "yes", "sort": "date"},
+    )
+    assert oversized.status_code == 200
+    assert "spreadsheetml" in oversized.headers.get("content-type", "")
 
 
 def test_cli_limit_order_role(tmp_path, capsys):
@@ -156,6 +188,21 @@ def test_cli_limit_order_role(tmp_path, capsys):
     assert filters.roles == ["public"]
     name = export_filename(ArticleFilters(regions=["Город Москва"], limit=10), fmt="xlsx")
     assert "Москва" in name or "Gorod" in name or "export" in name
+
+    bad = main(
+        [
+            "--config",
+            str(tmp_path / "settings.yaml"),
+            "export-xlsx",
+            "--out",
+            str(tmp_path / "bad.xlsx"),
+            "--limit",
+            "-3",
+        ]
+    )
+    assert bad == 2
+    err = capsys.readouterr().err
+    assert "--limit" in err
 
 
 def test_filename_and_background_threshold_constant():

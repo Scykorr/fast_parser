@@ -397,6 +397,7 @@ input, select {
 }
 
 .hint, .meta { color: var(--muted); font-size: 0.9rem; }
+.export-error { color: #a33; font-size: 0.95rem; margin: 0.35rem 0 0.6rem; }
 
 .feed { list-style: none; padding: 0; margin: 0; }
 

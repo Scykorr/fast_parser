@@ -33,8 +33,16 @@
     <fieldset class="export-block">
       <legend>Объём</legend>
       <label>Количество новостей
-        <input type="number" min="1" name="limit" value="{% if filters.limit and filters.limit < 1000000000 %}{{ filters.limit }}{% endif %}" placeholder="пусто = все">
+        <input type="number" min="1" step="1" name="limit" id="export-limit"
+               value="{{ limit_value or '' }}"
+               placeholder="пусто = все"
+               inputmode="numeric"
+               aria-describedby="export-limit-hint">
       </label>
+      <p class="hint" id="export-limit-hint">Целое число, например 5000 или 2878. Пусто — все по фильтрам.</p>
+      {% if limit_error %}
+      <p class="export-error" role="alert">{{ limit_error }}</p>
+      {% endif %}
       <label>Порядок
         <select name="sort">
           <option value="date" {% if (filters.sort or 'date') != 'risk' %}selected{% endif %}>свежие первыми</option>

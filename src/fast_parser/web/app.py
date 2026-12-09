@@ -883,12 +883,15 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
     @app.get("/export", response_class=HTMLResponse)
     def export_page(request: Request, session: Session = Depends(db_session)):
         from fast_parser.export_jobs import SYNC_ROW_THRESHOLD, get_job, list_recent_exports
-        from fast_parser.export_xlsx import count_filtered_articles, estimate_export
+        from fast_parser.export_xlsx import count_filtered_articles, count_matching_articles, estimate_export
         from fast_parser.web.queries import filter_choices
 
-        filters, fmt, include_text = _export_form_state(request)
+        filters, fmt, include_text, limit_error = _export_form_state(request)
+        matched = count_matching_articles(session, filters)
         rows = count_filtered_articles(session, filters)
         preview = estimate_export(rows, include_text=include_text)
+        preview["matched"] = matched
+        preview["limit"] = filters.limit if filters.limit and filters.limit < 10**9 else None
         job = get_job(request.query_params.get("job") or "")
         return _page(
             request,
@@ -901,6 +904,8 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
                 "sync_threshold": SYNC_ROW_THRESHOLD,
                 "format": fmt,
                 "include_text": include_text,
+                "limit_error": limit_error,
+                "limit_value": _export_limit_display(filters, request.query_params),
                 "recent": list_recent_exports(settings),
                 "job": job.to_public() if job else None,
                 "version": __version__,
@@ -911,11 +916,14 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
     @app.get("/export/preview", response_class=HTMLResponse)
     def export_preview(request: Request, session: Session = Depends(db_session)):
         from fast_parser.export_jobs import SYNC_ROW_THRESHOLD
-        from fast_parser.export_xlsx import count_filtered_articles, estimate_export
+        from fast_parser.export_xlsx import count_filtered_articles, count_matching_articles, estimate_export
 
-        filters, _fmt, include_text = _export_form_state(request)
+        filters, _fmt, include_text, limit_error = _export_form_state(request)
+        matched = count_matching_articles(session, filters)
         rows = count_filtered_articles(session, filters)
         preview = estimate_export(rows, include_text=include_text)
+        preview["matched"] = matched
+        preview["limit"] = filters.limit if filters.limit and filters.limit < 10**9 else None
         return TEMPLATES.TemplateResponse(
             request,
             "export_preview.html",
@@ -923,6 +931,7 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
                 "request": request,
                 "preview": preview,
                 "sync_threshold": SYNC_ROW_THRESHOLD,
+                "limit_error": limit_error,
             },
         )
 
@@ -935,10 +944,39 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
             run_export_sync,
             start_export_job,
         )
-        from fast_parser.export_xlsx import count_filtered_articles
+        from fast_parser.export_xlsx import count_filtered_articles, count_matching_articles, estimate_export
+        from fast_parser.web.queries import filter_choices
 
         form = await request.form()
-        filters, fmt, include_text = _export_form_state(form)
+        filters, fmt, include_text, limit_error = _export_form_state(form)
+        if limit_error:
+            from fast_parser.export_jobs import list_recent_exports
+
+            matched = count_matching_articles(session, filters)
+            rows = count_filtered_articles(session, filters)
+            preview = estimate_export(rows, include_text=include_text)
+            preview["matched"] = matched
+            preview["limit"] = None
+            return _page(
+                request,
+                "export.html",
+                {
+                    "request": request,
+                    "filters": filters,
+                    "choices": filter_choices(session),
+                    "preview": preview,
+                    "sync_threshold": SYNC_ROW_THRESHOLD,
+                    "format": fmt,
+                    "include_text": include_text,
+                    "limit_error": limit_error,
+                    "limit_value": str(_raw_get(form, "limit") or ""),
+                    "recent": list_recent_exports(settings),
+                    "job": None,
+                    "version": __version__,
+                },
+                session,
+                status_code=422,
+            )
         rows = count_filtered_articles(session, filters)
         if rows > SYNC_ROW_THRESHOLD:
             job = start_export_job(
@@ -1438,7 +1476,7 @@ def _collect_progress_fragment(request: Request, session: Session):
     )
 
 
-def _page(request: Request, template: str, context: dict, session: Session):
+def _page(request: Request, template: str, context: dict, session: Session, *, status_code: int = 200):
     context = dict(context)
     context.setdefault("version", __version__)
     context["last_collect"] = _last_collect(session)
@@ -1455,7 +1493,7 @@ def _page(request: Request, template: str, context: dict, session: Session):
     context.setdefault("ml_banner", show_banner and not dismiss)
     startup = get_startup()
     context.setdefault("ml_loading", bool(startup.ml_loading))
-    return TEMPLATES.TemplateResponse(request, template, context)
+    return TEMPLATES.TemplateResponse(request, template, context, status_code=status_code)
 
 
 def _last_collect(session: Session) -> str | None:
@@ -1508,8 +1546,8 @@ def _trends_filters(filters: ArticleFilters, request: Request) -> ArticleFilters
     return resolve_period(filters)
 
 
-def _export_form_state(raw) -> tuple[ArticleFilters, str, bool]:
-    """Parse export form/query into filters, format and include_text."""
+def _export_form_state(raw) -> tuple[ArticleFilters, str, bool, str | None]:
+    """Parse export form/query into filters, format, include_text and limit error."""
     from fastapi import Request
 
     from fast_parser.search_filters import parse_filters
@@ -1522,15 +1560,25 @@ def _export_form_state(raw) -> tuple[ArticleFilters, str, bool]:
     fmt = "csv" if str(_raw_get(payload, "format") or "xlsx").lower() == "csv" else "xlsx"
     include_raw = _raw_get(payload, "include_text")
     include_text = True if include_raw is None else str(include_raw).lower() in {"1", "true", "yes", "on", "да"}
-    # Empty limit means all.
+    # Empty limit means all. Non-integer / <=0 → clear form error.
     limit_raw = _raw_get(payload, "limit")
+    limit_error: str | None = None
     if limit_raw is None or str(limit_raw).strip() == "":
         limit = 10**9
     else:
+        text = str(limit_raw).strip().replace(" ", "")
         try:
-            limit = max(1, int(str(limit_raw).strip()))
+            parsed = int(text)
         except ValueError:
+            parsed = None
+        if parsed is None:
+            limit_error = "Количество новостей должно быть целым числом (например 5000 или 2878)."
             limit = 10**9
+        elif parsed <= 0:
+            limit_error = "Количество новостей должно быть больше нуля."
+            limit = 10**9
+        else:
+            limit = parsed
     filters = parse_filters(payload, limit=limit, offset=0)
     sort = (_raw_get(payload, "sort") or filters.sort or "date").lower()
     filters.sort = "risk" if sort == "risk" else "date"
@@ -1539,7 +1587,17 @@ def _export_form_state(raw) -> tuple[ArticleFilters, str, bool]:
         filters.date_to = None
         filters.time_from = None
         filters.time_to = None
-    return filters, fmt, include_text
+    return filters, fmt, include_text, limit_error
+
+
+def _export_limit_display(filters: ArticleFilters, raw) -> str:
+    """Value shown in the limit input (empty when unlimited)."""
+    raw_limit = _raw_get(raw, "limit")
+    if raw_limit is not None and str(raw_limit).strip() != "":
+        return str(raw_limit).strip()
+    if filters.limit and filters.limit < 10**9:
+        return str(filters.limit)
+    return ""
 
 
 def _raw_get(raw, key: str):

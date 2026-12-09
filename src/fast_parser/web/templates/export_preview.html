@@ -1,5 +1,14 @@
+{% if limit_error %}
+<p class="export-error" role="alert">{{ limit_error }}</p>
+{% endif %}
 <p class="export-count">
-  Будет выгружено <strong>{{ preview.rows }}</strong> новостей.
+  По фильтрам найдено <strong>{{ preview.matched }}</strong> новостей.
+  Будет выгружено <strong>{{ preview.rows }}</strong>
+  {% if preview.limit %}
+  <span class="hint">(лимит {{ preview.limit }})</span>
+  {% else %}
+  <span class="hint">(без лимита)</span>
+  {% endif %}.
   <span class="hint">{{ preview.label }}</span>
 </p>
 {% if preview.rows > sync_threshold %}

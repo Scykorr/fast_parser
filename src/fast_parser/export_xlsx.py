@@ -156,13 +156,19 @@ class _Stats:
     truncated: int = 0
 
 
-def count_filtered_articles(session: Session, filters: ArticleFilters) -> int:
+def count_matching_articles(session: Session, filters: ArticleFilters) -> int:
+    """How many articles match filters, ignoring limit/offset."""
     from sqlalchemy import func
 
     work = replace(filters, limit=10**9, offset=0)
     stmt = select(Article.id).join(Source, Source.id == Article.source_id)
     stmt = apply_article_filters(session, stmt, work)
-    total = int(session.scalar(select(func.count()).select_from(stmt.subquery())) or 0)
+    return int(session.scalar(select(func.count()).select_from(stmt.subquery())) or 0)
+
+
+def count_filtered_articles(session: Session, filters: ArticleFilters) -> int:
+    """How many rows the export will write (filters + optional limit)."""
+    total = count_matching_articles(session, filters)
     if filters.limit and filters.limit < 10**9:
         return min(total, int(filters.limit))
     return total
