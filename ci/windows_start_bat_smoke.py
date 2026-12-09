@@ -48,13 +48,16 @@ webbrowser.open_new_tab = lambda url: _open(url, new=2)
         encoding="utf-8",
     )
 
-    # Ensure .venv exists and points at an env with the package (CI already pip-installed).
+    # start.bat requires .venv\Scripts\python.exe with the package installed.
     venv_py = ROOT / ".venv" / "Scripts" / "python.exe"
     if not venv_py.is_file():
         subprocess.check_call([sys.executable, "-m", "venv", str(ROOT / ".venv")], cwd=ROOT)
-        pip = ROOT / ".venv" / "Scripts" / "pip.exe"
-        subprocess.check_call([str(pip), "install", "-U", "pip"], cwd=ROOT)
-        subprocess.check_call([str(pip), "install", "-e", ".[dev]"], cwd=ROOT)
+    # Always ensure editable install inside the venv (use python -m pip — pip.exe -U pip
+    # fails on some Windows runners with "To modify pip, please run...").
+    subprocess.check_call(
+        [str(venv_py), "-m", "pip", "install", "-e", ".[dev]"],
+        cwd=ROOT,
+    )
 
     port = _free_port()
     env = os.environ.copy()
