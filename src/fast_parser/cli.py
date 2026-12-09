@@ -109,9 +109,19 @@ def main(argv: list[str] | None = None) -> int:
             session = open_session(settings)
             try:
                 limit = getattr(args, "limit", None)
-                if limit is None or int(limit) <= 0:
+                if limit is None or int(limit) == 0:
+                    # argparse default 0 / omitted → no cap
                     limit = 10**9
-                filters = parse_filters(_search_raw(args), limit=int(limit))
+                elif int(limit) < 0:
+                    print(
+                        "Ошибка: --limit должен быть целым числом больше нуля "
+                        "(или 0 / без флага = все по фильтрам).",
+                        file=sys.stderr,
+                    )
+                    return 2
+                else:
+                    limit = int(limit)
+                filters = parse_filters(_search_raw(args), limit=limit)
                 if getattr(args, "fake_view", None):
                     filters.fake_view = args.fake_view
                 order = getattr(args, "order", None) or "date"
@@ -1039,6 +1049,7 @@ def _parser() -> argparse.ArgumentParser:
         help="Замерить время и пик RSS во время выгрузки",
     )
     _add_search_filters(export_xlsx, limit_default=0)
+    # --limit from _add_search_filters: 0 / omit = all; positive int = cap after filters.
     export_xlsx.add_argument(
         "--fake-view",
         choices=["hide", "only", "review", "suspicious"],
