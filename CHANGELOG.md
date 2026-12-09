@@ -11,6 +11,15 @@
 
 ### Исправлено
 
+## [0.15.4] - 2026-12-09
+
+### Исправлено
+
+- `start.bat`: убран ранний `start http://…` (вторая вкладка с ERR_CONNECTION_REFUSED до старта Python); чтение порта через `python -m fast_parser.print_web_port` без сломанного `-c "from …"` в cmd.
+- `web.bat` — тот же `-m` для порта; лаунчеры сами браузер не открывают.
+- Favicon (`/static/favicon.svg` + `/favicon.ico`), без 404.
+- CI windows-latest: живой прогон именно `start.bat`, ровно 1 open браузера.
+
 ## [0.15.3] - 2026-12-01
 
 ### Исправлено

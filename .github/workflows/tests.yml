@@ -52,57 +52,23 @@ jobs:
           cache: pip
       - name: Install
         run: python -m pip install -e ".[dev]"
-      - name: Browser open-once (mock + health-before-open)
-        run: python -m pytest tests/test_browser_open_once.py -q --tb=short
-      - name: Live health-before-open on Windows
-        shell: bash
+      - name: Unit tests (browser + start.bat guards)
+        run: python -m pytest tests/test_browser_open_once.py tests/test_start_bat.py -q --tb=short
+      - name: Live start.bat smoke (exactly one browser open)
+        shell: pwsh
         run: |
-          python - <<'PY'
-          import os, socket, threading, time
-          from pathlib import Path
-          from unittest.mock import patch
-          from fast_parser.browser_open import ENV_OPENED, reset_browser_open_state, wait_http_ready
-          from fast_parser.cli import run_web
-          from fast_parser.config import load_settings
-          from fast_parser.web_startup import get_startup
-          import uvicorn
-
-          reset_browser_open_state()
-          os.environ.pop(ENV_OPENED, None)
-
-          # Minimal settings next to checkout
-          root = Path('.').resolve()
-          cfg = root / 'config' / 'settings.yaml'
-          settings = load_settings(cfg)
-          port_sock = socket.socket(); port_sock.bind(('127.0.0.1', 0))
-          port = port_sock.getsockname()[1]; port_sock.close()
-
-          opens = []
-          def opener(url):
-              assert wait_http_ready('127.0.0.1', port, timeout=1.0), 'health not ready before open'
-              opens.append(url)
-              return True
-
-          orig = uvicorn.Server.run
-          def run_and_exit(self, *a, **k):
-              def watch():
-                  deadline = time.monotonic() + 60
-                  while time.monotonic() < deadline:
-                      if get_startup().ready and opens:
-                          self.should_exit = True
-                          return
-                      time.sleep(0.05)
-                  self.should_exit = True
-              threading.Thread(target=watch, daemon=True).start()
-              return orig(self, *a, **k)
-
-          with patch.object(uvicorn.Server, 'run', run_and_exit):
-              t = threading.Thread(
-                  target=lambda: run_web(settings, host='127.0.0.1', port=port, open_browser=True, browser_opener=opener),
-                  daemon=True,
-              )
-              t.start(); t.join(timeout=90)
-          assert not t.is_alive(), 'run_web hung'
-          assert len(opens) == 1, opens
-          print('WINDOWS_OK', opens)
-          PY
+          python ci/windows_start_bat_smoke.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Write-Host "---- start_bat_smoke.log ----"
+          Get-Content start_bat_smoke.log -ErrorAction SilentlyContinue
+          Write-Host "---- browser_opens_ci.log ----"
+          Get-Content browser_opens_ci.log -ErrorAction SilentlyContinue
+      - name: Upload start.bat smoke logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: start-bat-smoke-logs
+          path: |
+            start_bat_smoke.log
+            browser_opens_ci.log
+          if-no-files-found: ignore

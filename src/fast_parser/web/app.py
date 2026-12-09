@@ -223,6 +223,13 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
             "ready": state.ready,
         }
 
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon_ico():
+        from fastapi.responses import FileResponse
+
+        path = _ROOT / "static" / "favicon.svg"
+        return FileResponse(path, media_type="image/svg+xml")
+
     @app.get("/api/startup")
     def api_startup() -> dict:
         return get_startup().to_public()
@@ -336,7 +343,7 @@ def create_app(settings: AppSettings | None = None, *, eager: bool | None = None
     async def startup_gate(request: Request, call_next):
         path = request.url.path
         allowed = path.startswith(
-            ("/api/startup", "/api/health", "/static", "/loading", "/docs", "/openapi", "/redoc")
+            ("/api/startup", "/api/health", "/static", "/loading", "/favicon.ico", "/docs", "/openapi", "/redoc")
         )
         if not allowed and not get_startup().ready:
             accept = request.headers.get("accept", "")

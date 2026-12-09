@@ -36,4 +36,5 @@
 | Экран загрузки web | 0.15.1 | сделано | Splash/прогресс старта, bind до тяжёлого sync, без ERR_CONNECTION_REFUSED |
 | Одна вкладка при старте web | 0.15.2 | сделано | Один open на `/loading`, без ERR_CONNECTION_REFUSED и лишних вкладок |
 | Windows: браузер после health | 0.15.3 | сделано | Open только после /api/health=200, once-guard, лог pid, CI windows-latest |
+| start.bat без раннего start http | 0.15.4 | сделано | Лаунчер не открывает браузер; порт через -m; CI start.bat smoke |
 | X (Twitter) | 0.16.0 | запланировано | Источники X. Состав и способ доступа уточняются ближе к этапу |

@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableExtensions
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (
@@ -11,8 +11,8 @@ if not exist ".venv\Scripts\python.exe" (
 set "PY=.venv\Scripts\python.exe"
 set "PORT=8765"
 
-rem Read port from settings.yaml when possible.
-for /f "delims=" %%p in ('.venv\Scripts\python.exe -c "from fast_parser.config import load_settings; print(load_settings().web.port)"') do set "PORT=%%p"
+rem Port via -m module (avoids cmd.exe quote breakage on python -c "from ...").
+for /f "delims=" %%p in ('"%PY%" -m fast_parser.print_web_port') do set "PORT=%%p"
 
 echo Web UI: http://127.0.0.1:%PORT%
 echo Browser is opened once by fast-parser web AFTER /api/health=200. Do not start http:// here.
