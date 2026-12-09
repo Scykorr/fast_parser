@@ -631,6 +631,12 @@ def run_web(
         except Exception as exc:
             _safe_print(f"Не удалось открыть браузер: {exc}", file=sys.stderr)
 
+    # CI smoke: exit right after the single browser open (used by start.bat live check).
+    if os.environ.get("FAST_PARSER_WEB_SMOKE_EXIT") == "1":
+        server.should_exit = True
+        thread.join(timeout=10)
+        return 0 if server.started else 1
+
     try:
         while thread.is_alive():
             thread.join(0.5)
